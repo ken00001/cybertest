@@ -1,0 +1,70 @@
+.range_box{
+    width: 90%;
+    background-color: #FFF;
+    padding: 20px;
+    border-radius: 15px;
+    margin: 30px;
+}
+
+.range_title_box{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.range_title_box h2{
+    text-align: center;
+    font-size: 18px;
+    font-weight: 600;
+    margin: 15px;
+}
+
+.main_range_box{
+    margin: 20px auto;
+    width: 300px;
+}
+
+.main_range_box input{
+    width: 80%;
+    height: 50px;
+}
+
+.star_count{
+    display: flex;
+    justify-content:space-between;
+    margin-top: 10px;
+    width:80%;
+}
+
+.select-rating-text{
+     font-size: 16px;
+     margin-top: 20px auto;
+     text-align:center;
+    width: 90%;
+     font-weight: 600;
+}
+
+.quesion_box_rankTwo{
+    width: 90%;
+    margin: 30px;
+    background-color: #FFF;
+}
+.quesion_box_rankTwo option{
+    width: 100%;
+}
+.want_them p{
+    margin: -10px 0 5px 40px;
+    font-size: 14px;
+}
+.want_themLast p{
+    margin: -10px 0 15px 40px;
+    font-size: 14px;
+}
+
+.lastOption_box select{
+    width: 100%;
+    height: 40px;
+    margin-top:10px ;
+    font-size: 16px;
+    font-weight: 500;
+}
