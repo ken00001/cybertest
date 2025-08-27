@@ -1,12 +1,14 @@
 import { Logo } from './Logo';
-import { Button } from './Button';
+import Button from './Button';
 import { Rating } from './Rating';
 import { Header } from './Header';
 import { Background } from './Background';
 import { ScrollToTop } from './ScrollToTop';
 import { RatingStars } from './RatingStars';
-import { TextField } from './TextField';
-import { Select } from './Select';
+import TextField from './TextField';
+import Select from './Select';
+import Card from './Card';
+import RatingSlider from './RatingSlider';
 
 export const components = {
   Logo,
@@ -18,4 +20,6 @@ export const components = {
   ScrollToTop,
   TextField,
   Select,
+  Card,
+  RatingSlider,
 };

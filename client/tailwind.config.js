@@ -8,6 +8,7 @@ module.exports = {
     extend: {
       fontFamily: {
         rubik: ['Rubik', 'sans-serif'],
+        'league-spartan': ['League Spartan', 'sans-serif'],
       },
       colors: {
         primary: '#5938CC',

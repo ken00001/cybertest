@@ -3,9 +3,9 @@ import { useLocation } from 'react-router-dom';
 import { text } from '../text';
 import { hooks } from '../hooks';
 import { utils } from '../utils';
-import { Button } from '../components/Button';
-import { TextField } from '../components/TextField';
-import { Select } from '../components/Select';
+import Button from '../components/Button';
+import TextField from '../components/TextField';
+import Select from '../components/Select';
 import axios from 'axios';
 import Swal from 'sweetalert2';
 import "./StudentRegister.css"
@@ -215,6 +215,7 @@ export const StudentRegister: React.FC = () => {
             error={otpError}
             maxLength={4}
             type="text"
+            className='mb-4'
           />
         )}
       </>

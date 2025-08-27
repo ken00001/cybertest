@@ -12,7 +12,7 @@ interface ButtonProps {
   type?: 'button' | 'submit' | 'reset';
 }
 
-export const Button: React.FC<ButtonProps> = ({
+const Button: React.FC<ButtonProps> = ({
   title,
   onClick,
   variant = 'outline',
@@ -47,7 +47,7 @@ export const Button: React.FC<ButtonProps> = ({
       focus:ring-primary
     `,
     outline: `
-      bg-transparent text-primary
+      bg-gradient-to-br from-[#DEDEDE] to-[#F2F2F200] bg-[#FAFAFA] text-primary
       shadow-[2px_2px_4px_rgba(0,0,0,0.25),-2px_-2px_4px_rgba(255,255,255,0.9)]
       focus:ring-primary
     `

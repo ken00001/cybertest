@@ -24,7 +24,7 @@ interface TextFieldProps {
   onKeyPress?: (event: React.KeyboardEvent<HTMLInputElement>) => void;
 }
 
-export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
+const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
   (
     {
       label,
@@ -95,8 +95,8 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
             onKeyPress={onKeyPress}
             className={`
               w-full px-4 py-3 rounded-full
-              bg-gradient-to-br from-[#DEDEDE] to-[#F2F2F200] bg-[#FAFAFA] border-0
-              shadow-[inset_2px_2px_4px_rgba(0,0,0,0.25),inset_-2px_-2px_4px_rgba(255,255,255,1)]
+              bg-gradient-to-r from-[#DEDEDE] to-[#F2F2F200] bg-[#FAFAFA] border-0
+              shadow-[inset_2px_2px_4px_rgba(0,0,0,0.25),inset_-2px_-2px_4px_rgba(255,255,255,0.9)]
               placeholder:text-gray
               focus:outline-none focus:ring-2 focus:ring-primary
               disabled:opacity-50 disabled:cursor-not-allowed
@@ -117,7 +117,5 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
     );
   }
 );
-
-TextField.displayName = 'TextField';
 
 export default TextField;

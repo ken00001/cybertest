@@ -1,17 +1,14 @@
-import axios from 'axios';
 import React, { useState, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import axios from 'axios';
 import useEmblaCarousel from 'embla-carousel-react';
-import { Button } from '../../components/Button';
-import "./StudentHome.css";
-
 import { URLS } from '../../config';
 import { hooks } from '../../hooks';
-import { utils } from '../../utils';
+import Button from '../../components/Button';
+import "./StudentHome.css";
 
 export const StudentHome: React.FC = () => {
   const navigate = hooks.useNavigate();
-  const location = useLocation();
   const { pathname } = useLocation();
 
   const [loading, setLoading] = useState(false);
@@ -91,26 +88,29 @@ export const StudentHome: React.FC = () => {
 
   const renderTopBlock = (): JSX.Element => {
     return (
-      <div className='flex flex-col items-center px-5'>
-        <div className="flex justify-center items-center mb-1">
+      <div className='flex flex-col items-center px-5 gap-2'>
+        <Link to="/student-home" className='cursor-pointer'>
           <img
             src={require('../../assets/other/EyeRL.png')}
             alt='logo'
-            className="w-24 h-24 rounded-xl mr-2.5 mb-1 cursor-pointer"
+            className="w-24 h-24 rounded-xl"
           />
-        </div>
+        </Link>
         <div className='w-full'>
           <div className='flex justify-center items-center gap-2'>
             <Button
               title="Rank Now"
               onClick={() => navigate("/rank-now")}
               size="sm"
+              variant='fill'
               fullWidth={true}
+              className='bg-primary'
             />
             <Button
               title="People Ranked"
               onClick={() => navigate("/ranked-people")}
               size="sm"
+              variant='fill'
               fullWidth={true}
             />
           </div>

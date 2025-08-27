@@ -25,7 +25,7 @@ interface SelectProps {
   onKeyPress?: (event: React.KeyboardEvent<HTMLSelectElement>) => void;
 }
 
-export const Select = forwardRef<HTMLSelectElement, SelectProps>(
+const Select = forwardRef<HTMLSelectElement, SelectProps>(
   (
     {
       label,
@@ -88,8 +88,8 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             onKeyPress={onKeyPress}
             className={`
               w-full px-4 py-3 rounded-full appearance-none
-              bg-gradient-to-br from-[#DEDEDE] to-[#F2F2F200] bg-[#FAFAFA] border-0 cursor-pointer
-              shadow-[inset_2px_2px_4px_rgba(0,0,0,0.25),inset_-2px_-2px_4px_rgba(255,255,255,1)]
+              bg-gradient-to-r from-[#DEDEDE] to-[#F2F2F200] bg-[#FAFAFA] border-0 cursor-pointer
+              shadow-[inset_2px_2px_4px_rgba(0,0,0,0.25),inset_-2px_-2px_4px_rgba(255,255,255,0.9)]
               text-black
               focus:outline-none focus:ring-2 focus:ring-primary
               disabled:opacity-50 disabled:cursor-not-allowed

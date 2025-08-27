@@ -3,8 +3,8 @@ import { useLocation } from 'react-router-dom';
 import axios from 'axios';
 import { hooks } from '../hooks';
 import { components } from '../components';
-import { TextField } from '../components/TextField';
-import { Select } from '../components/Select';
+import TextField from '../components/TextField';
+import Select from '../components/Select';
 import "./RankNow.css"
 
 
@@ -104,7 +104,7 @@ export const RankNow: React.FC = () => {
 
   const renderLogo = (): JSX.Element => {
     return (
-      <div className='relative flex justify-center items-center'>
+      <div className='relative flex justify-center items-center mb-5'>
         <button
           onClick={() => navigate("/student-home")}
           className='absolute left-0 top-0'
@@ -118,7 +118,7 @@ export const RankNow: React.FC = () => {
         <img
           src={require('../assets/other/EyeRL.png')}
           alt='Logo'
-          className='w-24 h-24 rounded-xl mr-2.5 mb-1 cursor-pointer'
+          className='w-24 h-24 rounded-xl cursor-pointer'
         />
       </div>
     );
@@ -126,7 +126,7 @@ export const RankNow: React.FC = () => {
 
   const renderTitle = (): JSX.Element => {
     return (
-      <h1 className='text-2xl font-bold text-center mb-4'>
+      <h1 className='font-league-spartan text-2xl font-bold text-center mb-4'>
         Who are you Ranking?
       </h1>
     );
@@ -350,7 +350,6 @@ export const RankNow: React.FC = () => {
         title='Start Ranking'
         onClick={handleSubmit}
         fullWidth
-        variant='fill'
       />
     );
   };
