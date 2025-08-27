@@ -1,18 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { useLocation, Link } from 'react-router-dom';
-import "./StudentRegister.css"
+import { useLocation } from 'react-router-dom';
 import { text } from '../text';
 import { hooks } from '../hooks';
 import { utils } from '../utils';
-import { custom } from '../custom';
 import { svg } from '../assets/svg';
 import { theme } from '../constants';
 import { components } from '../components';
-import { APP_PREFIX_PATH } from '../config';
-import { render } from '@testing-library/react';
 import axios from 'axios';
-import { log } from 'console';
 import Swal from 'sweetalert2';
+import "./StudentRegister.css"
 
 interface School {
   school_name: string;
@@ -20,49 +16,30 @@ interface School {
   id: number;
 }
 
-interface FormState {
-  email: string;
-  otp: number;
-}
-
 export const StudentRegister: React.FC = () => {
-
-
   const navigate = hooks.useNavigate();
-  const location = useLocation();
   const { pathname } = useLocation();
 
-  // const [rememberMe, setRememberMe] = React.useState(false);
   const [status, setStatus] = useState(false);
   const [error, setError] = useState<string>('');
-  const [otperror, setotpError] = useState<string>('');
   const [email, setEmail] = useState<string>('');
-  // const [otp, setOtp] = useState<string>('');
   const [userid, setUserid] = useState<number>();
-  // const [isOtpSent, setIsOtpSent] = useState(false);
   const [schools, setSchools] = useState<School[]>([]);
-
   const [school_id, setSchoolId] = useState<number | null>(null);
-
   const [schoolError, setSchoolError] = useState<string>('');
-
   const [rememberMe, setRememberMe] = React.useState(false);
   const [errorMessage, setErrorMessage] = React.useState('');
 
   const [otp, setOtp] = useState('');
   const [otpError, setOtpError] = useState('');
-  const [isOtpSent, setIsOtpSent] = useState(false);
-  
+
   const [token, settoken] = useState<number | null>(null);
 
 
   const validateEmail = (email: string): boolean => {
-    // Regex to check if the email ends with @majorexr.com or .edu
     const emailRegex = /^[^\s@]+@(majorexr\.com|.*\.edu)$/;
-    // const emailRegex = /^[^\s@]+@[^\s@]+\.(com)$/;
-
     return emailRegex.test(email);
-};
+  };
 
   useEffect(() => {
     if (email && !validateEmail(email)) {
@@ -76,7 +53,6 @@ export const StudentRegister: React.FC = () => {
 
 
   useEffect(() => {
-    // Validate OTP format
     if (otp && !validateOtp(otp)) {
       setOtpError('Please enter a valid OTP');
     } else {
@@ -85,14 +61,13 @@ export const StudentRegister: React.FC = () => {
   }, [otp]);
 
   const validateOtp = (otp: string): boolean => {
-    const otpRegex = /^\d{4}$/;  // Regular expression for exactly 4 digits
+    const otpRegex = /^\d{4}$/;
     return otpRegex.test(otp);
   };
 
 
   const handleClick = () => {
     setStatus(true);
-    console.log(status)
   }
 
   useEffect(() => {
@@ -104,15 +79,9 @@ export const StudentRegister: React.FC = () => {
     scrollToTop();
   }, [pathname]);
 
-
-
-
-
   const renderImageBackground = (): JSX.Element => {
     return <components.Background version={1} />;
   };
-
-
 
   const renderLogo = (): JSX.Element => {
     return (
@@ -123,7 +92,7 @@ export const StudentRegister: React.FC = () => {
           margin: '0 auto',
           marginBottom: 20,
           marginTop: '10%',
-          width: utils.clcPercentage(175, 30),
+          width: utils.clcPercentage(200, 50),
         }}
       />
     );
@@ -145,34 +114,24 @@ export const StudentRegister: React.FC = () => {
     );
   };
 
-  const handle = () => {
-    let hasError = false
-
-  }
-
 
 
   const renderInputFields = (): JSX.Element => {
-
-    // ****************************************************************************'
-
-
     const handleSendOtp = async () => {
-
       if (!school_id) {
         setSchoolError('Please select a school');
         return;
       } else {
         setSchoolError('');
       }
-     
+
       if (!email) {
         setError('Please enter your Email');
         return;
       } else {
         setError('');
       }
-      
+
       if (!validateEmail(email)) {
         setError('Please enter valid email address');
         return;
@@ -206,39 +165,23 @@ export const StudentRegister: React.FC = () => {
       };
     }
 
-
-
-
-
-
     const fetchSchools = async () => {
-      // alert("dsfd");
       try {
         const response = await axios.get('https://meribhiapp.com/2024/ranking_eyerl/server/ranknow/api/getschoollist/');
 
         setSchools(response.data.schools);
         console.log('check Name', response.data.schools.school_name);
-        // setSchools_id(response.data.schools_id);
         console.log('check', response.data.schools_id);
-
-
       } catch (error) {
         console.error('Error fetching schools:', error);
       }
     };
 
-    const getSchoolId = () => {
-
-    }
-
     return (
       <>
-
         <div className='custom-block choose_box' onClick={fetchSchools}>
           <div className='chooseInner_box'>
             <div className='lable_box' >School</div>
-
-
             <select
               name="school"
               id="school"
@@ -247,7 +190,6 @@ export const StudentRegister: React.FC = () => {
                 const selectedSchoolId = Number(e.target.value);
                 setSchoolId(selectedSchoolId);
 
-                // Remove the error message if a valid school is selected
                 if (selectedSchoolId) {
                   setSchoolError('');
                 }
@@ -263,22 +205,16 @@ export const StudentRegister: React.FC = () => {
           </div>
         </div>
         {schoolError && <p style={{ color: 'red', fontSize: '14px', marginTop: '-10px' }}>{schoolError}</p>}
-
-
         <div className='custom-block choose_box' >
           <div className='chooseInner_box'>
-
             <div className='lable_box' >Email</div>
             <input type="text" className="option_area"
               placeholder='Please enter your educational email'
               onChange={(e) => setEmail(e.target.value)}
-
             />
           </div>
         </div>
         {error && <p style={{ color: 'red', fontSize: '14px', marginTop: '-10px' }}>{error}</p>}
-
-
 
         <div>
           <button className='verify_email' onClick={() => { handleSendOtp(); handleClick(); }}  >Verify email</button>
@@ -302,8 +238,6 @@ export const StudentRegister: React.FC = () => {
           </div>
         </div>
         {status == true && (
-
-
           <div className='custom-block choose_box' >
             <div className='chooseInner_box'>
 
@@ -314,25 +248,16 @@ export const StudentRegister: React.FC = () => {
               />
             </div>
           </div>
-
-
         )}
 
         {otpError && <p style={{ color: 'red', fontSize: '14px', marginTop: '-10px' }}>{otpError}</p>}
-
       </>
     );
   };
 
   const renderRemForgot = (): JSX.Element => {
-
-
-
     return (
-
-
       <div style={{ ...utils.rowCenterSpcBtw(), marginBottom: 30 }}>
-        {/* Remember me */}
         <div
           style={{
             cursor: 'pointer',
@@ -342,7 +267,6 @@ export const StudentRegister: React.FC = () => {
           onClick={() => {
             setRememberMe(!rememberMe);
 
-            // Clear the error message if the checkbox is selected
             if (!rememberMe) {
               setErrorMessage('');
             }
@@ -361,11 +285,11 @@ export const StudentRegister: React.FC = () => {
           </div>
           <text.T16 style={{ marginLeft: 12 }}>
             I accept all the
-            <a href={APP_PREFIX_PATH + "/privacy-P"} className='anchor_btns'>
+            <a href={"/privacy"} className='anchor_btns'>
               Privacy Policy
             </a>
             <span>&</span>
-            <a href={APP_PREFIX_PATH + "/privacy-P"} className='anchor_btns'>
+            <a href={"/privacy"} className='anchor_btns'>
               Terms & Conditions
             </a>
 
@@ -377,18 +301,12 @@ export const StudentRegister: React.FC = () => {
           </text.T16>
         </div>
       </div>
-
-
     );
-
   };
 
   const renderButton = (): JSX.Element => {
-
     const handleVerifyOtp = async () => {
-
       let hasError = false;
-
       if (!school_id) {
         setSchoolError('Please select a school');
         hasError = true;
@@ -413,7 +331,6 @@ export const StudentRegister: React.FC = () => {
       }
 
       if (!otp) {
-        // setOtpError('Please Enter OTP');
       } else if (!validateOtp(otp)) {
         setOtpError('Please enter a valid OTP');
       } else {
@@ -421,9 +338,8 @@ export const StudentRegister: React.FC = () => {
       }
 
       if (hasError) {
-        return; // Stop execution if there are errors
+        return;
       }
-
 
       try {
         const response = await axios.post(
@@ -441,37 +357,31 @@ export const StudentRegister: React.FC = () => {
             icon: 'error',
             title: 'Wrong OTP!',
             text: 'The OTP you entered is incorrect. Please try again.',
-            showConfirmButton: false, // Hides the OK button
-            timer: 3000, // Auto-close after 3 seconds (optional)
+            showConfirmButton: false,
+            timer: 3000,
           });
           return;
         }
 
         if (response.data.success) {
           const token = response.data.token;
-          // const userid = response.data.userid;
           const school_id = response.data.school_id;
+          const expiryTime = new Date().getTime() + 60 * 60 * 1000;
 
-          // Set expiration time for 1 hour from now
-          const expiryTime = new Date().getTime() + 60 * 60 * 1000; // 1 hour in milliseconds
-
-          // Save data to localStorage
           localStorage.setItem("userid", userid ? String(userid) : "");
           localStorage.setItem("schoolid", school_id ? String(school_id) : "");
           localStorage.setItem("token", token ? String(token) : "");
           localStorage.setItem("tokenExpiry", expiryTime.toString());
 
-          // Navigate to the next page
           if (rememberMe) {
             Swal.fire({
               icon: 'success',
               title: 'Email Verified Successfully!',
               text: 'Your email has been verified.',
-              showConfirmButton: false, // Hide the confirm button
-              timer: 1000, // Auto close the modal after 1 second
+              showConfirmButton: false,
+              timer: 1000,
               willClose: () => {
-                // Redirect after the modal closes
-                navigate(APP_PREFIX_PATH + "/student-home");
+                navigate("/student-home");
               }
             });
           }
@@ -480,11 +390,9 @@ export const StudentRegister: React.FC = () => {
         }
       } catch (error) {
         console.error("Error verifying OTP:", error);
-        // alert("Your account has been deactivated.");
       }
     };
 
-    // Check Token Expiry Before Using
     const checkTokenExpiry = () => {
       const token = localStorage.getItem("token");
       const expiryTime = localStorage.getItem("tokenExpiry");
@@ -494,57 +402,31 @@ export const StudentRegister: React.FC = () => {
           console.log("Token expired. Removing from localStorage.");
           localStorage.removeItem("token");
           localStorage.removeItem("tokenExpiry");
-          return null; // Token is expired
+          return null;
         }
-        return token; // Token is still valid
+        return token;
       }
-      return null; // No token found
+      return null;
     };
 
-    // Auto-remove expired token on page load
     window.addEventListener("load", () => {
       checkTokenExpiry();
     });
 
     return (
       <components.Button
-      title="Start Ranking"
-      onClick={handleVerifyOtp} // Always call the function directly
-      style={{
-        marginBottom: 20,
-        backgroundColor: school_id && email && otp && rememberMe ? "#180c37" : "gray", // Blue when enabled, gray when disabled
-        cursor: school_id && email && otp && rememberMe ? "pointer" : "not-allowed",
-        opacity: school_id && email && otp && rememberMe ? 1 : 0.6, // Full opacity when enabled, slight transparency when disabled
-        pointerEvents: school_id && email && otp && rememberMe ? "auto" : "none", // Disable click events when fields are not complete
-      }}
-    />
+        title="Start Ranking"
+        onClick={handleVerifyOtp}
+        style={{
+          marginBottom: 20,
+          backgroundColor: school_id && email && otp && rememberMe ? "#180c37" : "gray", // Blue when enabled, gray when disabled
+          cursor: school_id && email && otp && rememberMe ? "pointer" : "not-allowed",
+          opacity: school_id && email && otp && rememberMe ? 1 : 0.6,
+          pointerEvents: school_id && email && otp && rememberMe ? "auto" : "none",
+        }}
+      />
     );
   };
-
-
-
-
-  //   const renderIfDonTHaveAccount = (): JSX.Element => {
-  //     return (
-  //       <div style={{ ...utils.rowCenter(), marginBottom: 40 }}>
-  //         <text.T16 style={{ marginRight: 4 }}>Don’t have an account?</text.T16>
-  //         <text.T16
-  //           onClick={() => navigate('/sign-up')}
-  //           style={{
-  //             cursor: 'pointer',
-  //             color: theme.colors.mainColor,
-  //             ...theme.fonts.Lato_700Bold,
-  //           }}
-  //         >
-  //           Sign up.
-  //         </text.T16>
-  //       </div>
-  //     );
-  //   };
-
-  //   const renderSocials = (): JSX.Element => {
-  //     return <components.Socials />;
-  //   };
 
   const renderContent = (): JSX.Element => {
     return (
@@ -565,7 +447,6 @@ export const StudentRegister: React.FC = () => {
   return (
     <>
       {renderImageBackground()}
-      {/* {renderHeader()} */}
       {renderContent()}
     </>
   );
