@@ -8,7 +8,7 @@ import {StackNavigator} from './navigation/StackNavigator';
 
 function App() {
   return (
-    <div>
+    <div className='container'>
       <Provider store={store}>
         <StackNavigator />
       </Provider>

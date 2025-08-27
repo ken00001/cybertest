@@ -79,10 +79,6 @@ export const StudentRegister: React.FC = () => {
     scrollToTop();
   }, [pathname]);
 
-  const renderImageBackground = (): JSX.Element => {
-    return <components.Background version={1} />;
-  };
-
   const renderLogo = (): JSX.Element => {
     return (
       <img
@@ -446,7 +442,6 @@ export const StudentRegister: React.FC = () => {
 
   return (
     <>
-      {renderImageBackground()}
       {renderContent()}
     </>
   );
