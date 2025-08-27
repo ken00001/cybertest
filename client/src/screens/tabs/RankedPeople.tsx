@@ -1,16 +1,13 @@
-import axios from 'axios';
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import useEmblaCarousel from 'embla-carousel-react';
-import "./RankedPeople.css";
+import axios from 'axios';
 
-import { text } from '../../text';
-import { APP_PREFIX_PATH, URLS } from '../../config';
+import { URLS } from '../../config';
+import { Button } from '../../components/Button';
 import { hooks } from '../../hooks';
-import { utils } from '../../utils';
-import { svg } from '../../assets/svg';
-import { theme } from '../../constants';
 import { components } from '../../components';
+import "./RankedPeople.css";
 
 interface Person {
     id: number;
@@ -21,12 +18,11 @@ interface Person {
 
 export const RankedPeople: React.FC = () => {
     const navigate = hooks.useNavigate();
-    const location = useLocation();
     const { pathname } = useLocation();
 
     const verifyToken = localStorage.getItem('token');
     if (!verifyToken) {
-        navigate(APP_PREFIX_PATH + "/");
+        navigate("/");
     }
 
     const [loading, setLoading] = useState(false);
@@ -128,81 +124,54 @@ export const RankedPeople: React.FC = () => {
     const renderTopBlock = (): JSX.Element => {
         return (
             <>
-                <div
-                    className="container"
-                    style={{ marginBottom: 20 }}
-                >
-                    <div
-                        className="custom-block"
-                        style={{ padding: 20 }}
-                    >
-                        <div style={{ ...utils.rowCenter(), marginBottom: 4 }}>
-                            <img
-                                src={require('../../assets/other/EyeRL.png')}
-                                alt="logo"
-                                style={{
-                                    width: 48,
-                                    height: 48,
-                                    borderRadius: 12,
-                                    marginRight: 10,
-                                    marginBottom: 4,
-                                    cursor: "pointer",
-                                }}
+                <div className='flex flex-col items-center px-5'>
+                    <div className="flex justify-center items-center mb-1">
+                        <img
+                            src={require('../../assets/other/EyeRL.png')}
+                            alt='logo'
+                            className="w-24 h-24 rounded-xl mr-2.5 mb-1 cursor-pointer"
+                        />
+                    </div>
+                    <div className='w-full'>
+                        <div className='flex justify-center items-center gap-2'>
+                            <Button
+                                title="Rank Now"
+                                onClick={() => navigate("/rank-now")}
+                                size="sm"
+                                fullWidth={true}
                             />
-                        </div>
-                        {/* <text.T14
-                            style={{ color: theme.colors.bodyTextColor, marginBottom: 12 }}
-                        >
-                            List of ranked people
-                        </text.T14> */}
-                        <div>
-                            <div
-                                className="student_rank_btns"
-                                style={{ marginRight: 8 }}
-                            >
-                                <button
-                                    onClick={() => {
-                                        navigate(APP_PREFIX_PATH + "/rank-now");
-                                    }}
-                                >
-                                    <p>Rank Now</p>
-                                    {/* <svg.RankNowSvg /> */}
-                                </button>
-                                <button
-                                    onClick={() => {
-                                        navigate(APP_PREFIX_PATH + "/ranked-people");
-                                    }}
-                                >
-                                    <p>People Ranked</p>
-                                    {/* <svg.RankPeopleSvg /> */}
-                                </button>
-                            </div>
+                            <Button
+                                title="People Ranked"
+                                onClick={() => navigate("/ranked-people")}
+                                size="sm"
+                                fullWidth={true}
+                            />
                         </div>
                     </div>
                 </div>
 
                 <div>
-    {people
-        .slice() // Creates a shallow copy of the array
-        .reverse() // Reverses the copy
-        .map((person) => (
-            <div>
-            <Link
-             className="people_boxes"
-                key={person.ranking_user_id}
-                to={APP_PREFIX_PATH + `/rankupdateOne/${person.ranking_user_id}`}
-                style={{ textDecoration: 'none' , backgroundColor:'#ad739f'}} // Ensures full area is clickable and removes default link styling
-            >
-                
-                    <ul style={{}}>
-                        <li >
-                            <h2 >{person.first_name} {person.last_name}</h2>
-                        </li>
-                    </ul>
-            </Link>
-            </div>
-        ))}
-</div>
+                    {people
+                        .slice() // Creates a shallow copy of the array
+                        .reverse() // Reverses the copy
+                        .map((person) => (
+                            <div>
+                                <Link
+                                    className="people_boxes"
+                                    key={person.ranking_user_id}
+                                    to={`/rankupdateOne/${person.ranking_user_id}`}
+                                    style={{ textDecoration: 'none', backgroundColor: '#ad739f' }} // Ensures full area is clickable and removes default link styling
+                                >
+
+                                    <ul style={{}}>
+                                        <li >
+                                            <h2 >{person.first_name} {person.last_name}</h2>
+                                        </li>
+                                    </ul>
+                                </Link>
+                            </div>
+                        ))}
+                </div>
             </>
         );
     };

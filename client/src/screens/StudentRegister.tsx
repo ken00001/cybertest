@@ -3,9 +3,9 @@ import { useLocation } from 'react-router-dom';
 import { text } from '../text';
 import { hooks } from '../hooks';
 import { utils } from '../utils';
-import { svg } from '../assets/svg';
-import { theme } from '../constants';
-import { components } from '../components';
+import { Button } from '../components/Button';
+import { TextField } from '../components/TextField';
+import { Select } from '../components/Select';
 import axios from 'axios';
 import Swal from 'sweetalert2';
 import "./StudentRegister.css"
@@ -23,17 +23,15 @@ export const StudentRegister: React.FC = () => {
   const [status, setStatus] = useState(false);
   const [error, setError] = useState<string>('');
   const [email, setEmail] = useState<string>('');
-  const [userid, setUserid] = useState<number>();
+  const [userid, setUserId] = useState<number>();
   const [schools, setSchools] = useState<School[]>([]);
   const [school_id, setSchoolId] = useState<number | null>(null);
   const [schoolError, setSchoolError] = useState<string>('');
-  const [rememberMe, setRememberMe] = React.useState(false);
-  const [errorMessage, setErrorMessage] = React.useState('');
 
   const [otp, setOtp] = useState('');
   const [otpError, setOtpError] = useState('');
 
-  const [token, settoken] = useState<number | null>(null);
+  const [token, setToken] = useState<number | null>(null);
 
 
   const validateEmail = (email: string): boolean => {
@@ -54,7 +52,7 @@ export const StudentRegister: React.FC = () => {
 
   useEffect(() => {
     if (otp && !validateOtp(otp)) {
-      setOtpError('Please enter a valid OTP');
+      setOtpError('Please enter 4 numbers');
     } else {
       setOtpError('');
     }
@@ -65,11 +63,6 @@ export const StudentRegister: React.FC = () => {
     return otpRegex.test(otp);
   };
 
-
-  const handleClick = () => {
-    setStatus(true);
-  }
-
   useEffect(() => {
     const scrollToTop = () => {
       window.scrollTo(0, 0);
@@ -78,6 +71,19 @@ export const StudentRegister: React.FC = () => {
 
     scrollToTop();
   }, [pathname]);
+
+  useEffect(() => {
+    const fetchSchools = async () => {
+      try {
+        const response = await axios.get('https://meribhiapp.com/2024/ranking_eyerl/server/ranknow/api/getschoollist/');
+        setSchools(response.data.schools);
+      } catch (error) {
+        console.error('Error fetching schools:', error);
+      }
+    };
+
+    fetchSchools();
+  }, []);
 
   const renderLogo = (): JSX.Element => {
     return (
@@ -104,7 +110,7 @@ export const StudentRegister: React.FC = () => {
           color: '#180C37',
         }}
       >
-        <h2>Anonymously Rank
+        <h2 className="text-2xl font-bold text-center">Anonymously Rank
           Your Peers</h2>
       </text.H1>
     );
@@ -140,163 +146,78 @@ export const StudentRegister: React.FC = () => {
           });
 
           if (response.data.success) {
-
+            setStatus(true);
             Swal.fire({
               icon: 'success',
               title: 'OTP Sent!',
               text: 'An OTP has been sent to your registered email. Please check your inbox and enter the OTP.',
-              showConfirmButton: false, // Hides the OK button
-              timer: 3000, // Auto-close after 3 seconds (optional)
+              showConfirmButton: false,
+              timer: 3000,
             });
-            console.log(response.data.user_id);
-            setUserid(response.data.user_id);
+            setUserId(response.data.user_id);
 
-          } else {
-            // alert('Failed to send OTP!');
           }
         } catch (error) {
           console.error('Error sending OTP:', error);
-          // alert('Your account has been deactivated by the Admin.');
         }
       };
     }
 
-    const fetchSchools = async () => {
-      try {
-        const response = await axios.get('https://meribhiapp.com/2024/ranking_eyerl/server/ranknow/api/getschoollist/');
-
-        setSchools(response.data.schools);
-        console.log('check Name', response.data.schools.school_name);
-        console.log('check', response.data.schools_id);
-      } catch (error) {
-        console.error('Error fetching schools:', error);
-      }
-    };
-
     return (
       <>
-        <div className='custom-block choose_box' onClick={fetchSchools}>
-          <div className='chooseInner_box'>
-            <div className='lable_box' >School</div>
-            <select
-              name="school"
-              id="school"
-              className="option_area"
-              onChange={(e) => {
-                const selectedSchoolId = Number(e.target.value);
-                setSchoolId(selectedSchoolId);
-
-                if (selectedSchoolId) {
-                  setSchoolError('');
-                }
-              }}
-            >
-              <option value="">Select a school</option>
-              {schools.map((data) => (
-                <option key={data.school_id} value={data.school_id}>
-                  {data.school_name}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-        {schoolError && <p style={{ color: 'red', fontSize: '14px', marginTop: '-10px' }}>{schoolError}</p>}
-        <div className='custom-block choose_box' >
-          <div className='chooseInner_box'>
-            <div className='lable_box' >Email</div>
-            <input type="text" className="option_area"
-              placeholder='Please enter your educational email'
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </div>
-        </div>
-        {error && <p style={{ color: 'red', fontSize: '14px', marginTop: '-10px' }}>{error}</p>}
-
-        <div>
-          <button className='verify_email' onClick={() => { handleSendOtp(); handleClick(); }}  >Verify email</button>
-        </div>
-        <div>
-          <div>
-            <div>
-              <p style={{ fontSize: "12px", margin: "12px" }}>
-                <span style={{ color: "red", marginRight: "5px" }}>Note </span>
-                We only
-                use your email to verify your
-                student status. All information you
-                provide within the app remains
-                completely anonymous and will
-                never be shared with third parties.
-                For more details, please visit our
-                website at Eye-RL.com for more
-                info
-              </p>
-            </div>
-          </div>
-        </div>
-        {status == true && (
-          <div className='custom-block choose_box' >
-            <div className='chooseInner_box'>
-
-              <div className='lable_box' >Enter OTP</div>
-              <input type="text" className="option_area"
-                placeholder='Please enter the OTP code that was sent to your email'
-                onChange={(e) => setOtp(e.target.value)}
-              />
-            </div>
-          </div>
-        )}
-
-        {otpError && <p style={{ color: 'red', fontSize: '14px', marginTop: '-10px' }}>{otpError}</p>}
-      </>
-    );
-  };
-
-  const renderRemForgot = (): JSX.Element => {
-    return (
-      <div style={{ ...utils.rowCenterSpcBtw(), marginBottom: 30 }}>
-        <div
-          style={{
-            cursor: 'pointer',
-            userSelect: 'none',
-            ...utils.rowCenterSpcBtw(),
-          }}
-          onClick={() => {
-            setRememberMe(!rememberMe);
-
-            if (!rememberMe) {
-              setErrorMessage('');
+        <Select
+          label="School"
+          placeholder="Select a school"
+          className='mb-4'
+          value={school_id || ""}
+          onChange={(value) => {
+            const selectedSchoolId = Number(value);
+            setSchoolId(selectedSchoolId);
+            if (selectedSchoolId) {
+              setSchoolError('');
             }
           }}
-        >
-          <div
-            style={{
-              width: 18,
-              height: 18,
-              borderRadius: 4,
-              ...utils.flexCenter(),
-              border: `1px solid ${theme.colors.bodyTextColor}`,
-            }}
-          >
-            {rememberMe && <svg.InputCheckSvg />}
-          </div>
-          <text.T16 style={{ marginLeft: 12 }}>
-            I accept all the
-            <a href={"/privacy"} className='anchor_btns'>
-              Privacy Policy
-            </a>
-            <span>&</span>
-            <a href={"/privacy"} className='anchor_btns'>
-              Terms & Conditions
-            </a>
-
-            {errorMessage && (
-              <p style={{ color: 'red', fontSize: '14px', marginTop: '-10px' }}>
-                {errorMessage}
-              </p>
-            )}
-          </text.T16>
-        </div>
-      </div>
+          options={schools.map((school) => ({
+            value: school.school_id,
+            label: school.school_name
+          }))}
+          error={schoolError}
+          required
+        />
+        <div className="relative">
+          <TextField
+            label="Email"
+            placeholder="Please enter your educational email"
+            value={email}
+            onChange={(value) => setEmail(value)}
+            className='mb-4'
+            error={error}
+          />
+          {email && validateEmail(email) && (
+            <button
+              className='absolute right-2 bottom-2 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center hover:bg-primary/80 transition-colors duration-200 shadow-[2px_2px_4px_rgba(0,0,0,0.25),-2px_-2px_4px_rgba(255,255,255,0.9)]'
+              onClick={handleSendOtp}
+              title="Verify email"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M22 2L11 13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          )}
+        </div >
+        {status == true && (
+          <TextField
+            label="Enter OTP"
+            placeholder="Please enter the OTP code that was sent to your email"
+            value={otp}
+            onChange={(value) => setOtp(value)}
+            error={otpError}
+            maxLength={4}
+            type="text"
+          />
+        )}
+      </>
     );
   };
 
@@ -320,15 +241,8 @@ export const StudentRegister: React.FC = () => {
         setError('');
       }
 
-      if (!rememberMe) {
-        setErrorMessage('Please accept the Privacy, Security, and Legal terms to proceed.');
-      } else {
-        setErrorMessage('');
-      }
-
-      if (!otp) {
-      } else if (!validateOtp(otp)) {
-        setOtpError('Please enter a valid OTP');
+      if (!validateOtp(otp)) {
+        setOtpError('Please enter 4 numbers');
       } else {
         setOtpError('');
       }
@@ -361,26 +275,23 @@ export const StudentRegister: React.FC = () => {
 
         if (response.data.success) {
           const token = response.data.token;
-          const school_id = response.data.school_id;
+          setToken(token);
           const expiryTime = new Date().getTime() + 60 * 60 * 1000;
 
           localStorage.setItem("userid", userid ? String(userid) : "");
-          localStorage.setItem("schoolid", school_id ? String(school_id) : "");
           localStorage.setItem("token", token ? String(token) : "");
           localStorage.setItem("tokenExpiry", expiryTime.toString());
 
-          if (rememberMe) {
-            Swal.fire({
-              icon: 'success',
-              title: 'Email Verified Successfully!',
-              text: 'Your email has been verified.',
-              showConfirmButton: false,
-              timer: 1000,
-              willClose: () => {
-                navigate("/student-home");
-              }
-            });
-          }
+          Swal.fire({
+            icon: 'success',
+            title: 'Email Verified Successfully!',
+            text: 'Your email has been verified.',
+            showConfirmButton: false,
+            timer: 1000,
+            willClose: () => {
+              navigate("/student-home");
+            }
+          });
         } else {
           alert("OTP is not Correct");
         }
@@ -410,16 +321,12 @@ export const StudentRegister: React.FC = () => {
     });
 
     return (
-      <components.Button
+      <Button
         title="Start Ranking"
         onClick={handleVerifyOtp}
-        style={{
-          marginBottom: 20,
-          backgroundColor: school_id && email && otp && rememberMe ? "#180c37" : "gray", // Blue when enabled, gray when disabled
-          cursor: school_id && email && otp && rememberMe ? "pointer" : "not-allowed",
-          opacity: school_id && email && otp && rememberMe ? 1 : 0.6,
-          pointerEvents: school_id && email && otp && rememberMe ? "auto" : "none",
-        }}
+        disabled={!school_id || !email || !otp}
+        fullWidth
+        variant='fill'
       />
     );
   };
@@ -433,7 +340,6 @@ export const StudentRegister: React.FC = () => {
         {renderLogo()}
         {renderTitle()}
         {renderInputFields()}
-        {renderRemForgot()}
         {renderButton()}
 
       </main>
