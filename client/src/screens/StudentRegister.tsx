@@ -41,7 +41,7 @@ export const StudentRegister: React.FC = () => {
 
   useEffect(() => {
     if (email && !validateEmail(email)) {
-      setError('Please enter a valid email address');
+      setError('Please enter valid educational email');
       return;
     } else {
       setError('');
@@ -110,8 +110,7 @@ export const StudentRegister: React.FC = () => {
           color: '#180C37',
         }}
       >
-        <h2 className="text-2xl font-bold text-center">Anonymously Rank
-          Your Peers</h2>
+        <h2 className="text-2xl font-bold text-center">Anonymously Rate Your Classmates</h2>
       </text.H1>
     );
   };
@@ -236,7 +235,7 @@ export const StudentRegister: React.FC = () => {
         setError('Please enter your Email');
         hasError = true;
       } else if (!validateEmail(email)) {
-        setError('Please enter a valid email address');
+        setError('Please enter valid educational email');
         hasError = true;
       } else {
         setError('');

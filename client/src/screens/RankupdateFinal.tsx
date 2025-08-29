@@ -106,7 +106,7 @@ export const RankupdateFinal: React.FC = () => {
 
   const renderLogo = (): JSX.Element => {
     return (
-      <div className='flex justify-center items-center mb-5'>
+      <div className='flex justify-center items-center mb-3'>
         <img
           src={require('../assets/other/EyeRL.png')}
           alt='logo'
@@ -167,7 +167,7 @@ export const RankupdateFinal: React.FC = () => {
               Team Skill
             </h2>
             <p className='text-gray-600 text-sm leading-relaxed'>
-              How effective is this student in communicating ideas clearly, collaborating with the others, and maintaining positive interactions? (are they a team player or are they toxic?)
+              How effective is this student at communicating ideas clearly, collaborating with others, and maintaining positive interactions? (Would you want them on your team?)
             </p>
           </div>
           <RatingSlider
@@ -184,7 +184,7 @@ export const RankupdateFinal: React.FC = () => {
               Motivation and Drive
             </h2>
             <p className='text-gray-600 text-sm leading-relaxed'>
-              How strongly did this student demonstrate drive, ambition, and a motivation to succeed (are they an Elle Woods or a Phoebe Buffay)?
+              How strongly did this student demonstrate drive, ambition, and a motivation to succeed?
             </p>
           </div>
           <RatingSlider
@@ -201,7 +201,7 @@ export const RankupdateFinal: React.FC = () => {
               Leadership skills
             </h2>
             <p className='text-gray-600 text-sm leading-relaxed'>
-              How effectively did this student demonstrate leadership skills, such as guiding others, inspiring collaboration, and taking initiative when needed (would you be happy if this person is the CEO of the company you work for?)
+              How effectively did this student demonstrate leadership skills, such as guiding others, inspiring collaboration, and taking initiative when needed?
             </p>
           </div>
           <RatingSlider
@@ -215,27 +215,10 @@ export const RankupdateFinal: React.FC = () => {
         <Card padding='lg' className='mb-6'>
           <div className='mb-4'>
             <h2 className='font-league-spartan text-xl font-bold text-primary mb-2'>
-              Would you want them on your team?
+              Work Environment
             </h2>
             <p className='text-gray-600 text-sm leading-relaxed'>
-              How strongly would you want this student on your team in the future?
-            </p>
-          </div>
-          <RatingSlider
-            value={ratingSeven}
-            onChange={setRatingSeven}
-            min={1}
-            max={6}
-          />
-        </Card>
-
-        <Card padding='lg' className='mb-6'>
-          <div className='mb-4'>
-            <h2 className='font-league-spartan text-xl font-bold text-primary mb-2'>
-              Company Person
-            </h2>
-            <p className='text-gray-600 text-sm leading-relaxed'>
-              does this student align themself with established organizational norms and expectations (e.g., "company person" that values traditional structures), versus them demonstrating a preference challenging conventional approaches and social structures?A higher ranking notes a traditional structure person while a lower one is for more rebellious individuals.
+              Does this student foster a positive, respectful, and inclusive working environment (supportive, constructive, non-toxic)
             </p>
           </div>
           <RatingSlider
@@ -284,12 +267,12 @@ export const RankupdateFinal: React.FC = () => {
 
   const renderContent = (): JSX.Element => {
     return (
-      <div className='p-5'>
+      <main className='px-5'>
         {renderLogo()}
         {renderTitle()}
         {renderInputFields()}
         {renderButton()}
-      </div>
+      </main>
     );
   };
 

@@ -5,6 +5,7 @@ import { hooks } from '../hooks';
 import { components } from '../components';
 import TextField from '../components/TextField';
 import Select from '../components/Select';
+import { svg } from '../assets/svg';
 import "./RankNow.css"
 
 
@@ -104,16 +105,12 @@ export const RankNow: React.FC = () => {
 
   const renderLogo = (): JSX.Element => {
     return (
-      <div className='relative flex justify-center items-center mb-5'>
+      <div className='relative flex justify-center items-center mb-3'>
         <button
           onClick={() => navigate("/student-home")}
-          className='absolute left-0 top-0'
+          className='absolute left-0 top-0 p-2 hover:bg-gray-100 rounded-full transition-colors duration-200'
         >
-          <img
-            src={require('../assets/other/back.png')}
-            alt='logo'
-            className='w-8'
-          />
+          <svg.GoBackSvg />
         </button>
         <img
           src={require('../assets/other/EyeRL.png')}
@@ -356,12 +353,12 @@ export const RankNow: React.FC = () => {
 
   const renderContent = (): JSX.Element => {
     return (
-      <div className='p-5'>
+      <main className='px-5'>
         {renderLogo()}
         {renderTitle()}
         {renderInputFields()}
         {renderButton()}
-      </div>
+      </main>
 
     );
   };

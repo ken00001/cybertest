@@ -97,13 +97,13 @@ export const StudentHome: React.FC = () => {
           />
         </Link>
         <div className='w-full'>
-          <div className='flex justify-center items-center gap-2'>
+          <div className='grid grid-cols-2 gap-2'>
             <Button
               title="Rank Now"
               onClick={() => navigate("/rank-now")}
               size="sm"
               variant='fill'
-              fullWidth={true}
+              fullWidth
               className='bg-primary'
             />
             <Button
@@ -111,7 +111,19 @@ export const StudentHome: React.FC = () => {
               onClick={() => navigate("/ranked-people")}
               size="sm"
               variant='fill'
-              fullWidth={true}
+              fullWidth
+            />
+            <Button
+              title="FAQ"
+              size="sm"
+              variant='fill'
+              fullWidth
+            />
+            <Button
+              title="My Rating"
+              size="sm"
+              variant='fill'
+              fullWidth
             />
           </div>
         </div>

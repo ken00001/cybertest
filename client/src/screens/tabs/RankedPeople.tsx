@@ -128,26 +128,39 @@ export const RankedPeople: React.FC = () => {
             />
           </Link>
           <div className='w-full'>
-            <div className='flex justify-center items-center gap-2'>
+            <div className='grid grid-cols-2 gap-2'>
               <Button
                 title="Rank Now"
                 onClick={() => navigate("/rank-now")}
                 size="sm"
                 variant='fill'
-                fullWidth={true}
+                fullWidth
+                className='bg-primary'
               />
               <Button
                 title="People Ranked"
                 onClick={() => navigate("/ranked-people")}
                 size="sm"
                 variant='fill'
-                fullWidth={true}
+                fullWidth
+              />
+              <Button
+                title="FAQ"
+                size="sm"
+                variant='fill'
+                fullWidth
+              />
+              <Button
+                title="My Rating"
+                size="sm"
+                variant='fill'
+                fullWidth
               />
             </div>
           </div>
         </div>
 
-        <div className='flex flex-col gap-3'>
+        <div className='grid grid-cols-2 gap-2'>
           {people
             .slice()
             .sort((a, b) => a.first_name.localeCompare(b.first_name))
@@ -160,7 +173,8 @@ export const RankedPeople: React.FC = () => {
                   title={`${person.first_name} ${person.last_name}`}
                   onClick={() => navigate(`/rankupdateOne/${person.ranking_user_id}`)}
                   size="sm"
-                  fullWidth={true}
+                  className='px-2'
+                  fullWidth
                 />
               </Link>
             ))}

@@ -52,7 +52,7 @@ const RatingSlider: React.FC<RatingSliderProps> = ({
           }}
         />
 
-        <div className='flex justify-between text-xs text-gray-500 mt-2'>
+        <div className='flex justify-between text-xs text-gray-500 mt-2 px-1.5'>
           {labels.map((label) => (
             <span key={label}>{label}</span>
           ))}

@@ -3,22 +3,22 @@ const nodemailer = require('nodemailer');
 var moment = require("moment")
 
 // Abhi
-async function mailer(email, app_name ,message, Subject, title, app_logo, otp)  {
+async function mailer(email, app_name, message, Subject, title, app_logo, otp) {
 
-   
+
     // Assuming you have defined these variables somewhere
-    const mailHost ='mail.youngdecade.org';
+    const mailHost = 'mail.youngdecade.org';
     const mailPort = '587';
     const mailUsername = 'support@youngdecade.org';
-    const mailPassword  = '1*)ZuWi$McmY';
-    const mailSMTPSecure =  'tls';
-    const mailFrom =  'support@youngdecade.org';
+    const mailPassword = '1*)ZuWi$McmY';
+    const mailSMTPSecure = 'tls';
+    const mailFrom = 'support@youngdecade.org';
 
     // Create a SMTP transporter
     let transporter = nodemailer.createTransport({
         host: mailHost,
         port: mailPort,
-        secure: mailSMTPSecure === 'ssl', 
+        secure: mailSMTPSecure === 'ssl',
         auth: {
             user: mailUsername,
             pass: mailPassword
@@ -30,14 +30,14 @@ async function mailer(email, app_name ,message, Subject, title, app_logo, otp)  
 
     // Message object
     let mailOptions = {
-        from: `"${app_name}" <${mailFrom}>`, 
+        from: `"${app_name}" <${mailFrom}>`,
         to: email, // list of receivers
-        subject:"OTP Verification Code", // Subject line
+        subject: "OTP Verification Code", // Subject line
         html: `<!DOCTYPE html>
         <head>
             <meta name="viewport" content="width=device-width, initial-scale=1" />
             <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-            <title>Welcome to 'Ranking EyeRL '</title>
+            <title>Welcome to 'Ranking PopyLi'</title>
         </head>
     
         <body style="margin: 0;	padding: 0; background-color:#ECEFF1; font-size:13px; color:#444; font-family:Arial, Helvetica, sans-serif;	padding-top:70px; padding-bottom:70px;">
@@ -45,9 +45,7 @@ async function mailer(email, app_name ,message, Subject, title, app_logo, otp)  
             <tr>
                 <td class="pad-l-r-b" style="background-color:#ECEFF1; padding:0 70px 40px;">
                     <table cellpadding="0" cellspacing="0" class="full-wid">
-            
                     </table>
-    
                 <table cellpadding="0" cellspacing="0"  style="width:100%; background-color:#FFFFFF; border-radius:4px;box-shadow:0 0 20px #ccc;margin-top:40px">
             <tr>
             <td>
@@ -62,14 +60,12 @@ async function mailer(email, app_name ,message, Subject, title, app_logo, otp)  
                     <tr>
                         <td class="content" style="padding:40px 40px;">
                             <p style="font-family:Arial, Helvetica, sans-serif; font-size:15px; color:#333333; margin-top:0"> Hello Dear, </p>
-                            
                             <p style="font-family:Arial, Helvetica, sans-serif; font-size:15px; color:#333333; margin-top:0"> ${message} <b> ${otp} </b> </p>
-            
                             <p style="font-family:Arial, Helvetica, sans-serif; font-size:15px; color:#333333; margin-top:0; font-weight:bold">
                             Best Regards,                  	
                             </p>
                             <p style="font-family:Arial, Helvetica, sans-serif; font-size:15px; color:#333333; margin-top:0;  font-weight:bold">
-                          ${app_name} 
+                                PopyLi Team
                             </p>
                         </td>
                     </tr>
@@ -80,7 +76,7 @@ async function mailer(email, app_name ,message, Subject, title, app_logo, otp)  
                                 <td>	 
                                     <div style="margin:0 auto; text-align:center; padding:0 100px" class="foot-items">
                                         <p style="font-family:Arial, Helvetica, sans-serif; font-size:14px; color:#ffffff; margin-top:40px; line-height:20px;">
-                                        &#169; ${moment().year()}  ${app_name} |  All right Reserved
+                                        &#169; ${moment().year()}  PopyLi |  All right Reserved
                                         </p>
                                         <p style="font-family:Arial, Helvetica, sans-serif; font-size:12px; color:#000000; line-height:20px; margin-bottom:40px;">
                                         <p style="font-family:Arial, Helvetica, sans-serif; font-size:12px; color:#fff; line-height:20px;">
@@ -104,7 +100,7 @@ async function mailer(email, app_name ,message, Subject, title, app_logo, otp)  
     </tr>   
     </table>
     </body>
-    </html>`, 
+    </html>`,
     };
 
     // Send mail with defined transport object
@@ -112,13 +108,13 @@ async function mailer(email, app_name ,message, Subject, title, app_logo, otp)  
         let info = await transporter.sendMail(mailOptions);
         console.log('Message sent: %s', info.messageId);
         var data = {
-            status :  'yes',
-            otp : otp
+            status: 'yes',
+            otp: otp
         }
         return data;
     } catch (error) {
         console.error('Error occurred while sending email:', error.message);
-        return  error.message;
+        return error.message;
     }
 
 }

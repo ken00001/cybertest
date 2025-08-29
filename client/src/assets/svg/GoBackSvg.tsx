@@ -1,31 +1,21 @@
-import React, {useState, useEffect} from 'react';
-import {useLocation} from 'react-router-dom';
+import React from 'react';
 
 export const GoBackSvg: React.FC = () => {
   return (
     <svg
       xmlns='http://www.w3.org/2000/svg'
-      width={8}
-      height={14}
+      width={24}
+      height={24}
+      viewBox='0 0 24 24'
       fill='none'
+      stroke='currentColor'
+      strokeWidth='2'
+      strokeLinecap='round'
+      strokeLinejoin='round'
+      className='text-gray-700 hover:text-primary transition-colors duration-200'
     >
-      <g>
-        <path
-          stroke='#111'
-          strokeLinecap='round'
-          strokeLinejoin='round'
-          strokeWidth={2}
-          d='M7 13 1 7l6-6'
-        />
-      </g>
-      <defs>
-        <clipPath id='a'>
-          <path
-            fill='#fff'
-            d='M0 0h8v14H0z'
-          />
-        </clipPath>
-      </defs>
+      <path d='M19 12H5' />
+      <path d='M12 19l-7-7 7-7' />
     </svg>
   );
 };

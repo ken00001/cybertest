@@ -88,10 +88,10 @@ const messages = {
     commentLikesuccessfully : ["Comment liked successfully"],
     subscriptionCancleSuccessfully : ["Subscription cancled successfully"],
     titleotp : "otp sent",
-    APP_NAME_WEBSERVISE : ["Ranking EyeRL App"],
+    APP_NAME_WEBSERVISE : ["Ranking PopyLi App"],
     APP_LOGO_WEBSERVISE : ["https://youngdecade.org//2024/ranking_eyerl/website/static/media/EyeRL.f49845d4ee3e3e633a5d.png"],
     otpVerifyMessage : ["OTP Verification Code"],
-    cinemaOtp : ["Your Rnaking app otp is : "],
+    cinemaOtp : ["Your PopyLi OTP is : "],
     SchoolDeletedSuccessfully : ["School deleted successfully."],
     UserDeletedSuccessfully : ["User deleted successfully."],
     
