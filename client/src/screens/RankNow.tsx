@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import axios from 'axios';
+import { apiService } from '../config/api';
 import { hooks } from '../hooks';
 import { components } from '../components';
 import TextField from '../components/TextField';
@@ -59,7 +59,7 @@ export const RankNow: React.FC = () => {
   useEffect(() => {
     const fetchSchools = async () => {
       try {
-        const response = await axios.get('https://meribhiapp.com/2024/ranking_eyerl/server/ranknow/api/getschoollist/');
+        const response = await apiService.getSchools();
         console.log('API Response:', response.data);
         setSchools(response.data.schools);
         setErrors((prevErrors) => ({
@@ -77,7 +77,7 @@ export const RankNow: React.FC = () => {
 
     const fetchDegrees = async () => {
       try {
-        const response = await axios.get('https://meribhiapp.com/2024/ranking_eyerl/server/ranknow/api/getdegreelist/');
+        const response = await apiService.getDegrees();
         setDegrees(response.data.degree);
         setErrors((prevErrors) => ({
           ...prevErrors,

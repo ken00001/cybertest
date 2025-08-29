@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
-import axios from 'axios';
+import { apiService } from '../config/api';
 import { hooks } from '../hooks';
 import { components } from '../components';
 import Button from '../components/Button';
@@ -56,7 +56,7 @@ export const RankupdateFinal: React.FC = () => {
       const user_id = localStorage.getItem('userid');
       console.log("User ID", user_id);
 
-      const response = await axios.get(`https://meribhiapp.com/2024/ranking_eyerl/server/ranknow/api/details/${ranking_user_id}`);
+      const response = await apiService.getUserDetails(ranking_user_id);
       console.log('API Response:', response.data);
       console.log('API Response Now:', response.data.data);
 
@@ -96,7 +96,7 @@ export const RankupdateFinal: React.FC = () => {
     console.log('formData Data:', formData);
 
     try {
-      const response = await axios.put(`https://meribhiapp.com/2024/ranking_eyerl/server/ranknow/api/update/${ranking_user_id}`, formData);
+      const response = await apiService.updateRanking(ranking_user_id, formData);
       console.log('Data sent successfully:', response.data);
       navigate(APP_PREFIX_PATH + '/ranked-people');
     } catch (error) {

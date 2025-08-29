@@ -1,5 +1,5 @@
-import axios from "axios";
 import React, { useEffect, useState } from 'react';
+import { apiService } from '../config/api';
 export const Privacy: React.FC = () => {
 
     const [content, setContent] = useState<string | null>(""); // State to store fetched content
@@ -8,9 +8,7 @@ export const Privacy: React.FC = () => {
  
   const fetchContent = async () => {
     try {
-      const response = await axios.get(
-        "https://meribhiapp.com/2024/ranking_eyerl/server/ranknow/api/getprivacy/"
-      );
+      const response = await apiService.getPrivacy();
 
       console.log("Privacy Response:", response.data.data[0].content);
       setContent(response.data.data[0].content); // Set the fetched content

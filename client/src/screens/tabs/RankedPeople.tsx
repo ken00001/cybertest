@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import useEmblaCarousel from 'embla-carousel-react';
-import axios from 'axios';
+import { apiService } from '../../config/api';
 
 import { URLS } from '../../config';
 import Button from '../../components/Button';
@@ -62,9 +62,9 @@ export const RankedPeople: React.FC = () => {
 
     try {
       const results = await Promise.allSettled([
-        axios.get(URLS.GET_COURSES),
-        axios.get(URLS.GET_CATEGORIES),
-        axios.get(URLS.GET_BANNERS),
+        apiService.get(URLS.GET_COURSES),
+        apiService.get(URLS.GET_CATEGORIES),
+        apiService.get(URLS.GET_BANNERS),
       ]);
 
       const coursesResponse = results[0];
@@ -100,9 +100,7 @@ export const RankedPeople: React.FC = () => {
 
     const getPeople = async () => {
       try {
-        const response = await axios.get(
-          `https://meribhiapp.com/2024/ranking_eyerl/server/ranknow/api/getpeople?user_id=${user_id}`
-        );
+        const response = await apiService.getPeople(user_id);
         // console.log(response.data.people);
         if (response.data.success) {
           console.log(response.data.people);

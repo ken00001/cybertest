@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import axios from 'axios';
+import { apiService } from '../config/api';
 import { hooks } from '../hooks';
 import Button from '../components/Button';
 import Card from '../components/Card';
@@ -70,9 +70,11 @@ export const RankNowTwo: React.FC = () => {
   const degree_id = JSON.parse(localStorage.getItem('degree_id') || '[]');
   const class_year = localStorage.getItem('year');
   const sameschool = localStorage.getItem('s_school');
+  const user_id = localStorage.getItem('userid');
 
   const handledata = async () => {
     const formData = {
+      user_id,
       school_id,
       degree_id,
       first_name,
@@ -91,7 +93,7 @@ export const RankNowTwo: React.FC = () => {
     };
 
     try {
-      const response = await axios.post('https://meribhiapp.com/2024/ranking_eyerl/server/ranknow/api/ranknow/', formData);
+      const response = await apiService.submitRanking(formData);
       navigate('/ranked-people');
     } catch (error) {
       console.log(error);

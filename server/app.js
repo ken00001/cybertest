@@ -40,9 +40,9 @@ const HOSTNAME_SERVER = process.env.HOSTNAME_SERVER;
 
 //app.use('/2024/ranking_eyerl/server', webServiceRoute);
 
-app.use('/2024/ranking_eyerl/server', adminRoute);
+app.use('/', adminRoute);
 
-app.use('/2024/ranking_eyerl/server', websiteRoute);
+app.use('/', websiteRoute);
 
 
 

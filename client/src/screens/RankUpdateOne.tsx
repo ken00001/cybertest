@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
-import axios from 'axios';
+import { apiService } from '../config/api';
 import { hooks } from '../hooks';
 import { components } from '../components';
 import TextField from '../components/TextField';
@@ -57,7 +57,7 @@ export const RankUpdateOne: React.FC = () => {
   useEffect(() => {
     const fetchSchools = async () => {
       try {
-        const response = await axios.get('https://meribhiapp.com/2024/ranking_eyerl/server/ranknow/api/getschoollist/');
+        const response = await apiService.getSchools();
         setSchools(response.data.schools);
         setErrors((prevErrors) => ({
           ...prevErrors,
@@ -74,7 +74,7 @@ export const RankUpdateOne: React.FC = () => {
 
     const fetchDegrees = async () => {
       try {
-        const response = await axios.get('https://meribhiapp.com/2024/ranking_eyerl/server/ranknow/api/getdegreelist/');
+        const response = await apiService.getDegrees();
         setDegrees(response.data.degree);
         setErrors((prevErrors) => ({
           ...prevErrors,
@@ -101,7 +101,7 @@ export const RankUpdateOne: React.FC = () => {
 
   const GetSingleUserData = async () => {
     try {
-      const response = await axios.get(`https://meribhiapp.com/2024/ranking_eyerl/server/ranknow/api/details/${ranking_user_id}`);
+      const response = await apiService.getUserDetails(ranking_user_id);
 
       setFirstname(response.data.data.first_name);
       setLastname(response.data.data.last_name);

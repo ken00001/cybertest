@@ -6,7 +6,7 @@ import { utils } from '../utils';
 import Button from '../components/Button';
 import TextField from '../components/TextField';
 import Select from '../components/Select';
-import axios from 'axios';
+import { apiService } from '../config/api';
 import Swal from 'sweetalert2';
 import "./StudentRegister.css"
 
@@ -75,7 +75,7 @@ export const StudentRegister: React.FC = () => {
   useEffect(() => {
     const fetchSchools = async () => {
       try {
-        const response = await axios.get('https://meribhiapp.com/2024/ranking_eyerl/server/ranknow/api/getschoollist/');
+        const response = await apiService.getSchools();
         setSchools(response.data.schools);
       } catch (error) {
         console.error('Error fetching schools:', error);
@@ -140,7 +140,7 @@ export const StudentRegister: React.FC = () => {
       else {
         setError('');
         try {
-          const response = await axios.post('https://meribhiapp.com/2024/ranking_eyerl/server/ranknow/api/sendotp/', {
+          const response = await apiService.sendOtp({
             email,
           });
 
@@ -252,15 +252,12 @@ export const StudentRegister: React.FC = () => {
       }
 
       try {
-        const response = await axios.post(
-          "https://meribhiapp.com/2024/ranking_eyerl/server/ranknow/api/login",
-          {
-            school_id,
-            email,
-            otp,
-            token,
-          }
-        );
+        const response = await apiService.login({
+          school_id,
+          email,
+          otp,
+          token,
+        });
 
         if (response.data.key == "otp") {
           Swal.fire({
