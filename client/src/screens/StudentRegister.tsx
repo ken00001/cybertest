@@ -35,7 +35,7 @@ export const StudentRegister: React.FC = () => {
 
 
   const validateEmail = (email: string): boolean => {
-    const emailRegex = /^[^\s@]+@(majorexr\.com|.*\.edu)$/;
+    const emailRegex = /^[^\s@]+@(majorexr\.com|.*\.edu|.*\.utoronto\.ca|utoronto\.ca|.*\.osgoode\.yorku\.ca|osgoode\.yorku\.ca)$/;
     return emailRegex.test(email);
   };
 
