@@ -1484,6 +1484,58 @@ const school = async (request, response) => {
 
 
 
+const getPreviouslyRatedStudents = async (request, response) => {
+  const { school_id, class_year } = request.query;
+
+  console.log('School ID:', school_id);
+  console.log('Class Year:', class_year);
+
+  try {
+    if (!school_id || !class_year) {
+      return response.status(200).json({
+        success: false,
+        message: 'Both school_id and class_year are required',
+        key: 1
+      });
+    }
+
+    const sqlQuery = `
+      SELECT DISTINCT 
+        ranking_user_id as id,
+        first_name,
+        last_name,
+        CONCAT(first_name, ' ', last_name) as full_name
+      FROM ranking_master 
+      WHERE delete_flag = 0 
+        AND school_id = ? 
+        AND class_year = ?
+      ORDER BY first_name, last_name
+    `;
+
+    connection.query(sqlQuery, [school_id, class_year], (err, results) => {
+      if (err) {
+        console.error('Error fetching previously rated students:', err);
+        return response.status(200).json({
+          success: false,
+          msg: languageMessages.internalServerError,
+          key: 2,
+        });
+      }
+
+      return response.status(200).json({
+        success: true,
+        students: results,
+      });
+    });
+  } catch (err) {
+    return response.status(200).json({
+      success: false,
+      message: languageMessages.internalServerError,
+      key: 7,
+    });
+  }
+};
+
 const getRankfinalDetails = async (request, response) => {
 
   const { user_id } = request.body; // Get the ID from request parameters
@@ -1815,6 +1867,8 @@ module.exports = {
   school,
 
   getRankfinalDetails,
+
+  getPreviouslyRatedStudents,
 
 
 

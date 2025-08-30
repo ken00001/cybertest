@@ -1,0 +1,269 @@
+import React, { useState, useEffect, useRef, forwardRef } from 'react';
+
+interface Student {
+  id: number;
+  first_name: string;
+  last_name: string;
+  full_name: string;
+}
+
+interface AutoCompleteTextFieldProps {
+  label?: string;
+  placeholder?: string;
+  value?: string;
+  onChange?: (value: string) => void;
+  onSelect?: (student: Student) => void;
+  suggestions: Student[];
+  isLoading?: boolean;
+  error?: string;
+  disabled?: boolean;
+  required?: boolean;
+  className?: string;
+  name?: string;
+  id?: string;
+  maxLength?: number;
+  minLength?: number;
+  autoComplete?: string;
+  autoFocus?: boolean;
+  readOnly?: boolean;
+  onFocus?: () => void;
+  onBlur?: () => void;
+  onKeyDown?: (event: React.KeyboardEvent<HTMLInputElement>) => void;
+  onKeyUp?: (event: React.KeyboardEvent<HTMLInputElement>) => void;
+  onKeyPress?: (event: React.KeyboardEvent<HTMLInputElement>) => void;
+}
+
+const AutoCompleteTextField = forwardRef<HTMLInputElement, AutoCompleteTextFieldProps>(
+  (
+    {
+      label,
+      placeholder,
+      value = "",
+      onChange,
+      onSelect,
+      suggestions,
+      isLoading = false,
+      error,
+      disabled = false,
+      required = false,
+      className = "",
+      name,
+      id,
+      maxLength,
+      minLength,
+      autoComplete,
+      autoFocus = false,
+      readOnly = false,
+      onFocus,
+      onBlur,
+      onKeyDown,
+      onKeyUp,
+      onKeyPress,
+      ...props
+    },
+    ref
+  ) => {
+    const [showSuggestions, setShowSuggestions] = useState(false);
+    const [highlightedIndex, setHighlightedIndex] = useState(-1);
+    const [inputValue, setInputValue] = useState(value);
+    const suggestionsRef = useRef<HTMLDivElement>(null);
+    const inputRef = useRef<HTMLInputElement>(null);
+
+    useEffect(() => {
+      setInputValue(value);
+    }, [value]);
+
+    useEffect(() => {
+      const handleClickOutside = (event: MouseEvent) => {
+        if (suggestionsRef.current && !suggestionsRef.current.contains(event.target as Node)) {
+          setShowSuggestions(false);
+          setHighlightedIndex(-1);
+        }
+      };
+
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => {
+        document.removeEventListener('mousedown', handleClickOutside);
+      };
+    }, []);
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+      const newValue = e.target.value;
+      setInputValue(newValue);
+      setShowSuggestions(newValue.length > 0 && suggestions.length > 0);
+      setHighlightedIndex(-1);
+      
+      if (onChange) {
+        onChange(newValue);
+      }
+    };
+
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (!showSuggestions) {
+        if (onKeyDown) onKeyDown(e);
+        return;
+      }
+
+      switch (e.key) {
+        case 'ArrowDown':
+          e.preventDefault();
+          setHighlightedIndex(prev => 
+            prev < suggestions.length - 1 ? prev + 1 : prev
+          );
+          break;
+        case 'ArrowUp':
+          e.preventDefault();
+          setHighlightedIndex(prev => prev > 0 ? prev - 1 : -1);
+          break;
+        case 'Enter':
+          e.preventDefault();
+          if (highlightedIndex >= 0 && suggestions[highlightedIndex]) {
+            handleSuggestionClick(suggestions[highlightedIndex]);
+          }
+          break;
+        case 'Escape':
+          setShowSuggestions(false);
+          setHighlightedIndex(-1);
+          break;
+        default:
+          if (onKeyDown) onKeyDown(e);
+      }
+    };
+
+    const handleSuggestionClick = (student: Student) => {
+      const fullName = `${student.first_name} ${student.last_name}`;
+      setInputValue(fullName);
+      setShowSuggestions(false);
+      setHighlightedIndex(-1);
+      
+      if (onChange) {
+        onChange(fullName);
+      }
+      
+      if (onSelect) {
+        onSelect(student);
+      }
+    };
+
+    const handleFocus = () => {
+      if (inputValue.length > 0 && suggestions.length > 0) {
+        setShowSuggestions(true);
+      }
+      if (onFocus) onFocus();
+    };
+
+    const handleBlur = () => {
+      // Delay hiding suggestions to allow for clicks
+      setTimeout(() => {
+        setShowSuggestions(false);
+        setHighlightedIndex(-1);
+      }, 200);
+      if (onBlur) onBlur();
+    };
+
+    const inputId = id || name || `autocomplete-${Math.random().toString(36).substr(2, 9)}`;
+
+    return (
+      <div className={`w-full relative ${className}`}>
+        {label && (
+          <label
+            htmlFor={inputId}
+            className="block text-sm font-medium mb-1 ml-1.5"
+          >
+            {label}
+            {required && <span className="text-danger ml-1">*</span>}
+          </label>
+        )}
+
+        <div className="relative">
+          <input
+            ref={inputRef}
+            id={inputId}
+            name={name}
+            type="text"
+            value={inputValue}
+            onChange={handleChange}
+            onKeyDown={handleKeyDown}
+            onFocus={handleFocus}
+            onBlur={handleBlur}
+            onKeyUp={onKeyUp}
+            onKeyPress={onKeyPress}
+            placeholder={placeholder}
+            disabled={disabled}
+            required={required}
+            maxLength={maxLength}
+            minLength={minLength}
+            autoComplete={autoComplete}
+            autoFocus={autoFocus}
+            readOnly={readOnly}
+            className={`
+              w-full px-4 py-3 rounded-full
+              bg-gradient-to-r from-[#DEDEDE] to-[#F2F2F200] bg-[#FAFAFA] border-0
+              shadow-[inset_2px_2px_4px_rgba(0,0,0,0.25),inset_-2px_-2px_4px_rgba(255,255,255,0.9)]
+              placeholder:text-gray
+              focus:outline-none focus:ring-2 focus:ring-primary
+              disabled:opacity-50 disabled:cursor-not-allowed
+              read-only:bg-[#F2F2F2]
+              transition-all duration-200 ease-in-out
+              ${error ? 'ring-2 ring-danger' : ''}
+            `}
+            {...props}
+          />
+
+          {/* Suggestions Dropdown */}
+          {showSuggestions && (
+            <div
+              ref={suggestionsRef}
+              className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-60 overflow-y-auto"
+            >
+              {isLoading ? (
+                <div className="px-4 py-2 text-gray-500 text-sm">
+                  Loading suggestions...
+                </div>
+              ) : suggestions.length > 0 ? (
+                suggestions.map((student, index) => {
+                  const fullName = `${student.first_name} ${student.last_name}`;
+                  const isHighlighted = index === highlightedIndex;
+                  
+                  return (
+                    <div
+                      key={student.id}
+                      className={`
+                        px-4 py-2 cursor-pointer text-sm
+                        ${isHighlighted 
+                          ? 'bg-primary text-white' 
+                          : 'hover:bg-gray-100 text-gray-800'
+                        }
+                        transition-colors duration-150
+                      `}
+                      onClick={() => handleSuggestionClick(student)}
+                    >
+                      <div className="font-medium">{fullName}</div>
+                      <div className={`text-xs ${isHighlighted ? 'text-gray-200' : 'text-gray-500'}`}>
+                        Previously rated student
+                      </div>
+                    </div>
+                  );
+                })
+              ) : (
+                <div className="px-4 py-2 text-gray-500 text-sm">
+                  No previous students found
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {error && (
+          <p className="mt-1 ml-1.5 text-sm text-danger">
+            {error}
+          </p>
+        )}
+      </div>
+    );
+  }
+);
+
+AutoCompleteTextField.displayName = 'AutoCompleteTextField';
+
+export default AutoCompleteTextField;

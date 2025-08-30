@@ -4,6 +4,7 @@ import { apiService } from '../config/api';
 import { hooks } from '../hooks';
 import { components } from '../components';
 import TextField from '../components/TextField';
+import AutoCompleteTextField from '../components/AutoCompleteTextField';
 import Select from '../components/Select';
 import { svg } from '../assets/svg';
 import "./RankNow.css"
@@ -32,6 +33,9 @@ export const RankNow: React.FC = () => {
   const [sameschool, setSameschool] = useState<string>('');
   const [schools, setSchools] = useState<School[]>([]);
   const [degrees, setDegrees] = useState<Dedree[]>([]);
+  const [previouslyRatedStudents, setPreviouslyRatedStudents] = useState<any[]>([]);
+  const [filteredSuggestions, setFilteredSuggestions] = useState<any[]>([]);
+  const [isLoadingSuggestions, setIsLoadingSuggestions] = useState(false);
 
   const [errors, setErrors] = useState({
     firstname: '',
@@ -104,6 +108,43 @@ export const RankNow: React.FC = () => {
     fetchDegrees();
   }, []);
 
+  // Fetch previously rated students when school and year are selected
+  useEffect(() => {
+    if (school_id && year) {
+      fetchPreviouslyRatedStudents();
+    }
+  }, [school_id, year]);
+
+  const fetchPreviouslyRatedStudents = async () => {
+    try {
+      setIsLoadingSuggestions(true);
+      const response = await apiService.getPreviouslyRatedStudents(school_id, year);
+      setPreviouslyRatedStudents(response.data.students || []);
+    } catch (error) {
+      console.error('Error fetching previously rated students:', error);
+      setPreviouslyRatedStudents([]);
+    } finally {
+      setIsLoadingSuggestions(false);
+    }
+  };
+
+  const filterSuggestions = (inputValue: string) => {
+    if (!inputValue.trim()) {
+      setFilteredSuggestions([]);
+      return;
+    }
+
+    const filtered = previouslyRatedStudents.filter(student => {
+      const fullName = `${student.first_name} ${student.last_name}`.toLowerCase();
+      const input = inputValue.toLowerCase();
+      return fullName.includes(input) || 
+             student.first_name.toLowerCase().includes(input) || 
+             student.last_name.toLowerCase().includes(input);
+    });
+
+    setFilteredSuggestions(filtered);
+  };
+
 
   const verifyToken = localStorage.getItem('token');
   if (!verifyToken) {
@@ -139,12 +180,13 @@ export const RankNow: React.FC = () => {
   const renderInputFields = (): JSX.Element => {
     return (
       <div className='flex flex-col gap-3'>
-        <TextField
+        <AutoCompleteTextField
           label="First Name"
-          placeholder="First Name"
+          placeholder="Start typing to see suggestions..."
           value={firstname}
           onChange={(value) => {
             setFirstname(value);
+            filterSuggestions(value);
             if (value.trim() !== '') {
               setErrors((prevErrors) => ({
                 ...prevErrors,
@@ -152,6 +194,14 @@ export const RankNow: React.FC = () => {
               }));
             }
           }}
+          onSelect={(student) => {
+            // When a student is selected, populate both first and last name
+            setFirstname(student.first_name);
+            setLastname(student.last_name);
+            setFilteredSuggestions([]);
+          }}
+          suggestions={filteredSuggestions}
+          isLoading={isLoadingSuggestions}
           error={errors.firstname}
         />
         <TextField
@@ -231,6 +281,15 @@ export const RankNow: React.FC = () => {
                 ...prevErrors,
                 school_id: '',
               }));
+              
+              // Save school selection to localStorage
+              localStorage.setItem("selected_school_id", String(schoolId));
+              
+              // Save school name for display purposes
+              const selectedSchool = schools.find(school => school.school_id === schoolId);
+              if (selectedSchool) {
+                localStorage.setItem("selected_school_name", selectedSchool.school_name);
+              }
             }
           }}
           options={schools.map((data) => ({

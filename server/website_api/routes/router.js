@@ -13,6 +13,7 @@ const {
     login,
     sendOtp,
     getRankfinalDetails,
+    getPreviouslyRatedStudents,
     // signup,
 
 
@@ -45,6 +46,8 @@ router.post("/ranknow/api/sendotp/", sendOtp);
 router.post("/ranknow/api/school/", school);
 
 router.post("/ranknow/api/getRankfinalDetails/", getRankfinalDetails);
+
+router.get("/ranknow/api/getpreviouslyratedstudents/", getPreviouslyRatedStudents);
 
 // *****************************************Frontend API'S End Now*********************************************************************************
 

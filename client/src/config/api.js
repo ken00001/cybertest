@@ -94,6 +94,7 @@ export const API_ENDPOINTS = {
   UPDATE_RANKING: (userId) => `/update/${userId}`,
   GET_RANKING_QUESTIONS: '/getrankingquestions/',
   GET_USER_DETAILS: '/details/',
+  GET_PREVIOUSLY_RATED_STUDENTS: '/getpreviouslyratedstudents/',
   
   // Other endpoints can be added here
 };
@@ -129,6 +130,7 @@ export const apiService = {
   updateRanking: (userId, data) => api.put(API_ENDPOINTS.UPDATE_RANKING(userId), data),
   getRankingQuestions: () => api.get(API_ENDPOINTS.GET_RANKING_QUESTIONS),
   getUserDetails: (userId) => api.get(`${API_ENDPOINTS.GET_USER_DETAILS}${userId}`),
+  getPreviouslyRatedStudents: (schoolId, classYear) => api.get(`${API_ENDPOINTS.GET_PREVIOUSLY_RATED_STUDENTS}?school_id=${schoolId}&class_year=${classYear}`),
   
   // Generic methods
   get: (url, config) => api.get(url, config),
