@@ -62,6 +62,13 @@ export const RankNow: React.FC = () => {
         const response = await apiService.getSchools();
         console.log('API Response:', response.data);
         setSchools(response.data.schools);
+        
+        // Auto-select school from localStorage if available
+        const storedSchoolId = localStorage.getItem('selected_school_id');
+        if (storedSchoolId) {
+          setSchoolId(Number(storedSchoolId));
+        }
+        
         setErrors((prevErrors) => ({
           ...prevErrors,
           school_id: '',

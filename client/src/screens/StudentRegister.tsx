@@ -278,6 +278,13 @@ export const StudentRegister: React.FC = () => {
           localStorage.setItem("userid", userid ? String(userid) : "");
           localStorage.setItem("token", token ? String(token) : "");
           localStorage.setItem("tokenExpiry", expiryTime.toString());
+          localStorage.setItem("selected_school_id", school_id ? String(school_id) : "");
+          
+          // Store school name for display purposes
+          const selectedSchool = schools.find(school => school.school_id === school_id);
+          if (selectedSchool) {
+            localStorage.setItem("selected_school_name", selectedSchool.school_name);
+          }
 
           Swal.fire({
             icon: 'success',
