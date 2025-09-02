@@ -3,7 +3,7 @@ export const BASE_URL = '/'
 
 export const BASE_TITLE = '';
 
-export const Url = 'https://meribhiapp.com/2024/ranking_eyerl/server/admin';
+export const Url = 'https://rate.popyli.com/api/admin';
 
 
 // export const Url = 'http://localhost:8000';
