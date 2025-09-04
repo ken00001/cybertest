@@ -109,7 +109,7 @@ const ManageSchool = () => {
     // console.log("Hello Working");
 
     try {
-      const response = await axios.get(`${Url}/admin/showschoollist/`);
+      const response = await axios.get(`${Url}/showschoollist/`);
 
       const userDetail = response.data.data;
 
@@ -152,7 +152,7 @@ const ManageSchool = () => {
 
     try {
       const res = await axios.post(
-        `${Url}/admin/addnewschool`,
+        `${Url}/addnewschool`,
         { school_name: schoolname } // Wrap in an object
       );
 
@@ -201,7 +201,7 @@ const ManageSchool = () => {
     console.log("Id School Id : ", school_id);
 
     try {
-      const response = await axios.post(`${Url}/admin/delete_school`, { school_id });
+      const response = await axios.post(`${Url}/delete_school`, { school_id });
 
       // Handle success response here
       if (response.data.success) {
@@ -246,7 +246,7 @@ const ManageSchool = () => {
     const school_name = editschoolName
 
     try {
-      const response = await axios.post(`${Url}/admin/editschoolname`, {
+      const response = await axios.post(`${Url}/editschoolname`, {
         school_id,
         school_name,
       });

@@ -113,7 +113,7 @@ const Profile = () => {
     const data = { user_id, old_password, new_password };
     console.warn('password data', data);
     axios
-      .post(`${Url}/admin/changepassword`, data)
+      .post(`${Url}/changepassword`, data)
       .then((res) => {
         if (res.data.success === false) {
           setModalShow(false);
@@ -182,7 +182,7 @@ const Profile = () => {
     }
 
     axios
-      .post(`${Url}/admin/editprofile`, data)
+      .post(`${Url}/editprofile`, data)
       .then((res) => {
         // setModalMessage(res.data.msg);
         // setModalShow(true);

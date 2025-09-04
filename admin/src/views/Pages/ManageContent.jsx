@@ -104,7 +104,7 @@ const ManageContent = () => {
 
   const fetchContent = (contentType, setter) => {
     axios
-      .get(`${Url}/admin/getcontent?content_type=${contentTypes[contentType]}`)
+      .get(`${Url}/getcontent?content_type=${contentTypes[contentType]}`)
       .then((response) => {
         console.log('API response:', response.data.data[0]);
         if (response.data.data[0].content) {
@@ -175,7 +175,7 @@ const ManageContent = () => {
     console.log(contentStateToUpdate, 'new', contentTypes[contentType]);
 
     axios
-      .post(`${Url}/admin/updatecontent`, {
+      .post(`${Url}/updatecontent`, {
 
         contentType: contentTypes[contentType],
 

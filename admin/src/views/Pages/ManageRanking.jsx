@@ -138,7 +138,7 @@ const ManageRanking = () => {
 
   const fetchRankingDetails = async () => {
     try {
-      const response = await axios.get(`${Url}/admin/showrankinglist`);
+      const response = await axios.get(`${Url}/showrankinglist`);
 
       const rankingDetail = response.data.data;
 
@@ -162,7 +162,7 @@ const ManageRanking = () => {
 
   const fetchSchoolDegree = async () => {
     try {
-      const response = await axios.get(`${Url}/admin/getschoolyeardegree`);
+      const response = await axios.get(`${Url}/getschoolyeardegree`);
       console.log("ALL Schol  is :", response.data.schools);
       console.log("ALL  degree is :", response.data.degrees);
       setAlldegree(response.data.degrees);
@@ -204,7 +204,7 @@ const ManageRanking = () => {
     // console.log("Id De : ", ranking_user_id);
 
     try {
-      const response = await axios.post(`${Url}/admin/delete_ranking_user`, { ranking_user_id });
+      const response = await axios.post(`${Url}/delete_ranking_user`, { ranking_user_id });
 
       // Handle success response here
       if (response.data.success) {
@@ -252,7 +252,7 @@ const ManageRanking = () => {
     // console.log('selectedSchool',selectedSchool);
     try {
       const response = await axios.post(
-        `${Url}/admin/getDegreeSchoolSearch`, data, {
+        `${Url}/getDegreeSchoolSearch`, data, {
 
         headers: {
           'Content-Type': 'multipart/form-data',

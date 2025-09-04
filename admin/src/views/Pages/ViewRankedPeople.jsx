@@ -72,7 +72,7 @@ const ViewRankedPeople = () => {
   const fetchManageUserDetails = async () => {
     try {
       const response = await axios.get(
-        `${Url}/admin/viewrankedpeople/${user_id}`
+        `${Url}/viewrankedpeople/${user_id}`
       );
   
       const responseData = response.data.data;

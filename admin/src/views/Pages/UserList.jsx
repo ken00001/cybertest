@@ -41,7 +41,7 @@ const UserList = () => {
     console.log("Hello Working");
 
     try {
-      const response = await axios.get(`${Url}/admin/showuserlist`);
+      const response = await axios.get(`${Url}/showuserlist`);
 
       const userDetail = response.data.data;
       console.log('Response data:', userDetail);
@@ -219,7 +219,7 @@ const UserList = () => {
 
   // const ShowUserdata = async() => {
 
-  //   const response = axios.get(`${Url}/admin/showuserlist`)
+  //   const response = axios.get(`${Url}/showuserlist`)
   //     console.log("User data : " , (await response).data.data)
   //     console.log("Single User Data :" ,  (await response).data.data[0].email );
   //     // console.log("Single User Data :" + user.data);
@@ -250,7 +250,7 @@ const UserList = () => {
     // console.log("Id Abhi : ", user_id);
 
     try {
-      const response = await axios.post(`${Url}/admin/delete_user`, { user_id });
+      const response = await axios.post(`${Url}/delete_user`, { user_id });
 
       // Handle success response here
       if (response.data.success) {
@@ -310,7 +310,7 @@ const UserList = () => {
 
     try {
       // Call the API to activate/deactivate the user
-      const response = await axios.post(`${Url}/admin/active_deactive`, {
+      const response = await axios.post(`${Url}/active_deactive`, {
         user_id,
         active_flag: newActiveFlag
       });

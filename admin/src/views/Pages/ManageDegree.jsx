@@ -110,7 +110,7 @@ const ManageDegree = () => {
     console.log("Hello Working");
     
     try {
-      const response = await axios.get(`${Url}/admin/showdegreelist`);
+      const response = await axios.get(`${Url}/showdegreelist`);
       
       const userDetail = response.data.data;
 
@@ -150,7 +150,7 @@ const ManageDegree = () => {
     }
     try {
       const res = await axios.post(
-        `${Url}/admin/addnewdegree`,
+        `${Url}/addnewdegree`,
         { degree_name: degreename } // Wrap in an object
       );
   
@@ -202,7 +202,7 @@ const ManageDegree = () => {
     const degree_name =  editdegreeName;
 
     try {
-      const response = await axios.post(`${Url}/admin/editdegreename`, {
+      const response = await axios.post(`${Url}/editdegreename`, {
         degree_id,
         degree_name,
       });
@@ -259,7 +259,7 @@ const DeleteDegree = async (degree_id) => {
     // console.log("Id Abhi : ", degree_id);
   
     try {
-        const response = await axios.post(`${Url}/admin/delete_degree`, { degree_id });
+        const response = await axios.post(`${Url}/delete_degree`, { degree_id });
 
         // Handle success response here
         if (response.data.success) {
