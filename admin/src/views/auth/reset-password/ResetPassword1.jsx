@@ -58,7 +58,7 @@ const ResetPassword1 = () => {
 
     const data = { password: password, user_type: '0deac4328ed010769ef37d8434f5fb28' };
 
-    axios.post(`https://meribhiapp.com/2024/ranking_eyerl/server/admin/reset_password`,    data, {
+    axios.post(`${Url}/admin/reset_password`,    data, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },

@@ -8,7 +8,7 @@ import './main.css';
 import avatar1 from 'assets/images/user/avatar-1.jpg';
 import { Breadcrumb } from 'react-bootstrap';
 import Swal from 'sweetalert2';
-import { APP_PREFIX_PATH } from "../../config/constant";
+import { APP_PREFIX_PATH, Url } from "../../config/constant";
 import { useNavigate } from 'react-router-dom';
 import axios, { all, Axios } from 'axios';
 import Authentication from './Authentication';
@@ -17,23 +17,23 @@ const ManageSchool = () => {
   const navigate = useNavigate();
 
   const users = [
-    { id: 1, email: 'Duke', name: 'Henri', price: '$5000', qty:'3',desc:'Lorem ipsum dolor sit amet', createDate: '14-05-2024 05:30:55',last:'wick' },
-    { id: 2, email: 'New York University', name: 'John', price: '$5000',qty:'3' , desc:'Lorem ipsum dolor sit amet',createDate: '14-05-2024 05:30:55' ,last:'james' },
-    { id: 3, email: 'Vennila Sky School', name: 'Maria', price: '$5000', qty:'3' ,desc:'Lorem ipsum dolor sit amet', createDate: '14-05-2024 05:30:55',last:'Gosling' },
-    { id: 4, email: 'Green Valley School', name: 'Ross', price: '$5000', qty:'3' ,desc:'Lorem ipsum dolor sit amet', createDate: '14-05-2024 05:30:55' ,last:'Sina' },
-    { id: 5, email: 'New York University', name: 'Alex', price: '$5000', qty:'3' ,desc:'Lorem ipsum dolor sit amet', createDate: '14-05-2024 05:30:55',last:'Fin' },
-    { id: 6, email: 'jane@gmail.com', name: 'Jane', price: '$5000',qty:'3' , desc:'Lorem ipsum dolor sit amet', createDate: '14-05-2024 05:30:55' },
-    { id: 7, email: 'mark@gmail.com', name: 'Mark', price: '$5000', qty:'3' ,desc:'Lorem ipsum dolor sit amet', createDate: '14-05-2024 05:30:55' },
-    { id: 8, email: 'lucy@gmail.com', name: 'Lucy', price: '$5000', qty:'3' ,desc:'Lorem ipsum dolor sit amet', createDate: '14-05-2024 05:30:55' },
-    { id: 9, email: 'sam@gmail.com', name: 'Sam', price: '$5000', qty:'3' , desc:'Lorem ipsum dolor sit amet', createDate: '14-05-2024 05:30:55' },
-    { id: 10, email: 'lisa@gmail.com', name: 'Lisa', price: '$5000', qty:'3' , desc:'Lorem ipsum dolor sit amet', createDate: '14-05-2024 05:30:55' },
-    { id: 11, email: 'anna@gmail.com', name: 'Anna', price: '$5000',qty:'3' , desc:'Lorem ipsum dolor sit amet', createDate: '14-05-2024 05:30:55' },
-    { id: 12, email: 'mike@gmail.com', name: 'Mike', price: '$5000', qty:'3' , desc:'Lorem ipsum dolor sit amet',createDate: '14-05-2024 05:30:55' },
-    { id: 13, email: 'peter@gmail.com', name: 'Peter', price: '$5000',qty:'3' , desc:'Lorem ipsum dolor sit amet', createDate: '14-05-2024 05:30:55' },
-    { id: 14, email: 'emily@gmail.com', name: 'Emily', price: '$5000', qty:'3' , desc:'Lorem ipsum dolor sit amet',createDate: '14-05-2024 05:30:55' },
-    { id: 15, email: 'sara@gmail.com', name: 'Sara', price: '$5000', qty:'3' ,desc:'Lorem ipsum dolor sit amet', createDate: '14-05-2024 05:30:55' },
-    { id: 16, email: 'steve@gmail.com', name: 'Steve', price: '$5000', qty:'3' ,desc:'Lorem ipsum dolor sit amet',  createDate: '14-05-2024 05:30:55' },
-   ];
+    { id: 1, email: 'Duke', name: 'Henri', price: '$5000', qty: '3', desc: 'Lorem ipsum dolor sit amet', createDate: '14-05-2024 05:30:55', last: 'wick' },
+    { id: 2, email: 'New York University', name: 'John', price: '$5000', qty: '3', desc: 'Lorem ipsum dolor sit amet', createDate: '14-05-2024 05:30:55', last: 'james' },
+    { id: 3, email: 'Vennila Sky School', name: 'Maria', price: '$5000', qty: '3', desc: 'Lorem ipsum dolor sit amet', createDate: '14-05-2024 05:30:55', last: 'Gosling' },
+    { id: 4, email: 'Green Valley School', name: 'Ross', price: '$5000', qty: '3', desc: 'Lorem ipsum dolor sit amet', createDate: '14-05-2024 05:30:55', last: 'Sina' },
+    { id: 5, email: 'New York University', name: 'Alex', price: '$5000', qty: '3', desc: 'Lorem ipsum dolor sit amet', createDate: '14-05-2024 05:30:55', last: 'Fin' },
+    { id: 6, email: 'jane@gmail.com', name: 'Jane', price: '$5000', qty: '3', desc: 'Lorem ipsum dolor sit amet', createDate: '14-05-2024 05:30:55' },
+    { id: 7, email: 'mark@gmail.com', name: 'Mark', price: '$5000', qty: '3', desc: 'Lorem ipsum dolor sit amet', createDate: '14-05-2024 05:30:55' },
+    { id: 8, email: 'lucy@gmail.com', name: 'Lucy', price: '$5000', qty: '3', desc: 'Lorem ipsum dolor sit amet', createDate: '14-05-2024 05:30:55' },
+    { id: 9, email: 'sam@gmail.com', name: 'Sam', price: '$5000', qty: '3', desc: 'Lorem ipsum dolor sit amet', createDate: '14-05-2024 05:30:55' },
+    { id: 10, email: 'lisa@gmail.com', name: 'Lisa', price: '$5000', qty: '3', desc: 'Lorem ipsum dolor sit amet', createDate: '14-05-2024 05:30:55' },
+    { id: 11, email: 'anna@gmail.com', name: 'Anna', price: '$5000', qty: '3', desc: 'Lorem ipsum dolor sit amet', createDate: '14-05-2024 05:30:55' },
+    { id: 12, email: 'mike@gmail.com', name: 'Mike', price: '$5000', qty: '3', desc: 'Lorem ipsum dolor sit amet', createDate: '14-05-2024 05:30:55' },
+    { id: 13, email: 'peter@gmail.com', name: 'Peter', price: '$5000', qty: '3', desc: 'Lorem ipsum dolor sit amet', createDate: '14-05-2024 05:30:55' },
+    { id: 14, email: 'emily@gmail.com', name: 'Emily', price: '$5000', qty: '3', desc: 'Lorem ipsum dolor sit amet', createDate: '14-05-2024 05:30:55' },
+    { id: 15, email: 'sara@gmail.com', name: 'Sara', price: '$5000', qty: '3', desc: 'Lorem ipsum dolor sit amet', createDate: '14-05-2024 05:30:55' },
+    { id: 16, email: 'steve@gmail.com', name: 'Steve', price: '$5000', qty: '3', desc: 'Lorem ipsum dolor sit amet', createDate: '14-05-2024 05:30:55' },
+  ];
 
   const [page, setPage] = useState(0);
   const rowsPerPage = 50;
@@ -47,12 +47,12 @@ const ManageSchool = () => {
   const [filteredSchoolDetails, setFilteredSchoolDetails] = useState([]);
   const [schoolToDelete, setSchoolToDelete] = useState(null);
   const [userToActivateDeactivate, setUserToActivateDeactivate] = useState(null);
-  
+
   const [editschoolId, setEditschoolId] = useState(null);
   const [editschoolName, setEditschoolName] = useState('');
   const [newschoolName, setNewschoolname] = useState('');
   const [schoolError, setSchoolError] = useState('');
-  
+
   const [schoolNames, setSchoolNames] = useState('');
 
   const handleChangePage = (event, newPage) => {
@@ -69,7 +69,7 @@ const ManageSchool = () => {
     }
   };
 
-  
+
   const handleView = () => {
     navigate('/view-customer');
   };
@@ -78,14 +78,14 @@ const ManageSchool = () => {
 
   const handleClose = () => setShow(false);
 
-  const handleShow = () => {setShow(true); setSchoolError('')};
+  const handleShow = () => { setShow(true); setSchoolError('') };
 
   const handleClose2 = () => setShow2(false);
-  const handleShow2 = () => {setShow2(true); setEditerror('');}
+  const handleShow2 = () => { setShow2(true); setEditerror(''); }
 
-  const handleDashboard = () =>  {
+  const handleDashboard = () => {
     // alert("dfds")
-    navigate('/dashboard'); 
+    navigate('/dashboard');
   }
 
   // const handleAddSchool = () =>{
@@ -103,14 +103,14 @@ const ManageSchool = () => {
   //     cancelButtonText: 'Cancel'
   //   })
   // }
-  
- 
+
+
   const fetchManageSchoolDetails = async () => {
     // console.log("Hello Working");
-    
+
     try {
-      const response = await axios.get(`https://meribhiapp.com/2024/ranking_eyerl/server/admin/showschoollist/`);
-      
+      const response = await axios.get(`${Url}/admin/showschoollist/`);
+
       const userDetail = response.data.data;
 
       console.log('Response data:', userDetail);
@@ -133,101 +133,101 @@ const ManageSchool = () => {
   useEffect(() => {
     fetchManageSchoolDetails();
   }, []);
- 
-    const [schoolname, setschoolname] = useState('')
-    const handleInputSchool = (e) => {
-         setschoolname(e.target.value);
-    }
+
+  const [schoolname, setschoolname] = useState('')
+  const handleInputSchool = (e) => {
+    setschoolname(e.target.value);
+  }
 
 
-    const handleAddnewSchool = async () => {
-      if (!schoolname.trim()) {
-        setSchoolError('Please enter school name.');
-        
-        return; // Return early to prevent further code execution
-      } else {
-        setSchoolError('');
-      }
-      fetchManageSchoolDetails();
-    
-      try {
-        const res = await axios.post(
-          "https://meribhiapp.com/2024/ranking_eyerl/server/admin/addnewschool/",
-          { school_name: schoolname } // Wrap in an object
-        );
+  const handleAddnewSchool = async () => {
+    if (!schoolname.trim()) {
+      setSchoolError('Please enter school name.');
 
-  
-    
-        if (res.data.success) {
-          // alert("School added successfully!");
-          Swal.fire({
-            icon: 'success',
-            title: 'Added!',
-            text: 'School added successfully.',
-        });
-          setSchoolError('');
-          fetchManageSchoolDetails();
-          handleClose();
-        } 
-       } catch (error) {
-        console.error("Error adding School:", error);
-        alert("An unexpected error occurred while adding the School.");
-      }
-      fetchManageSchoolDetails();
+      return; // Return early to prevent further code execution
+    } else {
       setSchoolError('');
-    };
+    }
+    fetchManageSchoolDetails();
 
-    const handleActionDelete = (school_id) => {
-      Swal.fire({
-          icon: 'warning',
-          title: 'Are you sure?',
-          text: 'Do you want to delete this School ?',
-          showCancelButton: true,
-          confirmButtonText: 'Ok',
-          cancelButtonText: 'Cancel'
-      }).then((result) => {
-          if (result.isConfirmed) {
-              // If user clicked "Ok", execute the delete action
-              DeleteSchool(school_id);
-              fetchManageSchoolDetails();
-          } else {
-              // If user clicked "Cancel", do nothing
-              console.log("Delete operation was canceled.");
-          }
-      });
-  };
-  
-  const DeleteSchool = async (school_id) => {
-      console.log("Id School Id : ", school_id);
-    
-      try {
-          const response = await axios.post("https://meribhiapp.com/2024/ranking_eyerl/server/admin/delete_school", { school_id });
-  
-          // Handle success response here
-          if (response.data.success) {
-              Swal.fire({
-                  icon: 'success',
-                  title: 'Deleted!',
-                  text: 'The School has been deleted successfully.',
-              });
-              fetchManageSchoolDetails();
-          } else {
-              Swal.fire({
-                  icon: 'error',
-                  title: 'Oops...',
-                  text: 'Something went wrong! Please try again.',
-              });
-          }
-      } catch (error) {
-          console.error("Error deleting degree:", error);
-          Swal.fire({
-              icon: 'error',
-              title: 'Oops...',
-              text: 'An error occurred while deleting the degree.',
-          });
+    try {
+      const res = await axios.post(
+        `${Url}/admin/addnewschool`,
+        { school_name: schoolname } // Wrap in an object
+      );
+
+
+
+      if (res.data.success) {
+        // alert("School added successfully!");
+        Swal.fire({
+          icon: 'success',
+          title: 'Added!',
+          text: 'School added successfully.',
+        });
+        setSchoolError('');
+        fetchManageSchoolDetails();
+        handleClose();
       }
+    } catch (error) {
+      console.error("Error adding School:", error);
+      alert("An unexpected error occurred while adding the School.");
+    }
+    fetchManageSchoolDetails();
+    setSchoolError('');
   };
-  
+
+  const handleActionDelete = (school_id) => {
+    Swal.fire({
+      icon: 'warning',
+      title: 'Are you sure?',
+      text: 'Do you want to delete this School ?',
+      showCancelButton: true,
+      confirmButtonText: 'Ok',
+      cancelButtonText: 'Cancel'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        // If user clicked "Ok", execute the delete action
+        DeleteSchool(school_id);
+        fetchManageSchoolDetails();
+      } else {
+        // If user clicked "Cancel", do nothing
+        console.log("Delete operation was canceled.");
+      }
+    });
+  };
+
+  const DeleteSchool = async (school_id) => {
+    console.log("Id School Id : ", school_id);
+
+    try {
+      const response = await axios.post(`${Url}/admin/delete_school`, { school_id });
+
+      // Handle success response here
+      if (response.data.success) {
+        Swal.fire({
+          icon: 'success',
+          title: 'Deleted!',
+          text: 'The School has been deleted successfully.',
+        });
+        fetchManageSchoolDetails();
+      } else {
+        Swal.fire({
+          icon: 'error',
+          title: 'Oops...',
+          text: 'Something went wrong! Please try again.',
+        });
+      }
+    } catch (error) {
+      console.error("Error deleting degree:", error);
+      Swal.fire({
+        icon: 'error',
+        title: 'Oops...',
+        text: 'An error occurred while deleting the degree.',
+      });
+    }
+  };
+
   const [editerror, setEditerror] = useState('');
 
 
@@ -240,17 +240,17 @@ const ManageSchool = () => {
       setEditerror('');
     }
     fetchManageSchoolDetails();
-  
+
     const school_id = editschoolId;
     // const school_name = editschoolName;
     const school_name = editschoolName
 
     try {
-      const response = await axios.post('https://meribhiapp.com/2024/ranking_eyerl/server/admin/editschoolname/', {
+      const response = await axios.post(`${Url}/admin/editschoolname`, {
         school_id,
         school_name,
       });
-  
+
       if (response.data.success) {
         Swal.fire({
           icon: 'success',
@@ -278,59 +278,59 @@ const ManageSchool = () => {
 
   }
 
-    const handleSearch = (event) => {
-      const term = event.target.value;
-      setSearchTerm(term);
-      filterResults(term);
-    };  
-  
-    const filterResults = (searchTerm) => {
-      // Ensure searchTerm is a string and handle cases where it might be null or undefined
-      const lowercasedFilter = (searchTerm || '').toLowerCase();
-  
-      // Filter userDetails with proper null checks
-      const filtered = schoolDetails.filter((user) => {
-        // Check if username and email exist and are strings before calling toLowerCase
-        // const username = (user.username || '').toLowerCase();
-        const school_name = (user.school_name || '').toLowerCase();
-        const create_time = user.create_time ? formatDate(user.create_time).toLowerCase() : '';
-  
-        // Return whether any of the conditions match the lowercased filter
-        return (
-          // username.includes(lowercasedFilter) ||
-          school_name.includes(lowercasedFilter) ||
-          create_time.includes(lowercasedFilter)
-        );
-      });
-  
-      // Update the state with the filtered results
-      setFilteredSchoolDetails(filtered);
-    };
+  const handleSearch = (event) => {
+    const term = event.target.value;
+    setSearchTerm(term);
+    filterResults(term);
+  };
 
-    function formatDate(date) {
-      const padTo2Digits = (num) => num.toString().padStart(2, '0');
-      const formattedDate = new Date(date);
-      const day = padTo2Digits(formattedDate.getDate());
-      const month = padTo2Digits(formattedDate.getMonth() + 1);
-      const year = formattedDate.getFullYear();
-      let hours = formattedDate.getHours();
-      const minutes = padTo2Digits(formattedDate.getMinutes());
-      const ampm = hours >= 12 ? 'PM' : 'AM';
-      hours = hours % 12;
-      hours = hours ? hours : 12; // the hour '0' should be '12'
-      const strHours = padTo2Digits(hours);
-  
-      return `${day}/${month}/${year} ${strHours}:${minutes} ${ampm}`;
-    }
+  const filterResults = (searchTerm) => {
+    // Ensure searchTerm is a string and handle cases where it might be null or undefined
+    const lowercasedFilter = (searchTerm || '').toLowerCase();
 
-    const emptyRows = rowsPerPage - Math.min(rowsPerPage, filteredSchoolDetails.length - page * rowsPerPage);
+    // Filter userDetails with proper null checks
+    const filtered = schoolDetails.filter((user) => {
+      // Check if username and email exist and are strings before calling toLowerCase
+      // const username = (user.username || '').toLowerCase();
+      const school_name = (user.school_name || '').toLowerCase();
+      const create_time = user.create_time ? formatDate(user.create_time).toLowerCase() : '';
+
+      // Return whether any of the conditions match the lowercased filter
+      return (
+        // username.includes(lowercasedFilter) ||
+        school_name.includes(lowercasedFilter) ||
+        create_time.includes(lowercasedFilter)
+      );
+    });
+
+    // Update the state with the filtered results
+    setFilteredSchoolDetails(filtered);
+  };
+
+  function formatDate(date) {
+    const padTo2Digits = (num) => num.toString().padStart(2, '0');
+    const formattedDate = new Date(date);
+    const day = padTo2Digits(formattedDate.getDate());
+    const month = padTo2Digits(formattedDate.getMonth() + 1);
+    const year = formattedDate.getFullYear();
+    let hours = formattedDate.getHours();
+    const minutes = padTo2Digits(formattedDate.getMinutes());
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    hours = hours % 12;
+    hours = hours ? hours : 12; // the hour '0' should be '12'
+    const strHours = padTo2Digits(hours);
+
+    return `${day}/${month}/${year} ${strHours}:${minutes} ${ampm}`;
+  }
+
+  const emptyRows = rowsPerPage - Math.min(rowsPerPage, filteredSchoolDetails.length - page * rowsPerPage);
 
   return (
     <div>
-      
-      <Authentication/>
+
+      <Authentication />
       <Breadcrumb>
-      
+
         <Breadcrumb.Item to="#">
           <i className="feather icon-home" />
         </Breadcrumb.Item>
@@ -341,8 +341,8 @@ const ManageSchool = () => {
         <Col sm={12}>
           <Card>
             <Card.Header>
-            <Form className="p-2">
-            <Row className="justify-content-between">
+              <Form className="p-2">
+                <Row className="justify-content-between">
                   <Col md={10}>
                     <FormControl
                       type="text"
@@ -363,12 +363,12 @@ const ManageSchool = () => {
               </Form>
             </Card.Header>
             <Card.Body className="p-0">
-            <div className="table-card" style={{ height: '562px' }}>
+              <div className="table-card" style={{ height: '562px' }}>
                 <Table responsive hover>
                   <thead>
                     <tr>
                       <th style={{ textAlign: 'center' }}>S.No</th>
-                      <th style={{ textAlign: 'center' }}>Action</th>   
+                      <th style={{ textAlign: 'center' }}>Action</th>
                       {/* <th style={{ textAlign: 'center' }}>Email</th>
                       <th style={{ textAlign: 'center' }}>Status</th>
                       <th style={{ textAlign: 'center' }}> Quantity</th> */}
@@ -377,23 +377,23 @@ const ManageSchool = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {(rowsPerPage > 0 
-                    ? filteredSchoolDetails.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage) 
-                    : filteredSchoolDetails 
+                    {(rowsPerPage > 0
+                      ? filteredSchoolDetails.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+                      : filteredSchoolDetails
                     ).map((user, index) => (
                       <tr key={user.id}>
                         <td style={{ textAlign: 'center' }}>{page * rowsPerPage + index + 1}</td>
                         <td style={{ textAlign: 'center' }}>
                           <DropdownButton title="Action" id={`dropdown-${user.id}`} onSelect={(eventKey, event) => handleSelect(eventKey, event, user)} className="btn-action">
                             <Dropdown.Item eventKey="edit" onClick={() => {
-                                                                            setEditschoolId(user.school_id);
-                                                                            setEditschoolName(user.school_name); 
-                                                                            handleShow2(); 
+                              setEditschoolId(user.school_id);
+                              setEditschoolName(user.school_name);
+                              handleShow2();
 
                             }}>
-                               <FaEdit className="icon" style={{ marginRight: '8px' }} /> Edit
+                              <FaEdit className="icon" style={{ marginRight: '8px' }} /> Edit
                             </Dropdown.Item>
-                            
+
                             <Dropdown.Item eventKey="delete" onClick={() => {
                               // Directly pass the degree_id here
                               setSchoolToDelete(user.school_id); // Optionally set the state if you need to use it elsewhere
@@ -429,7 +429,7 @@ const ManageSchool = () => {
                   rowsPerPage={rowsPerPage}
                   page={page}
                   onPageChange={handleChangePage}
-                  // rowsPerPageOptions={[5, 10, 25, 100]}
+                // rowsPerPageOptions={[5, 10, 25, 100]}
                 />
               </div>
             </Card.Body>
@@ -453,7 +453,7 @@ const ManageSchool = () => {
               <label htmlFor="categoryDescription" className="form-label">
                 School Name
               </label>
-              <Form.Control type="input" placeholder='School Name' onChange={handleInputSchool}/>             
+              <Form.Control type="input" placeholder='School Name' onChange={handleInputSchool} />
             </div>
             {schoolError && <p style={{ color: 'red', fontSize: '14px', marginTop: '-10px' }}>{schoolError}</p>}
 
@@ -463,11 +463,11 @@ const ManageSchool = () => {
           {/* <Button variant="secondary" onClick={handleClose}>
             Close
           </Button> */}
-          <Button variant="primary"  onClick={() => {
-                                        handleAddnewSchool();
-                                        // handleClose();
-                                      }}   >
-            Save 
+          <Button variant="primary" onClick={() => {
+            handleAddnewSchool();
+            // handleClose();
+          }}   >
+            Save
           </Button>
         </Modal.Footer>
       </Modal>
@@ -488,12 +488,12 @@ const ManageSchool = () => {
                   {/* <label htmlFor="categoryDescription" className="form-label">
                     Banner Image
                   </label> */}
-                <Form.Control
-                      type="input"
-                      value={editschoolName}
-                      onChange={(e) => {setEditschoolName(e.target.value); setEditerror('')}}
-                      placeholder="Enter school name"
-                /></div>
+                  <Form.Control
+                    type="input"
+                    value={editschoolName}
+                    onChange={(e) => { setEditschoolName(e.target.value); setEditerror('') }}
+                    placeholder="Enter school name"
+                  /></div>
 
                 {editerror && <p style={{ color: 'red', fontSize: '14px', marginTop: '-10px' }}>{editerror}</p>}
 
@@ -505,10 +505,10 @@ const ManageSchool = () => {
           {/* <Button variant="secondary" onClick={handleClose2}>
             Close
           </Button> */}
-          <Button variant="primary" onClick={ () => {
-           
+          <Button variant="primary" onClick={() => {
+
             handleNewSchoolEdit();
-            
+
           }}>
             Update
           </Button>

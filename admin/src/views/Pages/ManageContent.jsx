@@ -104,7 +104,7 @@ const ManageContent = () => {
 
   const fetchContent = (contentType, setter) => {
     axios
-      .get(`https://meribhiapp.com/2024/ranking_eyerl/server/admin/getcontent?content_type=${contentTypes[contentType]}`)
+      .get(`${Url}/admin/getcontent?content_type=${contentTypes[contentType]}`)
       .then((response) => {
         console.log('API response:', response.data.data[0]);
         if (response.data.data[0].content) {
@@ -175,7 +175,7 @@ const ManageContent = () => {
     console.log(contentStateToUpdate, 'new', contentTypes[contentType]);
 
     axios
-      .post('https://meribhiapp.com/2024/ranking_eyerl/server/admin/updatecontent/', {
+      .post(`${Url}/admin/updatecontent`, {
 
         contentType: contentTypes[contentType],
 

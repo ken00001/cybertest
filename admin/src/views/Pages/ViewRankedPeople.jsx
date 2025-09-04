@@ -72,7 +72,7 @@ const ViewRankedPeople = () => {
   const fetchManageUserDetails = async () => {
     try {
       const response = await axios.get(
-        `https://meribhiapp.com/2024/ranking_eyerl/server/admin/viewrankedpeople/${user_id}`
+        `${Url}/admin/viewrankedpeople/${user_id}`
       );
   
       const responseData = response.data.data;

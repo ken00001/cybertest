@@ -403,7 +403,7 @@ const forgotPasswordController = (req, res) => {
 
                 // const resetPassLink = `${base_admin_url}reset_password.html?uniqcode=${md5Hash}`;
 
-                const resetPassLink = `https://meribhiapp.com/2024/ranking_eyerl/admin/reset-password`;
+                const resetPassLink = `http://54.159.228.166/admin/reset-password`;
 
 
 

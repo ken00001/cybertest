@@ -100,7 +100,7 @@ const ViewUser = () => {
 
   const fetchRankingDetails = async () => {
     try {
-      const response = await axios.get(`https://meribhiapp.com/2024/ranking_eyerl/server/admin/getrankinguserdata/${ranking_user_id}`);
+      const response = await axios.get(`${Url}/admin/getrankinguserdata/${ranking_user_id}`);
       const rankingDetail = response.data.data;
 
       setRankingDetails(rankingDetail);
@@ -120,7 +120,7 @@ const ViewUser = () => {
   const getuserEmail = async (user_id) => {
     try {
       // Send user_id as part of the POST request body
-      const response = await axios.post('https://meribhiapp.com/2024/ranking_eyerl/server/admin/getonlyemail/', {
+      const response = await axios.post(`${Url}/admin/getonlyemail`, {
         user_id: user_id, // pass user_id here
       });
 

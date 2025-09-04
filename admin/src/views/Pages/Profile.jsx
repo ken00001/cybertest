@@ -13,7 +13,7 @@ import placeholder from '../../assets/images/Admin.jpg'; // Adjust the import pa
 import { Url, IMAGE_PATH } from '../../config/constant'; // Adjust the import paths accordingly
 
 const Profile = () => {
- 
+
   const navigate = useNavigate();
   const token = localStorage.getItem('token1');
   console.log("Tioke is =", token);
@@ -21,7 +21,7 @@ const Profile = () => {
     const checkToken = () => {
       const token = localStorage.getItem('token1');
       if (!token) {
-        navigate('/login'); 
+        navigate('/login');
       }
     };
 
@@ -63,8 +63,8 @@ const Profile = () => {
       const userData = res.data.user_arr;
       setUserDetails(userData);
       setPreview(userData.image !== 'NA' ? `${IMAGE_PATH}/${userData.image}` : placeholder);
-    //  setPreview(userData.image);
-    
+      //  setPreview(userData.image);
+
     });
   };
 
@@ -113,7 +113,7 @@ const Profile = () => {
     const data = { user_id, old_password, new_password };
     console.warn('password data', data);
     axios
-      .post('https://meribhiapp.com/2024/ranking_eyerl/server/admin/changepassword/', data)
+      .post(`${Url}/admin/changepassword`, data)
       .then((res) => {
         if (res.data.success === false) {
           setModalShow(false);
@@ -182,7 +182,7 @@ const Profile = () => {
     }
 
     axios
-      .post('https://meribhiapp.com/2024/ranking_eyerl/server/admin/editprofile', data)
+      .post(`${Url}/admin/editprofile`, data)
       .then((res) => {
         // setModalMessage(res.data.msg);
         // setModalShow(true);
@@ -247,7 +247,7 @@ const Profile = () => {
     setter(!visibility);
   };
 
-  
+
   const handleImageClick = (imageUrl) => {
     setEnlargedImage(imageUrl);
     setShowImagePopup(true);
@@ -468,7 +468,7 @@ const Profile = () => {
           <img
             src={userDetails.image ? `${IMAGE_PATH}/${userDetails.image}` : `${placeholder}`}
             // src={userDetails.image}
-            
+
             alt="Preview"
             style={{ width: '100%', height: '345px', margin: 'auto', display: 'flex', objectFit: 'cover' }}
           />

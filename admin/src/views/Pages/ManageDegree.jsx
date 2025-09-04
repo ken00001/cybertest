@@ -8,7 +8,7 @@ import './main.css';
 import avatar1 from 'assets/images/user/avatar-1.jpg';
 import { Breadcrumb } from 'react-bootstrap';
 import Swal from 'sweetalert2';
-import { APP_PREFIX_PATH } from "../../config/constant";
+import { APP_PREFIX_PATH, Url } from "../../config/constant";
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import Authentication from './Authentication';
@@ -110,7 +110,7 @@ const ManageDegree = () => {
     console.log("Hello Working");
     
     try {
-      const response = await axios.get('https://meribhiapp.com/2024/ranking_eyerl/server/admin/showdegreelist/');
+      const response = await axios.get(`${Url}/admin/showdegreelist`);
       
       const userDetail = response.data.data;
 
@@ -150,7 +150,7 @@ const ManageDegree = () => {
     }
     try {
       const res = await axios.post(
-        "https://meribhiapp.com/2024/ranking_eyerl/server/admin/addnewdegree/",
+        `${Url}/admin/addnewdegree`,
         { degree_name: degreename } // Wrap in an object
       );
   
@@ -202,7 +202,7 @@ const ManageDegree = () => {
     const degree_name =  editdegreeName;
 
     try {
-      const response = await axios.post('https://meribhiapp.com/2024/ranking_eyerl/server/admin/editdegreename/', {
+      const response = await axios.post(`${Url}/admin/editdegreename`, {
         degree_id,
         degree_name,
       });
@@ -259,7 +259,7 @@ const DeleteDegree = async (degree_id) => {
     // console.log("Id Abhi : ", degree_id);
   
     try {
-        const response = await axios.post("https://meribhiapp.com/2024/ranking_eyerl/server/admin/delete_degree", { degree_id });
+        const response = await axios.post(`${Url}/admin/delete_degree`, { degree_id });
 
         // Handle success response here
         if (response.data.success) {
