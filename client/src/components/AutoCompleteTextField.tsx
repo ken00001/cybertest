@@ -73,6 +73,15 @@ const AutoCompleteTextField = forwardRef<HTMLInputElement, AutoCompleteTextField
       setInputValue(value);
     }, [value]);
 
+    // Update showSuggestions when suggestions prop changes
+    useEffect(() => {
+      if (inputValue.length > 0 && suggestions.length > 0) {
+        setShowSuggestions(true);
+      } else if (suggestions.length === 0) {
+        setShowSuggestions(false);
+      }
+    }, [suggestions, inputValue]);
+
     useEffect(() => {
       const handleClickOutside = (event: MouseEvent) => {
         if (suggestionsRef.current && !suggestionsRef.current.contains(event.target as Node)) {
