@@ -127,6 +127,14 @@ export const RankUpdateOne: React.FC = () => {
     const filtered = previouslyRatedStudents.filter(student => {
       const fullName = `${student.first_name} ${student.last_name}`.toLowerCase();
       const input = inputValue.toLowerCase();
+      
+      // For single character, show students whose first or last name starts with that character
+      if (input.length === 1) {
+        return student.first_name.toLowerCase().startsWith(input) || 
+               student.last_name.toLowerCase().startsWith(input);
+      }
+      
+      // For multiple characters, use the original logic
       return fullName.includes(input) || 
              student.first_name.toLowerCase().includes(input) || 
              student.last_name.toLowerCase().includes(input);
