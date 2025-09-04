@@ -1162,11 +1162,7 @@ const sendOtp = async (request, response) => {
       }
 
 
-      console.log(checkSuccess);
-
-
-
-      if (checkSuccess.length > 0 && email === checkSuccess[0].email) {
+      if (checkSuccess.length > 0) {
 
           if(checkSuccess[0].active_flag === 1)
 
