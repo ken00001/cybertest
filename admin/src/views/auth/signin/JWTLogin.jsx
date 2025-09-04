@@ -3,9 +3,8 @@ import * as Yup from 'yup';
 import { Formik } from 'formik';
 // import { NavLink } from 'react-router-dom';
 
-import { APP_PREFIX_PATH } from 'config/constant';
 import { Link } from 'react-router-dom';
-APP_PREFIX_PATH
+
 const JWTLogin = ({ handleSubmit, setKeepSignedIn }) => {
   return (
     <Formik
