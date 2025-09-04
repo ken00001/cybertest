@@ -1293,9 +1293,8 @@ const handleExistingUser = (email, response) => {
 
         key: 7,
 
-        user_id: userId,
+        user_id: userId
 
-        otp: otp,
 
       });
 
