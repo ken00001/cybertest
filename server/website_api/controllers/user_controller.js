@@ -1162,6 +1162,9 @@ const sendOtp = async (request, response) => {
       }
 
 
+      console.log(checkSuccess);
+
+
 
       if (checkSuccess.length > 0 && email === checkSuccess[0].email) {
 
