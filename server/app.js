@@ -26,7 +26,8 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use(express.json());
 
-
+// Serve static files from webservice/Images directory
+app.use('/images', express.static('./webservice/Images'));
 
 // Environment variables
 
