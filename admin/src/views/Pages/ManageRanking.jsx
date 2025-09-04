@@ -7,7 +7,7 @@ import './main.css';
 import avatar1 from 'assets/images/user/avatar-1.jpg';
 import { Breadcrumb } from 'react-bootstrap';
 import Swal from 'sweetalert2';
-import { APP_PREFIX_PATH } from "../../config/constant";
+import { APP_PREFIX_PATH, Url } from "../../config/constant";
 import { useNavigate } from 'react-router-dom';
 import axios, { Axios } from 'axios';
 import Authentication from './Authentication';
