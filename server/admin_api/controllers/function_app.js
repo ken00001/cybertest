@@ -1,10 +1,11 @@
 const connection = require("../db/config");
+const { executeQuery } = require("../db/queryHelper");
 const languageMessages = require("../language_messages");
 
 function fetchUserData(userId, callback){
     const query = "SELECT `user_id`, `login_type`, `login_type_first`, `user_type`, `email`, `password`, `f_name`, `l_name`, `name`, `dob`, `age`, `height`, `phone_code`, `mobile`, `otp`, `otp_verify`, `image`, `gender`, `address`, `latitude`, `longitude`, `zipcode`, `bio`, `active_flag`, `approve_flag`, `profile_complete`, `language_id`, `facebook_id`, `google_id`, `twitter_id`, `instagram_id`, `apple_id`, `location`, `location_status`, `notification_status`, `delete_flag`, `delete_reason`, `createtime`, `updatetime`, `mysqltime`, `signup_step`, `previlages` FROM `user_master` WHERE user_id = ? AND delete_flag =0";
   
-    connection.query(query, [userId], async(error, results) => {
+    executeQuery(query, [userId], async(error, results) => {
         if(error)
         {
             callback(error, null);
@@ -97,7 +98,7 @@ async function getSocialLinks(user_id) {
 
     var sqlstatus = "SELECT social_media_id, user_id, email, facebook_url, instagram_url, tik_tok_url, x_url, discord_url, telegram_url, reddit_url FROM social_media_master WHERE user_id = ? AND  delete_flag = 0";
     return new Promise((resolve, reject) => {
-        connection.query(sqlstatus, [user_id], (err, result) => {
+        executeQuery(sqlstatus, [user_id], (err, result) => {
             if(err){
                 reject(err);
             }

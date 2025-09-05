@@ -1,4 +1,5 @@
 const connection = require("../db/config");
+const { executeQuery } = require("../db/queryHelper");
 
 const messages = require("../language_messages");
 
@@ -109,7 +110,7 @@ const resetPasswordController = async (req, res) => {
         const hashedPassword = await md5(password);
 
         // Update the password in the database
-        connection.query(
+        executeQuery(
             "UPDATE user_master SET password = ?, updatetime = NOW() WHERE user_type = 0",
             [hashedPassword],
             (updateError, updateResults) => {
@@ -182,7 +183,7 @@ const signin = async (request, response) => {
 
         const sqlQuery = `SELECT user_id, email, password, user_type FROM user_master WHERE email = ? AND user_type = ? AND delete_flag = 0`;
 
-        connection.query(sqlQuery, [email, user_type], async (err, results) => {
+        executeQuery(sqlQuery, [email, user_type], async (err, results) => {
 
             if (err) {
 
@@ -347,7 +348,7 @@ const forgotPasswordController = (req, res) => {
 
 
 
-        connection.query(
+        executeQuery(
 
             "SELECT user_id, user_type FROM user_master WHERE delete_flag = 0 AND email = ? AND user_type IN(0) ", [email],
 
@@ -452,7 +453,7 @@ const forgotPasswordController = (req, res) => {
 
 
 
-                connection.query(
+                executeQuery(
 
                     "INSERT INTO forgot_password_master (user_id, user_type, email, forgot_pass_identity, active_flag, createtime, updatetime) VALUES (?, ?, ?, ?, ?, NOW(), NOW())", [results[0].user_id, results[0].user_type, email, md5Hash, 0],
 
@@ -650,7 +651,7 @@ const editProfile = async (req, res) => {
     try {
         // Check if user exists
         const checkUserID = await new Promise((resolve, reject) => {
-            connection.query(
+            executeQuery(
                 'SELECT user_id FROM user_master WHERE delete_flag=0 AND user_type=0 AND profile_complete=1 AND user_id = ?',
                 [user_id],
                 (error, rows) => {
@@ -674,7 +675,7 @@ const editProfile = async (req, res) => {
         // If no image is uploaded, retrieve the existing user image
         if (!req.file) {
             const userDetails = await new Promise((resolve, reject) => {
-                connection.query(
+                executeQuery(
                     'SELECT image FROM user_master WHERE user_id = ?',
                     [user_id],
                     (err, result) => {
@@ -698,7 +699,7 @@ const editProfile = async (req, res) => {
         // Update user profile in the database
         const updateUser = await new Promise((resolve, reject) => {
             const updatetime = moment().format('YYYY-MM-DD HH:mm:ss');
-            connection.query(
+            executeQuery(
                 'UPDATE user_master SET name = ?, email = ?,  image = ?, updatetime = ? WHERE delete_flag = 0 AND user_id = ?',
                 [name, email, image, updatetime, user_id],
                 (error, rows) => {
@@ -718,7 +719,7 @@ const editProfile = async (req, res) => {
 
         // Fetch the updated user details
         const userDetails = await new Promise((resolve, reject) => {
-            connection.query(
+            executeQuery(
                 'SELECT * FROM user_master WHERE user_id = ?',
                 [user_id],
                 (err, result) => {
@@ -824,7 +825,7 @@ const changePassword = (request, response) => {
 
         var sql = "SELECT user_id,active_flag FROM user_master WHERE user_id = ? and profile_complete=1 and delete_flag=0 and user_type=0";
 
-        connection.query(sql, [user_id], async (err, info) => {
+        executeQuery(sql, [user_id], async (err, info) => {
 
 
 
@@ -872,7 +873,7 @@ const changePassword = (request, response) => {
 
 
 
-            connection.query(sqlforget, [user_id], async (err, data) => {
+            executeQuery(sqlforget, [user_id], async (err, data) => {
 
 
 
@@ -924,7 +925,7 @@ const changePassword = (request, response) => {
 
 
 
-                        connection.query(updateSql, [new_pass, user_id], (err, result) => {
+                        executeQuery(updateSql, [new_pass, user_id], (err, result) => {
 
 
 
@@ -1031,7 +1032,7 @@ const showUserList = async (request, response) => {
 
 
 
-        connection.query(sqlQuery, (err, results) => {
+        executeQuery(sqlQuery, (err, results) => {
 
             if (err) {
 
@@ -1125,7 +1126,7 @@ const ViewGetRankedUser = async (request, response) => {
 
 
 
-    connection.query(query, [user_id], (err, results) => {
+    executeQuery(query, [user_id], (err, results) => {
 
         if (err) {
 
@@ -1196,7 +1197,7 @@ const ViewRankedPeople = async (request, response) => {
       AND rm.delete_flag = 0
   `;
 
-    connection.query(rankingQuery, [user_id], (err, rankingResults) => {
+    executeQuery(rankingQuery, [user_id], (err, rankingResults) => {
         if (err) {
             console.error('Database query error: ', err);
             return response.status(500).json({ error: 'Database query failed' });
@@ -1213,7 +1214,7 @@ const ViewRankedPeople = async (request, response) => {
         // If no ranking data, query only the user_master table for email
         const userQuery = `SELECT email FROM user_master WHERE user_id = ?`;
 
-        connection.query(userQuery, [user_id], (err, userResults) => {
+        executeQuery(userQuery, [user_id], (err, userResults) => {
             if (err) {
                 console.error('Database query error: ', err);
                 return response.status(500).json({ error: 'Database query failed' });
@@ -1269,7 +1270,7 @@ const ViewRankedPeople = async (request, response) => {
 
 
 
-//         connection.query(sqlQuery, [user_id], (err, results) => {
+//         executeQuery(sqlQuery, [user_id], (err, results) => {
 
 //             if (err) {
 
@@ -1343,7 +1344,7 @@ const showSchoolList = async (request, response) => {
 
 
 
-        connection.query(sqlQuery, (err, results) => {
+        executeQuery(sqlQuery, (err, results) => {
 
             if (err) {
 
@@ -1421,7 +1422,7 @@ const addNewSchool = async (request, response) => {
 
 
 
-        connection.query(sqlQuery, [school_name], (err, results) => {
+        executeQuery(sqlQuery, [school_name], (err, results) => {
 
             if (err) {
 
@@ -1507,7 +1508,7 @@ const editSchoolName = async (request, response) => {
 
 
 
-        connection.query(sqlQuery, [school_name, school_id], (err, results) => {
+        executeQuery(sqlQuery, [school_name, school_id], (err, results) => {
 
             if (err) {
 
@@ -1589,7 +1590,7 @@ const showDegreeList = async (request, response) => {
 
 
 
-        connection.query(sqlQuery, (err, results) => {
+        executeQuery(sqlQuery, (err, results) => {
 
             if (err) {
 
@@ -1666,7 +1667,7 @@ const addNewDegree = async (request, response) => {
         }
 
         const degreeQuery = 'SELECT degree_id FROM degree_master WHERE delete_flag = 0 and degree_name=?';
-        connection.query(degreeQuery, [degree_name], (err, results) => {
+        executeQuery(degreeQuery, [degree_name], (err, results) => {
             if (err) {
                 console.error('Error fetching User data:', err);
                 return response.status(200).json({
@@ -1683,7 +1684,7 @@ const addNewDegree = async (request, response) => {
             }
 
             const sqlQuery = 'INSERT INTO degree_master (degree_name, createtime, delete_flag) VALUES (?, NOW(), 0)';
-            connection.query(sqlQuery, [degree_name], (err, results) => {
+            executeQuery(sqlQuery, [degree_name], (err, results) => {
                 if (err) {
                     console.error('Error adding new Degree:', err);
                     return response.status(200).json({
@@ -1745,7 +1746,7 @@ const editDegreeName = async (request, response) => {
         }
 
         const degreeQuery = 'SELECT degree_id FROM degree_master WHERE delete_flag = 0 and degree_name=? and degree_id!=?';
-        connection.query(degreeQuery, [degree_name, degree_id], (err, results) => {
+        executeQuery(degreeQuery, [degree_name, degree_id], (err, results) => {
             if (err) {
                 console.error('Error fetching User data:', err);
                 return response.status(200).json({
@@ -1765,7 +1766,7 @@ const editDegreeName = async (request, response) => {
 
 
 
-            connection.query(sqlQuery, [degree_name, degree_id], (err, results) => {
+            executeQuery(sqlQuery, [degree_name, degree_id], (err, results) => {
 
                 if (err) {
 
@@ -1862,7 +1863,7 @@ ORDER BY
 
 
 
-        connection.query(sqlQuery, (err, results) => {
+        executeQuery(sqlQuery, (err, results) => {
 
             if (err) {
 
@@ -1943,7 +1944,7 @@ const getRankingUserData = async (req, res) => {
             LEFT JOIN degree_master dm ON rm.degree_id = dm.degree_id  -- Join degree_master with degree_id
             WHERE rm.ranking_user_id = ?`;
 
-        connection.query(sql, [ranking_user_id], (err, results) => {
+        executeQuery(sql, [ranking_user_id], (err, results) => {
             if (err) {
                 console.error('Error fetching ranking user data:', err);
                 return res.status(500).json({
@@ -1988,7 +1989,7 @@ const getOnlyEmail = (req, res) => {
 
 
 
-    connection.query(query, [user_id], (err, result) => {
+    executeQuery(query, [user_id], (err, result) => {
 
         if (err) {
 
@@ -2066,7 +2067,7 @@ const getContent = (req, res) => {
 
         // Execute the query
 
-        connection.query(query, [content_type], (error, rows) => {
+        executeQuery(query, [content_type], (error, rows) => {
 
             if (error) {
 
@@ -2160,7 +2161,7 @@ const updateContent = (req, res) => {
 
 
 
-        connection.query(query, [content, contentType], (error, result) => {
+        executeQuery(query, [content, contentType], (error, result) => {
 
 
 
@@ -2266,7 +2267,7 @@ const editDegree = async (request, response) => {
 
         const userCheckSql = "SELECT user_id, active_flag FROM user_master WHERE user_id = ? AND profile_complete = 1 AND delete_flag = 0 AND user_type = 0";
 
-        connection.query(userCheckSql, [user_id], (err, info) => {
+        executeQuery(userCheckSql, [user_id], (err, info) => {
 
 
 
@@ -2302,7 +2303,7 @@ const editDegree = async (request, response) => {
 
             const degreeCheckSql = "SELECT * FROM degree_master WHERE degree_id = ? AND user_id = ? AND delete_flag = 0";
 
-            connection.query(degreeCheckSql, [degree_id, user_id], (err, degreeInfo) => {
+            executeQuery(degreeCheckSql, [degree_id, user_id], (err, degreeInfo) => {
 
 
 
@@ -2328,7 +2329,7 @@ const editDegree = async (request, response) => {
 
                 const updateDegreeSql = "UPDATE degree_master SET degree_name = ?, updatetime = NOW() WHERE degree_id = ? AND user_id = ? AND delete_flag = 0";
 
-                connection.query(updateDegreeSql, [degree_name, degree_id, user_id], (err, result) => {
+                executeQuery(updateDegreeSql, [degree_name, degree_id, user_id], (err, result) => {
 
 
 
@@ -2402,7 +2403,7 @@ const deleteDegree = (req, res) => {
 
 
 
-        connection.query(query, [updatetime, degree_id], (error, results) => {
+        executeQuery(query, [updatetime, degree_id], (error, results) => {
 
             if (error) {
 
@@ -2466,7 +2467,7 @@ const deleteSchool = (req, res) => {
 
 
 
-        connection.query(query, [updatetime, school_id], (error, results) => {
+        executeQuery(query, [updatetime, school_id], (error, results) => {
 
             if (error) {
 
@@ -2530,7 +2531,7 @@ const deleteRankingUser = (req, res) => {
 
 
 
-        connection.query(query, [updatetime, ranking_user_id], (error, results) => {
+        executeQuery(query, [updatetime, ranking_user_id], (error, results) => {
 
             if (error) {
 
@@ -2596,7 +2597,7 @@ const deleteUser = (req, res) => {
 
 
 
-        connection.query(query, [updatetime, user_id], (error, results) => {
+        executeQuery(query, [updatetime, user_id], (error, results) => {
 
             if (error) {
 
@@ -2676,7 +2677,7 @@ const ViewUser = (req, res) => {
 
 
 
-        connection.query(userQuery, [userId], (error, keywordResults) => {
+        executeQuery(userQuery, [userId], (error, keywordResults) => {
 
             if (error) {
 
@@ -2770,7 +2771,7 @@ const getUserDetails = async (user_id) => {
 
 
 
-        connection.query('SELECT  `user_id`, `login_type`, `login_type_first`, `user_type`, `email`, `password`,  `f_name`, `l_name`, `name`, `dob`, `age`, `phone_code`,  `otp`, `otp_verify`, `image`, `gender`, `address`, `latitude`, `longitude`, `zipcode`,  `active_flag`, `approve_flag`, `profile_complete`, `language_id`, `facebook_id`, `google_id`, `twitter_id`, `instagram_id`, `apple_id`, `notification_status`, `delete_flag`, `delete_reason`, `createtime`, `updatetime`, `mysqltime`, `signup_step`, `about` FROM user_master WHERE  user_id = ?', [user_id], function (err, result, fields) {
+        executeQuery('SELECT  `user_id`, `login_type`, `login_type_first`, `user_type`, `email`, `password`,  `f_name`, `l_name`, `name`, `dob`, `age`, `phone_code`,  `otp`, `otp_verify`, `image`, `gender`, `address`, `latitude`, `longitude`, `zipcode`,  `active_flag`, `approve_flag`, `profile_complete`, `language_id`, `facebook_id`, `google_id`, `twitter_id`, `instagram_id`, `apple_id`, `notification_status`, `delete_flag`, `delete_reason`, `createtime`, `updatetime`, `mysqltime`, `signup_step`, `about` FROM user_master WHERE  user_id = ?', [user_id], function (err, result, fields) {
 
 
 
@@ -3220,7 +3221,7 @@ const activateDactivate = (req, res) => {
 
         const query = 'UPDATE user_master SET active_flag = ?, updatetime = NOW() WHERE user_id = ?';
 
-        connection.query(query, [active_flag, user_id], (error, results) => {
+        executeQuery(query, [active_flag, user_id], (error, results) => {
 
             if (error) {
 
@@ -3242,7 +3243,7 @@ const activateDactivate = (req, res) => {
 
             const userDetailQuery = 'SELECT name, email, active_flag FROM user_master WHERE user_id = ?';
 
-            connection.query(userDetailQuery, [user_id], (userError, userResults) => {
+            executeQuery(userDetailQuery, [user_id], (userError, userResults) => {
 
                 if (userError || !userResults.length) {
 
@@ -3332,7 +3333,7 @@ const getTotalUser = (req, res) => {
 
     // Execute the query
 
-    connection.query(query, (err, results) => {
+    executeQuery(query, (err, results) => {
 
         if (err) {
 
@@ -3366,7 +3367,7 @@ const getTotalSchool = (req, res) => {
 
     // Execute the query
 
-    connection.query(query, (err, results) => {
+    executeQuery(query, (err, results) => {
 
         if (err) {
 
@@ -3400,7 +3401,7 @@ const getTotalDegree = (req, res) => {
 
     // Execute the query
 
-    connection.query(query, (err, results) => {
+    executeQuery(query, (err, results) => {
 
         if (err) {
 
@@ -3434,7 +3435,7 @@ const getTotalRanking = (req, res) => {
 
     // Execute the query
 
-    connection.query(query, (err, results) => {
+    executeQuery(query, (err, results) => {
 
         if (err) {
 
@@ -3520,12 +3521,12 @@ const getSchoolYearDegree = async (request, response) => {
         const getDegreesQuery = "SELECT degree_id,degree_name FROM degree_master WHERE delete_flag = 0";
 
         // Execute both queries
-        connection.query(getSchoolsQuery, (err, schoolsResult) => {
+        executeQuery(getSchoolsQuery, (err, schoolsResult) => {
             if (err) {
                 return response.status(200).json({ success: false, msg: languageMessages.internalServerError, error: err });
             }
 
-            connection.query(getDegreesQuery, (err, degreesResult) => {
+            executeQuery(getDegreesQuery, (err, degreesResult) => {
                 if (err) {
                     return response.status(200).json({ success: false, msg: languageMessages.internalServerError, error: err });
                 }
@@ -3587,7 +3588,7 @@ ORDER BY
     
 
 
-        connection.query(sqlQuery, (err, results) => {
+        executeQuery(sqlQuery, (err, results) => {
 
             if (err) {
 
@@ -3781,7 +3782,7 @@ module.exports = {
 
 
 
-//   connection.query(sqlQuery, [email, otp_verify], async (err) => {
+//   executeQuery(sqlQuery, [email, otp_verify], async (err) => {
 
 //     if (err) {
 

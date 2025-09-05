@@ -1,6 +1,7 @@
 // Import the database connection
 //common_function_app.js
-const connection = require('../db');
+const connection = require('../db/config');
+const { executeQuery, executeQueryPromise } = require('../db/queryHelper');
 const languageMessages = require('../controller/language_message');
 
 // Function to get user details
@@ -8,7 +9,7 @@ async function getUserDetails(user_id) {
   try {
     const query = 'SELECT user_type, name, email, password, image, mobile, active_flag, address,username FROM user_master WHERE user_id = ?';
     return new Promise((resolve, reject) => {
-      connection.query(query, [user_id], (error, rows) => {
+      executeQuery(query, [user_id], (error, rows) => {
         if (error) {
           console.error('Error fetching user details:', error);
           reject(error);
@@ -31,7 +32,7 @@ async function getUserDetails(user_id) {
 async function getNotificationStatus(user_id) {
   try {
     const query = 'SELECT user_id FROM user_master WHERE user_id = ? AND delete_flag = 0 AND notification_status = 0';
-    const [rows] = await connection.execute(query, [user_id]);
+    const rows = await executeQueryPromise(query, [user_id]);
     return rows.length > 0 ? 'yes' : 'no';
   } catch (error) {
     console.error('Error fetching notification status:', error);
@@ -47,7 +48,7 @@ async function insertNotification(user_id, other_user_id, action, action_id, act
     const updatetime = new Date().toISOString();
     const createtime = new Date().toISOString();
     const query = 'INSERT INTO user_notification_message(user_id, other_user_id, action, action_id, action_json, title, title_2, title_3, title_4, message, message_2, message_3, message_4, read_status, delete_flag, createtime, updatetime) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
-    await connection.execute(query, [user_id, other_user_id, action, action_id, action_json, title, title_2, title_3, title_4, message, message_2, message_3, message_4, read_status, delete_flag, createtime, updatetime]);
+    await executeQueryPromise(query, [user_id, other_user_id, action, action_id, action_json, title, title_2, title_3, title_4, message, message_2, message_3, message_4, read_status, delete_flag, createtime, updatetime]);
     return 'yes';
   } catch (error) {
     console.error('Error inserting notification:', error);
@@ -59,7 +60,7 @@ async function insertNotification(user_id, other_user_id, action, action_id, act
 async function getUserLanguageId(user_id) {
   try {
     const query = 'SELECT language_id FROM user_master WHERE user_id = ?';
-    const [rows] = await connection.execute(query, [user_id]);
+    const rows = await executeQueryPromise(query, [user_id]);
     return rows.length > 0 ? rows[0].language_id : 0;
   } catch (error) {
     console.error('Error fetching user language id:', error);
@@ -71,7 +72,7 @@ async function getUserLanguageId(user_id) {
 async function getUserPlayerId(user_id) {
   try {
     const query = 'SELECT player_id FROM user_notification WHERE user_id = ?';
-    const [rows] = await connection.execute(query, [user_id]);
+    const rows = await executeQueryPromise(query, [user_id]);
     return rows.length > 0 ? rows[0].player_id : 'no';
   } catch (error) {
     console.error('Error fetching user player id:', error);

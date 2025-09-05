@@ -9,6 +9,7 @@
 // const { fetchUserData, getSocialLinks } = require("./function_app");
 
 const connection = require("../db/config");
+const { executeQuery } = require("../db/queryHelper");
 
 const messages = require("../language_messages");
 
@@ -40,7 +41,7 @@ const getSchoolList = async (request, response) => {
 
 
 
-  connection.query(sqlQuery, (err, results) => {
+  executeQuery(sqlQuery, (err, results) => {
 
     if (err) {
 
@@ -86,7 +87,7 @@ const getDegreeList = async (request, response) => {
 
 
 
-  connection.query(sqlQuery, (err, results) => {
+  executeQuery(sqlQuery, (err, results) => {
 
     if (err) {
 
@@ -126,7 +127,7 @@ const getPrivacy = async (request, response) => {
 
 
 
-  connection.query(sqlQuery, (err, results) => {
+  executeQuery(sqlQuery, (err, results) => {
 
     if (err) {
 
@@ -196,7 +197,7 @@ const getPeople = async (request, response) => {
 
 
 
-  connection.query(sqlQuery,  [user_id], (err, results) => {
+  executeQuery(sqlQuery,  [user_id], (err, results) => {
 
     if (err) {
 
@@ -320,7 +321,7 @@ const login = async (request, response) => {
 
 
 
-    connection.query(checkSchoolSql, [school_id], (err, schoolResult) => {
+    executeQuery(checkSchoolSql, [school_id], (err, schoolResult) => {
 
       if (err) {
 
@@ -360,7 +361,7 @@ const login = async (request, response) => {
 
         "SELECT user_id, school_id, active_flag, otp_verify, name FROM user_master WHERE email = ? AND delete_flag = 0";
 
-      connection.query(checkEmailSql, [email], (error, result) => {
+      executeQuery(checkEmailSql, [email], (error, result) => {
 
         if (error) {
 
@@ -415,7 +416,7 @@ const login = async (request, response) => {
 
           "SELECT user_id FROM user_master WHERE email = ? AND otp = ? AND delete_flag = 0";
 
-        connection.query(checkOTPSql, [email, otp], (error, otpResult) => {
+        executeQuery(checkOTPSql, [email, otp], (error, otpResult) => {
 
           if (error) {
 
@@ -454,7 +455,7 @@ const login = async (request, response) => {
 
             "UPDATE user_master SET otp_verify = 1, updatetime = NOW() WHERE email = ?";
 
-          connection.query(updateOtpSql, [email], (error) => {
+          executeQuery(updateOtpSql, [email], (error) => {
 
             if (error) {
 
@@ -628,7 +629,7 @@ const login = async (request, response) => {
 
 //      ]
 
-//      connection.query(query, values, async(err, result) => {
+//      executeQuery(query, values, async(err, result) => {
 
 //       if (err) {
 
@@ -714,7 +715,7 @@ const ranknow = async (request, response) => {
             WHERE user_id = ? AND first_name = ? AND last_name = ? AND delete_flag = 0
         `;
 
-        connection.query(checkQuery, [user_id, first_name, last_name], (err, result) => {
+        executeQuery(checkQuery, [user_id, first_name, last_name], (err, result) => {
             if (err) {
                 return response.status(200).json({
                     success: false,
@@ -760,7 +761,7 @@ const ranknow = async (request, response) => {
                 ];
 
                 // Step 3: Insert the new ranking record
-                connection.query(query, values, async (err, result) => {
+                executeQuery(query, values, async (err, result) => {
                     if (err) {
                         return response.status(200).json({
                             success: false,
@@ -863,7 +864,7 @@ const getRankingDetails = async (request, response) => {
 
 
 
-  connection.query(sqlQuery, [ranking_user_id], (err, results) => {
+  executeQuery(sqlQuery, [ranking_user_id], (err, results) => {
 
     if (err) {
 
@@ -1065,7 +1066,7 @@ const values = [
 
 
 
-  connection.query(sqlQuery, values, (err, result) => {
+  executeQuery(sqlQuery, values, (err, result) => {
 
     if (err) {
 
@@ -1145,7 +1146,7 @@ const sendOtp = async (request, response) => {
 
     const query1 = "SELECT email, active_flag FROM user_master WHERE delete_flag = 0 AND email = ?";
 
-    connection.query(query1, [email], (checkError, checkSuccess) => {
+    executeQuery(query1, [email], (checkError, checkSuccess) => {
 
       if (checkError) {
 
@@ -1206,7 +1207,7 @@ const handleExistingUser = (email, response) => {
 
 
 
-  connection.query(query, [email], async (queryError, queryResult) => {
+  executeQuery(query, [email], async (queryError, queryResult) => {
 
     if (queryError) {
 
@@ -1266,7 +1267,7 @@ const handleExistingUser = (email, response) => {
 
     const updateQuery = "UPDATE user_master SET otp = ?, updatetime = NOW() WHERE email = ? AND delete_flag = 0";
 
-    connection.query(updateQuery, [otp, email], (updateError) => {
+    executeQuery(updateQuery, [otp, email], (updateError) => {
 
       if (updateError) {
 
@@ -1318,7 +1319,7 @@ const handleNewUser = (email, response) => {
 
   const insertQuery = "INSERT INTO user_master (email, otp, createtime) VALUES (?, ?, NOW())";
 
-  connection.query(insertQuery, [email, otp], (insertError) => {
+  executeQuery(insertQuery, [email, otp], (insertError) => {
 
     if (insertError) {
 
@@ -1340,7 +1341,7 @@ const handleNewUser = (email, response) => {
 
     const selectQuery = "SELECT user_id FROM user_master WHERE email = ?";
 
-    connection.query(selectQuery, [email], (selectError, selectResult) => {
+    executeQuery(selectQuery, [email], (selectError, selectResult) => {
 
       if (selectError) {
 
@@ -1432,7 +1433,7 @@ const school = async (request, response) => {
 
 
 
-    connection.query(query, [school_name, mysql_time], (err, result) => {
+    executeQuery(query, [school_name, mysql_time], (err, result) => {
 
       if (err) {
 
@@ -1510,7 +1511,7 @@ const getPreviouslyRatedStudents = async (request, response) => {
       ORDER BY first_name, last_name
     `;
 
-    connection.query(sqlQuery, [school_id, class_year], (err, results) => {
+    executeQuery(sqlQuery, [school_id, class_year], (err, results) => {
       if (err) {
         console.error('Error fetching previously rated students:', err);
         return response.status(200).json({
@@ -1578,7 +1579,7 @@ const getRankfinalDetails = async (request, response) => {
 
 
 
-  connection.query(sqlQuery, [user_id], (err, results) => {
+  executeQuery(sqlQuery, [user_id], (err, results) => {
 
     if (err) {
 
@@ -1642,7 +1643,7 @@ const showUserList = async (request, response) => {
 
 
 
-  connection.query(sqlQuery, (err, results) => {
+  executeQuery(sqlQuery, (err, results) => {
 
     if (err) {
 
@@ -1704,7 +1705,7 @@ const showSchoolList = async (request, response) => {
 
 
 
-  connection.query(sqlQuery, (err, results) => {
+  executeQuery(sqlQuery, (err, results) => {
 
     if (err) {
 
@@ -1784,7 +1785,7 @@ const addNewSchool = async (request, response) => {
 
 
 
-    connection.query(sqlQuery, [school_name], (err, results) => {
+    executeQuery(sqlQuery, [school_name], (err, results) => {
 
       if (err) {
 
@@ -1938,7 +1939,7 @@ module.exports = {
 
   
 
-  //   connection.query(sqlQuery, [email, otp_verify], async (err) => {
+  //   executeQuery(sqlQuery, [email, otp_verify], async (err) => {
 
   //     if (err) {
 

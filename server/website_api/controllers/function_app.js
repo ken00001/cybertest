@@ -1,4 +1,5 @@
 const connection = require("../db/config");
+const { executeQuery } = require("../db/queryHelper");
 
 const languageMessages = require("../language_messages");
 
@@ -10,7 +11,7 @@ function fetchUserData(userId, callback){
 
   
 
-    connection.query(query, [userId], async(error, results) => {
+    executeQuery(query, [userId], async(error, results) => {
 
         if(error)
 
@@ -196,7 +197,7 @@ async function getSocialLinks(user_id) {
 
     return new Promise((resolve, reject) => {
 
-        connection.query(sqlstatus, [user_id], (err, result) => {
+        executeQuery(sqlstatus, [user_id], (err, result) => {
 
             if(err){
 
