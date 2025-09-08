@@ -1,38 +1,35 @@
-const nodemailer = require('nodemailer');
+const sgMail = require('@sendgrid/mail');
+var moment = require("moment");
 
-var moment = require("moment")
+// Configure SendGrid
+sgMail.setApiKey(process.env.SENDGRID_API_KEY || 'your-sendgrid-api-key-here');
 
-// Abhi
+
+
+// SendGrid email function
 async function mailer(email, app_name, message, Subject, title, app_logo, otp) {
-
-
-    // Assuming you have defined these variables somewhere
-    const mailHost = 'mail.youngdecade.org';
-    const mailPort = '587';
-    const mailUsername = 'support@youngdecade.org';
-    const mailPassword = '1*)ZuWi$McmY';
-    const mailSMTPSecure = 'tls';
-    const mailFrom = 'support@youngdecade.org';
-
-    // Create a SMTP transporter
-    let transporter = nodemailer.createTransport({
-        host: mailHost,
-        port: mailPort,
-        secure: mailSMTPSecure === 'ssl',
-        auth: {
-            user: mailUsername,
-            pass: mailPassword
+    
+    // Debug logging
+    console.log('Mailer called with parameters:');
+    console.log('Email:', email);
+    console.log('App Name:', app_name);
+    console.log('Message:', message);
+    console.log('Subject:', Subject, 'Type:', typeof Subject);
+    console.log('Title:', title);
+    console.log('OTP:', otp);
+    
+    // Email configuration from environment variables
+    const mailFrom = process.env.SENDGRID_FROM_EMAIL || 'support@youngdecade.org';
+    const mailFromName = process.env.SENDGRID_FROM_NAME || app_name;
+    
+    // SendGrid message object
+    const msg = {
+        to: email,
+        from: {
+            email: mailFrom,
+            name: mailFromName
         },
-        tls: {
-            rejectUnauthorized: false,
-        }
-    });
-
-    // Message object
-    let mailOptions = {
-        from: `"${app_name}" <${mailFrom}>`,
-        to: email, // list of receivers
-        subject: "OTP Verification Code", // Subject line
+        subject: (Subject && typeof Subject === 'string') ? Subject : "OTP Verification Code",
         html: `<!DOCTYPE html>
         <head>
             <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -103,18 +100,26 @@ async function mailer(email, app_name, message, Subject, title, app_logo, otp) {
     </html>`,
     };
 
-    // Send mail with defined transport object
+    // Send email using SendGrid
     try {
-        let info = await transporter.sendMail(mailOptions);
-        console.log('Message sent: %s', info.messageId);
-        var data = {
+        const response = await sgMail.send(msg);
+        console.log('Email sent successfully:', response[0].statusCode);
+        console.log('Message ID:', response[0].headers['x-message-id']);
+        
+        return {
             status: 'yes',
-            otp: otp
-        }
-        return data;
+            otp: otp,
+            messageId: response[0].headers['x-message-id']
+        };
     } catch (error) {
         console.error('Error occurred while sending email:', error.message);
-        return error.message;
+        console.error('SendGrid error details:', error.response?.body);
+        
+        return {
+            status: 'no',
+            error: error.message,
+            details: error.response?.body
+        };
     }
 
 }
