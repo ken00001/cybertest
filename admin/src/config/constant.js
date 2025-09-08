@@ -3,7 +3,7 @@ export const BASE_URL = '/'
 
 export const BASE_TITLE = '';
 
-export const Url = 'http://54.159.228.166/api/admin';
+export const Url = 'https://rate.popyli.com/api/admin';
 
 
 // export const Url = 'http://localhost:8000';
