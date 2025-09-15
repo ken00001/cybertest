@@ -174,6 +174,15 @@ export const StudentRegister: React.FC = () => {
             setSchoolId(selectedSchoolId);
             if (selectedSchoolId) {
               setSchoolError('');
+              
+              // Save school selection to localStorage
+              localStorage.setItem("selected_school_id", String(selectedSchoolId));
+              
+              // Save school name for display purposes
+              const selectedSchool = schools.find(school => school.school_id === selectedSchoolId);
+              if (selectedSchool) {
+                localStorage.setItem("selected_school_name", selectedSchool.school_name);
+              }
             }
           }}
           options={schools.map((school) => ({
@@ -194,14 +203,15 @@ export const StudentRegister: React.FC = () => {
           />
           {email && validateEmail(email) && (
             <button
-              className='absolute right-2 bottom-2 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center hover:bg-primary/80 transition-colors duration-200 shadow-[2px_2px_4px_rgba(0,0,0,0.25),-2px_-2px_4px_rgba(255,255,255,0.9)]'
+              className='h-8 absolute right-2 bottom-2 px-3 py-1 bg-primary text-white rounded-full flex items-center justify-center hover:bg-primary/80 transition-colors duration-200 shadow-lg text-sm font-medium'
               onClick={handleSendOtp}
-              title="Verify email"
+              title="Send OTP to verify email"
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="mr-1">
                 <path d="M22 2L11 13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                 <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
+              Send OTP
             </button>
           )}
         </div >

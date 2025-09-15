@@ -9,10 +9,9 @@ import { hooks } from '../../hooks';
 import "./RankedPeople.css";
 
 interface Person {
-  id: number;
+  ranking_user_id: number;
   first_name: string;
   last_name: string;
-  ranking_user_id: number;
 }
 
 export const RankedPeople: React.FC = () => {
@@ -99,15 +98,30 @@ export const RankedPeople: React.FC = () => {
     const user_id = localStorage.getItem('userid');
 
     const getPeople = async () => {
+      if (!user_id) {
+        console.error('No user_id found in localStorage');
+        setPeople([]);
+        return;
+      }
+
+      setLoading(true);
       try {
+        console.log('Fetching people for user_id:', user_id);
         const response = await apiService.getPeople(user_id);
-        // console.log(response.data.people);
+        console.log('API Response:', response.data);
+        
         if (response.data.success) {
-          console.log(response.data.people);
-          setPeople(response.data.people);
+          console.log('People data:', response.data.people);
+          setPeople(response.data.people || []);
+        } else {
+          console.error('API returned success: false', response.data);
+          setPeople([]);
         }
       } catch (error) {
-        console.error('Error:', error);
+        console.error('Error fetching people:', error);
+        setPeople([]);
+      } finally {
+        setLoading(false);
       }
     };
 
@@ -159,23 +173,34 @@ export const RankedPeople: React.FC = () => {
         </div>
 
         <div className='grid grid-cols-2 gap-2'>
-          {people
-            .slice()
-            .sort((a, b) => a.first_name.localeCompare(b.first_name))
-            .map((person) => (
-              <Link
-                key={person.ranking_user_id}
-                to={`/rankupdateOne/${person.ranking_user_id}`}
-              >
-                <Button
-                  title={`${person.first_name} ${person.last_name}`}
-                  onClick={() => navigate(`/rankupdateOne/${person.ranking_user_id}`)}
-                  size="sm"
-                  className='px-2'
-                  fullWidth
-                />
-              </Link>
-            ))}
+          {loading ? (
+            <div className="col-span-2 text-center py-4">
+              <div className="text-gray-500">Loading ranked people...</div>
+            </div>
+          ) : people.length === 0 ? (
+            <div className="col-span-2 text-center py-4">
+              <div className="text-gray-500">No people have been ranked yet.</div>
+              <div className="text-sm text-gray-400 mt-1">Start by ranking someone using the "Rank Now" button above.</div>
+            </div>
+          ) : (
+            people
+              .slice()
+              .sort((a, b) => a.first_name.localeCompare(b.first_name))
+              .map((person) => (
+                <Link
+                  key={person.ranking_user_id}
+                  to={`/rankupdateOne/${person.ranking_user_id}`}
+                >
+                  <Button
+                    title={`${person.first_name} ${person.last_name}`}
+                    onClick={() => navigate(`/rankupdateOne/${person.ranking_user_id}`)}
+                    size="sm"
+                    className='px-2'
+                    fullWidth
+                  />
+                </Link>
+              ))
+          )}
         </div>
       </div>
     );

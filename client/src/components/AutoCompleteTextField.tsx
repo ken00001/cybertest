@@ -5,6 +5,20 @@ interface Student {
   first_name: string;
   last_name: string;
   full_name: string;
+  school_id?: number;
+  degree_id?: number;
+  class_year?: string;
+  gender?: string;
+  same_school?: string;
+  same_name?: string;
+  critical_thinking_skill?: number;
+  professional_skill?: number;
+  team_skill?: number;
+  motivation_skill?: number;
+  leadership_skill?: number;
+  company_person?: number;
+  want_this_student?: number;
+  check_minority_group?: number;
 }
 
 interface AutoCompleteTextFieldProps {
@@ -96,11 +110,25 @@ const AutoCompleteTextField = forwardRef<HTMLInputElement, AutoCompleteTextField
       };
     }, []);
 
+    // Auto-highlight first suggestion when suggestions change
+    useEffect(() => {
+      if (showSuggestions && suggestions.length > 0 && highlightedIndex === -1) {
+        setHighlightedIndex(0);
+      }
+    }, [suggestions, showSuggestions, highlightedIndex]);
+
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       const newValue = e.target.value;
       setInputValue(newValue);
-      setShowSuggestions(newValue.length > 0 && suggestions.length > 0);
-      setHighlightedIndex(-1);
+      const shouldShowSuggestions = newValue.length > 0 && suggestions.length > 0;
+      setShowSuggestions(shouldShowSuggestions);
+      
+      // Auto-highlight first suggestion when showing suggestions
+      if (shouldShowSuggestions) {
+        setHighlightedIndex(0);
+      } else {
+        setHighlightedIndex(-1);
+      }
       
       if (onChange) {
         onChange(newValue);

@@ -2,6 +2,7 @@ import {store} from '../store/store';
 import {useRefresh} from './useRefresh';
 import {useWindowSize} from './useWindowSize';
 import {useDynamicHeight} from './useDynamicHeight';
+import {useSessionTimeout} from './useSessionTimeout';
 import {useNavigate as useNavigateRRD} from 'react-router-dom';
 import {
   useDispatch as useDispatchRR,
@@ -23,4 +24,5 @@ export const hooks = {
   useAppSelector,
   useNavigate,
   useDynamicHeight,
+  useSessionTimeout,
 };

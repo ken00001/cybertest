@@ -203,9 +203,65 @@ export const RankNow: React.FC = () => {
             }
           }}
           onSelect={(student) => {
-            // When a student is selected, populate both first and last name
+            // When a student is selected, populate all available fields
             setFirstname(student.first_name);
             setLastname(student.last_name);
+            
+            // Populate additional fields if available
+            if (student.gender) {
+              setGender(student.gender);
+            }
+            if (student.same_school) {
+              setSameschool(student.same_school);
+            }
+            if (student.same_name) {
+              setSamename(student.same_name);
+            }
+            if (student.class_year) {
+              setYear(student.class_year);
+            }
+            if (student.degree_id) {
+              setSelectedDegreeId(student.degree_id);
+            }
+            
+            // Save rating values to localStorage for the next page
+            if (student.critical_thinking_skill) {
+              localStorage.setItem('ratingOne', student.critical_thinking_skill.toString());
+            }
+            if (student.professional_skill) {
+              localStorage.setItem('ratingTwo', student.professional_skill.toString());
+            }
+            if (student.team_skill) {
+              localStorage.setItem('ratingThree', student.team_skill.toString());
+            }
+            if (student.motivation_skill) {
+              localStorage.setItem('ratingFour', student.motivation_skill.toString());
+            }
+            if (student.leadership_skill) {
+              localStorage.setItem('ratingFive', student.leadership_skill.toString());
+            }
+            if (student.company_person) {
+              localStorage.setItem('ratingSix', student.company_person.toString());
+            }
+            if (student.want_this_student) {
+              localStorage.setItem('ratingSeven', student.want_this_student.toString());
+            }
+            if (student.check_minority_group) {
+              localStorage.setItem('minoritygroup', student.check_minority_group.toString());
+            }
+            
+            // Clear any existing errors for populated fields
+            setErrors((prevErrors) => ({
+              ...prevErrors,
+              firstname: '',
+              lastname: '',
+              gender: student.gender ? '' : prevErrors.gender,
+              sameschool: student.same_school ? '' : prevErrors.sameschool,
+              samename: student.same_name ? '' : prevErrors.samename,
+              year: student.class_year ? '' : prevErrors.year,
+              degree_id: student.degree_id ? '' : prevErrors.degree_id,
+            }));
+            
             setFilteredSuggestions([]);
           }}
           suggestions={filteredSuggestions}
@@ -305,6 +361,7 @@ export const RankNow: React.FC = () => {
             label: data.school_name
           }))}
           error={errors.school_id}
+          disabled={!!localStorage.getItem('selected_school_id')}
         />
 
         <Select

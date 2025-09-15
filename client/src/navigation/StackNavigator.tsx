@@ -10,20 +10,90 @@ import { RankedPeople } from '../screens/tabs/RankedPeople';
 import { Privacy } from '../screens/Privacy';
 import { RankUpdateOne } from '../screens/RankUpdateOne';
 import { RankupdateFinal } from '../screens/RankupdateFinal';
+import { components } from '../components';
 
 const stack = createBrowserRouter([
-  { path: '/', element: <screens.StudentRegister /> },
-  { path: '/tab-navigator', element: <TabNavigator /> },
-  { path: '/student-register', element: <StudentRegister /> },
-  { path: '/student-home', element: <StudentHome /> },
-  { path: '/rank-now', element: <RankNow /> },
-  { path: '/ranknow-two', element: <RankNowTwo /> },
-  { path: '/ranked-people', element: <RankedPeople /> },
-  { path: "/privacy", element: <Privacy /> },
-  { path: "/rankupdateOne/:ranking_user_id", element: <RankUpdateOne /> },
-  { path: "/rankupdatefinal/:ranking_user_id", element: <RankupdateFinal /> }
+  { 
+    path: '/', 
+    element: (
+      <components.SessionManager>
+        <screens.StudentRegister />
+      </components.SessionManager>
+    )
+  },
+  { 
+    path: '/tab-navigator', 
+    element: (
+      <components.SessionManager>
+        <TabNavigator />
+      </components.SessionManager>
+    )
+  },
+  { 
+    path: '/student-register', 
+    element: (
+      <components.SessionManager>
+        <StudentRegister />
+      </components.SessionManager>
+    )
+  },
+  { 
+    path: '/student-home', 
+    element: (
+      <components.SessionManager>
+        <StudentHome />
+      </components.SessionManager>
+    )
+  },
+  { 
+    path: '/rank-now', 
+    element: (
+      <components.SessionManager>
+        <RankNow />
+      </components.SessionManager>
+    )
+  },
+  { 
+    path: '/ranknow-two', 
+    element: (
+      <components.SessionManager>
+        <RankNowTwo />
+      </components.SessionManager>
+    )
+  },
+  { 
+    path: '/ranked-people', 
+    element: (
+      <components.SessionManager>
+        <RankedPeople />
+      </components.SessionManager>
+    )
+  },
+  { 
+    path: "/privacy", 
+    element: (
+      <components.SessionManager>
+        <Privacy />
+      </components.SessionManager>
+    )
+  },
+  { 
+    path: "/rankupdateOne/:ranking_user_id", 
+    element: (
+      <components.SessionManager>
+        <RankUpdateOne />
+      </components.SessionManager>
+    )
+  },
+  { 
+    path: "/rankupdatefinal/:ranking_user_id", 
+    element: (
+      <components.SessionManager>
+        <RankupdateFinal />
+      </components.SessionManager>
+    )
+  }
 ]);
-
 
 export const StackNavigator: React.FC = () => {
   return <RouterProvider router={stack} />;

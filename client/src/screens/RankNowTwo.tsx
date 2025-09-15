@@ -49,14 +49,38 @@ export const RankNowTwo: React.FC = () => {
   };
 
 
-  const [ratingOne, setRatingOne] = useState(3);
-  const [ratingTwo, setRatingTwo] = useState(3);
-  const [ratingThree, setRatingThree] = useState(3);
-  const [ratingFour, setRatingFour] = useState(3);
-  const [ratingFive, setRatingFive] = useState(3);
-  const [ratingSix, setRatingSix] = useState(3);
-  const [ratingSeven, setRatingSeven] = useState(3);
-  const [minoritygroup, setMinoritygroup] = useState<string>('');
+  const [ratingOne, setRatingOne] = useState(() => {
+    const saved = localStorage.getItem('ratingOne');
+    return saved ? parseInt(saved) : 3;
+  });
+  const [ratingTwo, setRatingTwo] = useState(() => {
+    const saved = localStorage.getItem('ratingTwo');
+    return saved ? parseInt(saved) : 3;
+  });
+  const [ratingThree, setRatingThree] = useState(() => {
+    const saved = localStorage.getItem('ratingThree');
+    return saved ? parseInt(saved) : 3;
+  });
+  const [ratingFour, setRatingFour] = useState(() => {
+    const saved = localStorage.getItem('ratingFour');
+    return saved ? parseInt(saved) : 3;
+  });
+  const [ratingFive, setRatingFive] = useState(() => {
+    const saved = localStorage.getItem('ratingFive');
+    return saved ? parseInt(saved) : 3;
+  });
+  const [ratingSix, setRatingSix] = useState(() => {
+    const saved = localStorage.getItem('ratingSix');
+    return saved ? parseInt(saved) : 3;
+  });
+  const [ratingSeven, setRatingSeven] = useState(() => {
+    const saved = localStorage.getItem('ratingSeven');
+    return saved ? parseInt(saved) : 3;
+  });
+  const [minoritygroup, setMinoritygroup] = useState<string>(() => {
+    const saved = localStorage.getItem('minoritygroup');
+    return saved || '';
+  });
 
 
 
@@ -70,6 +94,7 @@ export const RankNowTwo: React.FC = () => {
   const degree_id = JSON.parse(localStorage.getItem('degree_id') || '[]');
   const class_year = localStorage.getItem('year');
   const sameschool = localStorage.getItem('s_school');
+  const samename = localStorage.getItem('s_name');
   const user_id = localStorage.getItem('userid');
 
   const handledata = async () => {
@@ -82,6 +107,7 @@ export const RankNowTwo: React.FC = () => {
       gender,
       class_year,
       sameschool,
+      samename,
       ratingOne,
       ratingTwo,
       ratingThree,

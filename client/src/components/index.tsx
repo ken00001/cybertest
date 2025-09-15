@@ -9,6 +9,7 @@ import TextField from './TextField';
 import Select from './Select';
 import Card from './Card';
 import RatingSlider from './RatingSlider';
+import { SessionManager } from './SessionManager';
 
 export const components = {
   Logo,
@@ -22,4 +23,5 @@ export const components = {
   Select,
   Card,
   RatingSlider,
+  SessionManager,
 };
