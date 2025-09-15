@@ -334,8 +334,8 @@ export const RankUpdateOne: React.FC = () => {
             }
           }}
           options={[
-            { value: "No", label: "No" },
-            { value: "Yes", label: "Yes" }
+            { value: "no", label: "No" },
+            { value: "yes", label: "Yes" }
           ]}
           error={errors.samename}
         />

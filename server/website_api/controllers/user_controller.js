@@ -377,6 +377,7 @@ const getRankingDetails = async (request, response) => {
   SELECT 
     rm.user_id, 
     rm.school_id, 
+    rm.degree_id,
     rm.first_name, 
     rm.last_name, 
     rm.gender, 
@@ -384,6 +385,7 @@ const getRankingDetails = async (request, response) => {
     rm.degree, 
     rm.class_year, 
     rm.same_school, 
+    rm.same_name,
     rm.critical_thinking_skill, 
     rm.professional_skill, 
     rm.team_skill, 
