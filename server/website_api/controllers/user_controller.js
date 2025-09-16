@@ -300,16 +300,17 @@ const ranknow = async (request, response) => {
         } else {
           const query = `
                     INSERT INTO ranking_master (
-                        user_id, school_id, degree_id, first_name, last_name, ranking_yourself, gender, class_year, same_school, same_name,
+                        user_id, school_id, degree_id, degree, first_name, last_name, ranking_yourself, gender, class_year, same_school, same_name,
                         critical_thinking_skill, professional_skill, team_skill, motivation_skill, leadership_skill, company_person,
                         want_this_student, check_minority_group, delete_flag, createtime, updatetime
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, NOW(), NOW())
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, NOW(), NOW())
                 `;
 
           const values = [
             user_id,
             school_id,
             degree_id,
+            degree_id, // Using degree_id as degree value since degree field is required
             first_name,
             last_name,
             ranking_yourself,
