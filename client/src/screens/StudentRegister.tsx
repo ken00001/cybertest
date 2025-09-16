@@ -144,6 +144,17 @@ export const StudentRegister: React.FC = () => {
             email,
           });
 
+          if (response.data.key == 5) {
+            Swal.fire({
+              icon: 'error',
+              title: 'Account Deactivated',
+              text: 'Your account has been deactivated by admin. Please contact support.',
+              showConfirmButton: true,
+              confirmButtonText: 'OK'
+            });
+            return;
+          }
+
           if (response.data.success) {
             setStatus(true);
             Swal.fire({
@@ -276,17 +287,6 @@ export const StudentRegister: React.FC = () => {
             text: 'The OTP you entered is incorrect. Please try again.',
             showConfirmButton: false,
             timer: 3000,
-          });
-          return;
-        }
-
-        if (response.data.key == 5) {
-          Swal.fire({
-            icon: 'error',
-            title: 'Account Deactivated',
-            text: 'Your account has been deactivated by admin. Please contact support.',
-            showConfirmButton: true,
-            confirmButtonText: 'OK'
           });
           return;
         }

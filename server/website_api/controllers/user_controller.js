@@ -83,7 +83,8 @@ const getPeople = async (request, response) => {
       });
     }
 
-    const sqlQuery = "SELECT ranking_user_id, first_name, last_name FROM ranking_master WHERE delete_flag = 0 and user_id = ?";
+    const sqlQuery =
+      "SELECT ranking_user_id, first_name, last_name FROM ranking_master WHERE delete_flag = 0 and user_id = ?";
 
     executeQuery(sqlQuery, [user_id], (err, results) => {
       if (err) {
@@ -142,7 +143,8 @@ const login = async (request, response) => {
       });
     }
 
-    const checkSchoolSql = "SELECT school_id FROM school_master WHERE school_id = ? AND delete_flag = 0";
+    const checkSchoolSql =
+      "SELECT school_id FROM school_master WHERE school_id = ? AND delete_flag = 0";
 
     executeQuery(checkSchoolSql, [school_id], (err, schoolResult) => {
       if (err) {
@@ -162,7 +164,8 @@ const login = async (request, response) => {
         });
       }
 
-      const checkEmailSql = "SELECT user_id, school_id, active_flag, otp_verify, name FROM user_master WHERE LOWER(email) = ? AND delete_flag = 0";
+      const checkEmailSql =
+        "SELECT user_id, school_id, active_flag, otp_verify, name FROM user_master WHERE LOWER(email) = ? AND delete_flag = 0";
 
       executeQuery(checkEmailSql, [normalizedEmail], (error, result) => {
         if (error) {
@@ -190,7 +193,8 @@ const login = async (request, response) => {
           });
         }
 
-        const checkOTPSql = "SELECT user_id FROM user_master WHERE LOWER(email) = ? AND otp = ? AND delete_flag = 0";
+        const checkOTPSql =
+          "SELECT user_id FROM user_master WHERE LOWER(email) = ? AND otp = ? AND delete_flag = 0";
 
         executeQuery(
           checkOTPSql,
@@ -213,7 +217,8 @@ const login = async (request, response) => {
               });
             }
 
-            const updateOtpSql = "UPDATE user_master SET otp_verify = 1, updatetime = NOW() WHERE LOWER(email) = ?";
+            const updateOtpSql =
+              "UPDATE user_master SET otp_verify = 1, updatetime = NOW() WHERE LOWER(email) = ?";
 
             executeQuery(updateOtpSql, [normalizedEmail], (error) => {
               if (error) {
@@ -562,6 +567,14 @@ const sendOtp = async (request, response) => {
       if (checkSuccess.length > 0) {
         if (checkSuccess[0].active_flag === 1) {
           handleExistingUser(normalizedEmail, response);
+        } else {
+          return response.status(200).json({
+            success: false,
+
+            msg: languageMessages.internalServerError,
+
+            key: "5",
+          });
         }
       } else {
         handleNewUser(normalizedEmail, response);
@@ -608,7 +621,8 @@ const handleExistingUser = (email, response) => {
 
     await sendOtpEmail(email, otp);
 
-    const updateQuery = "UPDATE user_master SET otp = ?, updatetime = NOW() WHERE LOWER(email) = ? AND delete_flag = 0";
+    const updateQuery =
+      "UPDATE user_master SET otp = ?, updatetime = NOW() WHERE LOWER(email) = ? AND delete_flag = 0";
 
     executeQuery(updateQuery, [otp, email], (updateError) => {
       if (updateError) {
@@ -630,7 +644,6 @@ const handleExistingUser = (email, response) => {
 };
 
 const handleNewUser = (email, response) => {
-
   const otp = generateOTP();
 
   sendOtpEmail(email, otp);
