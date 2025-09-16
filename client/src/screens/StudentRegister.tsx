@@ -280,6 +280,17 @@ export const StudentRegister: React.FC = () => {
           return;
         }
 
+        if (response.data.key == 5) {
+          Swal.fire({
+            icon: 'error',
+            title: 'Account Deactivated',
+            text: 'Your account has been deactivated by admin. Please contact support.',
+            showConfirmButton: true,
+            confirmButtonText: 'OK'
+          });
+          return;
+        }
+
         if (response.data.success) {
           const token = response.data.token;
           setToken(token);
@@ -307,10 +318,23 @@ export const StudentRegister: React.FC = () => {
             }
           });
         } else {
-          alert("OTP is not Correct");
+          Swal.fire({
+            icon: 'error',
+            title: 'Login Failed',
+            text: response.data.msg || 'An error occurred during login. Please try again.',
+            showConfirmButton: true,
+            confirmButtonText: 'OK'
+          });
         }
       } catch (error) {
         console.error("Error verifying OTP:", error);
+        Swal.fire({
+          icon: 'error',
+          title: 'Connection Error',
+          text: 'Unable to connect to the server. Please check your internet connection and try again.',
+          showConfirmButton: true,
+          confirmButtonText: 'OK'
+        });
       }
     };
 
