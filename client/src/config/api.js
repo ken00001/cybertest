@@ -130,7 +130,7 @@ export const apiService = {
   updateRanking: (userId, data) => api.put(API_ENDPOINTS.UPDATE_RANKING(userId), data),
   getRankingQuestions: () => api.get(API_ENDPOINTS.GET_RANKING_QUESTIONS),
   getUserDetails: (userId) => api.get(`${API_ENDPOINTS.GET_USER_DETAILS}${userId}`),
-  getPreviouslyRatedStudents: (schoolId, classYear) => api.get(`${API_ENDPOINTS.GET_PREVIOUSLY_RATED_STUDENTS}?school_id=${schoolId}&class_year=${classYear}`),
+  getPreviouslyRatedStudents: (schoolId, classYear, degreeId) => api.get(`${API_ENDPOINTS.GET_PREVIOUSLY_RATED_STUDENTS}?school_id=${schoolId}&class_year=${classYear}&degree_id=${degreeId}`),
   
   // Generic methods
   get: (url, config) => api.get(url, config),

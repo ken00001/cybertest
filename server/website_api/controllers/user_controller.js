@@ -752,16 +752,17 @@ const school = async (request, response) => {
 };
 
 const getPreviouslyRatedStudents = async (request, response) => {
-  const { school_id, class_year } = request.query;
+  const { school_id, class_year, degree_id } = request.query;
 
   console.log("School ID:", school_id);
   console.log("Class Year:", class_year);
+  console.log("Degree ID:", degree_id);
 
   try {
-    if (!school_id || !class_year) {
+    if (!school_id || !class_year || !degree_id) {
       return response.status(200).json({
         success: false,
-        message: "Both school_id and class_year are required",
+        message: "school_id, class_year, and degree_id are required",
         key: 1,
       });
     }
@@ -790,10 +791,11 @@ const getPreviouslyRatedStudents = async (request, response) => {
       WHERE delete_flag = 0 
         AND school_id = ? 
         AND class_year = ?
+        AND degree_id = ?
       ORDER BY first_name, last_name
     `;
 
-    executeQuery(sqlQuery, [school_id, class_year], (err, results) => {
+    executeQuery(sqlQuery, [school_id, class_year, degree_id], (err, results) => {
       if (err) {
         console.error("Error fetching previously rated students:", err);
         return response.status(200).json({

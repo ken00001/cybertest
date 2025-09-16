@@ -107,15 +107,20 @@ export const RankUpdateOne: React.FC = () => {
 
   // Fetch previously rated students when school and year are selected
   useEffect(() => {
-    if (school_id && year) {
+    if (school_id && year && selectedDegreeId) {
       fetchPreviouslyRatedStudents();
     }
-  }, [school_id, year]);
+  }, [school_id, year, selectedDegreeId]);
 
   const fetchPreviouslyRatedStudents = async () => {
+    if (!selectedDegreeId) {
+      setPreviouslyRatedStudents([]);
+      return;
+    }
+    
     try {
       setIsLoadingSuggestions(true);
-      const response = await apiService.getPreviouslyRatedStudents(school_id, year);
+      const response = await apiService.getPreviouslyRatedStudents(school_id, year, selectedDegreeId);
       setPreviouslyRatedStudents(response.data.students || []);
     } catch (error) {
       console.error('Error fetching previously rated students:', error);
