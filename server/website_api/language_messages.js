@@ -84,7 +84,7 @@ const messages = {
     subscriptionCancleSuccessfully : ["Subscription cancled successfully"],
     titleotp : "otp sent",
     APP_NAME_WEBSERVISE : "Ranking PopyLi App",
-    APP_LOGO_WEBSERVISE : ["https://youngdecade.org//2024/ranking_eyerl/website/static/media/EyeRL.f49845d4ee3e3e633a5d.png"],
+    APP_LOGO_WEBSERVISE : "https://rate.popyli.com/static/media/EyeRL.be792b4ae97afe63a241.png",
     otpVerifyMessage : "OTP Verification Code",
     cinemaOtp : "Your PopyLi OTP is ",
     
