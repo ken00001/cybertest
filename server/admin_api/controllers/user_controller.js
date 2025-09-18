@@ -396,7 +396,7 @@ const forgotPasswordController = (req, res) => {
 
                 const uniqcode = uniqid(); // Generate unique identifier
 
-                app_logo = "https://youngdecade.org//2024/ranking_eyerl/website/static/media/EyeRL.f49845d4ee3e3e633a5d.png"
+                app_logo = "https://rate.popyli.com/static/media/EyeRL.be792b4ae97afe63a241.png"
 
                 const md5Hash = crypto.createHash("md5").update(uniqcode).digest("hex");
 
