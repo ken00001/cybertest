@@ -386,7 +386,7 @@ const forgotPasswordController = (req, res) => {
 
 
 
-                const fromName = "Ranking EyeRl";
+                const fromName = "PopyLi";
 
 
 
