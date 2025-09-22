@@ -16,6 +16,11 @@ interface School {
   id: number;
 }
 
+interface Degree {
+  degree_name: string;
+  degree_id: number;
+}
+
 export const StudentRegister: React.FC = () => {
   const navigate = hooks.useNavigate();
   const { pathname } = useLocation();
@@ -27,6 +32,16 @@ export const StudentRegister: React.FC = () => {
   const [schools, setSchools] = useState<School[]>([]);
   const [school_id, setSchoolId] = useState<number | null>(null);
   const [schoolError, setSchoolError] = useState<string>('');
+
+  // New state for degree and class
+  const [degrees, setDegrees] = useState<Degree[]>([]);
+  const [degree_id, setDegreeId] = useState<number | null>(null);
+  const [degreeError, setDegreeError] = useState<string>('');
+  const [classYear, setClassYear] = useState<string>('');
+  const [classError, setClassError] = useState<string>('');
+
+  // Form step management
+  const [currentStep, setCurrentStep] = useState<'basic' | 'confirmation' | 'email'>('basic');
 
   const [otp, setOtp] = useState('');
   const [otpError, setOtpError] = useState('');
@@ -63,6 +78,11 @@ export const StudentRegister: React.FC = () => {
     return otpRegex.test(otp);
   };
 
+  const validateClassYear = (year: string): boolean => {
+    const yearNum = parseInt(year);
+    return yearNum >= 2000 && yearNum <= 2100;
+  };
+
   useEffect(() => {
     const scrollToTop = () => {
       window.scrollTo(0, 0);
@@ -76,14 +96,34 @@ export const StudentRegister: React.FC = () => {
     const fetchSchools = async () => {
       try {
         const response = await apiService.getSchools();
-        setSchools(response.data.schools);
+        setSchools(response.data?.schools || []);
       } catch (error) {
         console.error('Error fetching schools:', error);
+        setSchools([]);
+      }
+    };
+
+    const fetchDegrees = async () => {
+      try {
+        const response = await apiService.getDegrees();
+        setDegrees(response.data?.degree || []);
+      } catch (error) {
+        console.error('Error fetching degrees:', error);
+        setDegrees([]);
       }
     };
 
     fetchSchools();
+    fetchDegrees();
   }, []);
+
+  useEffect(() => {
+    if (classYear && !validateClassYear(classYear)) {
+      setClassError('Please enter a valid class year (2000-2100)');
+    } else {
+      setClassError('');
+    }
+  }, [classYear]);
 
   const renderLogo = (): JSX.Element => {
     return (
@@ -117,15 +157,119 @@ export const StudentRegister: React.FC = () => {
 
 
 
-  const renderInputFields = (): JSX.Element => {
-    const handleSendOtp = async () => {
-      if (!school_id) {
-        setSchoolError('Please select a school');
-        return;
-      } else {
-        setSchoolError('');
-      }
+  const renderBasicInfoFields = (): JSX.Element => {
+    return (
+      <>
+        <Select
+          label="School"
+          placeholder="Select a school"
+          className='mb-4'
+          value={school_id || ""}
+          onChange={(value) => {
+            const selectedSchoolId = Number(value);
+            setSchoolId(selectedSchoolId);
+            if (selectedSchoolId) {
+              setSchoolError('');
+            }
+          }}
+          options={schools?.map((school) => ({
+            value: school.school_id,
+            label: school.school_name
+          })) || []}
+          error={schoolError}
+          required
+        />
+        <Select
+          label="Degree"
+          placeholder="Select a degree"
+          className='mb-4'
+          value={degree_id || ""}
+          onChange={(value) => {
+            const selectedDegreeId = Number(value);
+            setDegreeId(selectedDegreeId);
+            if (selectedDegreeId) {
+              setDegreeError('');
+            }
+          }}
+          options={degrees?.map((degree) => ({
+            value: degree.degree_id,
+            label: degree.degree_name
+          })) || []}
+          error={degreeError}
+          required
+        />
+        <Select
+          label="Class of"
+          placeholder="Select graduation year"
+          className='mb-4'
+          value={classYear}
+          onChange={(value) => {
+            setClassYear(String(value));
+            if (value) {
+              setClassError('');
+            }
+          }}
+          options={Array.from({ length: 101 }, (_, i) => 2000 + i).map(yearValue => ({
+            value: yearValue.toString(),
+            label: yearValue.toString()
+          }))}
+          error={classError}
+          required
+        />
+      </>
+    );
+  };
 
+  const renderConfirmationStep = (): JSX.Element => {
+    const selectedSchool = schools?.find(school => school.school_id === school_id);
+    const selectedDegree = degrees?.find(degree => degree.degree_id === degree_id);
+
+    return (
+      <div className="bg-gray-50 p-6 rounded-lg mb-6">
+        <h3 className="text-lg font-semibold mb-4 text-center">Please confirm your information:</h3>
+        <div className="space-y-3">
+          <div className="flex justify-between items-center py-2 border-b border-gray-200">
+            <span className="font-medium text-gray-700">School:</span>
+            <span className="text-gray-900">{selectedSchool?.school_name || 'Not selected'}</span>
+          </div>
+          <div className="flex justify-between items-center py-2 border-b border-gray-200">
+            <span className="font-medium text-gray-700">Degree:</span>
+            <span className="text-gray-900">{selectedDegree?.degree_name || 'Not selected'}</span>
+          </div>
+          <div className="flex justify-between items-center py-2 border-b border-gray-200">
+            <span className="font-medium text-gray-700">Class of:</span>
+            <span className="text-gray-900">{classYear || 'Not selected'}</span>
+          </div>
+        </div>
+        <div className="flex gap-3 mt-6">
+          <Button
+            title="Back to Edit"
+            onClick={() => setCurrentStep('basic')}
+            variant='outline'
+            className='flex-1'
+          />
+          <Button
+            title="Confirm & Continue"
+            onClick={() => {
+              // Save to localStorage
+              localStorage.setItem("selected_school_id", String(school_id));
+              localStorage.setItem("selected_school_name", selectedSchool?.school_name || "");
+              localStorage.setItem("selected_degree_id", String(degree_id));
+              localStorage.setItem("selected_degree_name", selectedDegree?.degree_name || "");
+              localStorage.setItem("selected_class_year", classYear);
+              
+              setCurrentStep('email');
+            }}
+            variant='fill'
+            className='flex-1'
+          />
+        </div>
+      </div>
+    );
+  };
+
+  const renderEmailFields = (): JSX.Element => {
+    const handleSendOtp = async () => {
       if (!email) {
         setError('Please enter your Email');
         return;
@@ -142,6 +286,9 @@ export const StudentRegister: React.FC = () => {
         try {
           const response = await apiService.sendOtp({
             email,
+            school_id,
+            degree_id,
+            class_year: classYear,
           });
 
           if (response.data.key == 5) {
@@ -165,7 +312,6 @@ export const StudentRegister: React.FC = () => {
               timer: 3000,
             });
             setUserId(response.data.user_id);
-
           }
         } catch (error) {
           console.error('Error sending OTP:', error);
@@ -175,34 +321,6 @@ export const StudentRegister: React.FC = () => {
 
     return (
       <>
-        <Select
-          label="School"
-          placeholder="Select a school"
-          className='mb-4'
-          value={school_id || ""}
-          onChange={(value) => {
-            const selectedSchoolId = Number(value);
-            setSchoolId(selectedSchoolId);
-            if (selectedSchoolId) {
-              setSchoolError('');
-              
-              // Save school selection to localStorage
-              localStorage.setItem("selected_school_id", String(selectedSchoolId));
-              
-              // Save school name for display purposes
-              const selectedSchool = schools.find(school => school.school_id === selectedSchoolId);
-              if (selectedSchool) {
-                localStorage.setItem("selected_school_name", selectedSchool.school_name);
-              }
-            }
-          }}
-          options={schools.map((school) => ({
-            value: school.school_id,
-            label: school.school_name
-          }))}
-          error={schoolError}
-          required
-        />
         <div className="relative">
           <TextField
             label="Email"
@@ -225,7 +343,7 @@ export const StudentRegister: React.FC = () => {
               Send OTP
             </button>
           )}
-        </div >
+        </div>
         {status == true && (
           <TextField
             label="Enter OTP"
@@ -242,131 +360,197 @@ export const StudentRegister: React.FC = () => {
     );
   };
 
-  const renderButton = (): JSX.Element => {
-    const handleVerifyOtp = async () => {
-      let hasError = false;
-      if (!school_id) {
-        setSchoolError('Please select a school');
-        hasError = true;
-      } else {
-        setSchoolError('');
-      }
+  const renderInputFields = (): JSX.Element => {
+    switch (currentStep) {
+      case 'basic':
+        return renderBasicInfoFields();
+      case 'confirmation':
+        return renderConfirmationStep();
+      case 'email':
+        return renderEmailFields();
+      default:
+        return renderBasicInfoFields();
+    }
+  };
 
-      if (!email) {
-        setError('Please enter your Email');
-        hasError = true;
-      } else if (!validateEmail(email)) {
-        setError('Please enter valid educational email');
-        hasError = true;
-      } else {
-        setError('');
-      }
+  const handleBasicInfoValidation = (): boolean => {
+    let hasError = false;
 
-      if (!validateOtp(otp)) {
-        setOtpError('Please enter 4 numbers');
-      } else {
-        setOtpError('');
-      }
+    if (!school_id) {
+      setSchoolError('Please select a school');
+      hasError = true;
+    } else {
+      setSchoolError('');
+    }
 
-      if (hasError) {
+    if (!degree_id) {
+      setDegreeError('Please select a degree');
+      hasError = true;
+    } else {
+      setDegreeError('');
+    }
+
+    if (!classYear) {
+      setClassError('Please select a class year');
+      hasError = true;
+    } else if (!validateClassYear(classYear)) {
+      setClassError('Please enter a valid class year');
+      hasError = true;
+    } else {
+      setClassError('');
+    }
+
+    return !hasError;
+  };
+
+  const handleVerifyOtp = async () => {
+    let hasError = false;
+    if (!email) {
+      setError('Please enter your Email');
+      hasError = true;
+    } else if (!validateEmail(email)) {
+      setError('Please enter valid educational email');
+      hasError = true;
+    } else {
+      setError('');
+    }
+
+    if (!validateOtp(otp)) {
+      setOtpError('Please enter 4 numbers');
+      hasError = true;
+    } else {
+      setOtpError('');
+    }
+
+    if (hasError) {
+      return;
+    }
+
+    try {
+      const response = await apiService.login({
+        school_id,
+        degree_id,
+        class_year: classYear,
+        email,
+        otp,
+        token,
+      });
+
+      if (response.data.key == "otp") {
+        Swal.fire({
+          icon: 'error',
+          title: 'Wrong OTP!',
+          text: 'The OTP you entered is incorrect. Please try again.',
+          showConfirmButton: false,
+          timer: 3000,
+        });
         return;
       }
 
-      try {
-        const response = await apiService.login({
-          school_id,
-          email,
-          otp,
-          token,
-        });
+      if (response.data.success) {
+        const token = response.data.token;
+        setToken(token);
+        const expiryTime = new Date().getTime() + 60 * 60 * 1000;
 
-        if (response.data.key == "otp") {
-          Swal.fire({
-            icon: 'error',
-            title: 'Wrong OTP!',
-            text: 'The OTP you entered is incorrect. Please try again.',
-            showConfirmButton: false,
-            timer: 3000,
-          });
-          return;
+        localStorage.setItem("userid", userid ? String(userid) : "");
+        localStorage.setItem("token", token ? String(token) : "");
+        localStorage.setItem("tokenExpiry", expiryTime.toString());
+        localStorage.setItem("selected_school_id", school_id ? String(school_id) : "");
+        localStorage.setItem("selected_degree_id", degree_id ? String(degree_id) : "");
+        localStorage.setItem("selected_class_year", classYear);
+        
+        // Store names for display purposes
+        const selectedSchool = schools?.find(school => school.school_id === school_id);
+        const selectedDegree = degrees?.find(degree => degree.degree_id === degree_id);
+        if (selectedSchool) {
+          localStorage.setItem("selected_school_name", selectedSchool.school_name);
+        }
+        if (selectedDegree) {
+          localStorage.setItem("selected_degree_name", selectedDegree.degree_name);
         }
 
-        if (response.data.success) {
-          const token = response.data.token;
-          setToken(token);
-          const expiryTime = new Date().getTime() + 60 * 60 * 1000;
-
-          localStorage.setItem("userid", userid ? String(userid) : "");
-          localStorage.setItem("token", token ? String(token) : "");
-          localStorage.setItem("tokenExpiry", expiryTime.toString());
-          localStorage.setItem("selected_school_id", school_id ? String(school_id) : "");
-          
-          // Store school name for display purposes
-          const selectedSchool = schools.find(school => school.school_id === school_id);
-          if (selectedSchool) {
-            localStorage.setItem("selected_school_name", selectedSchool.school_name);
+        Swal.fire({
+          icon: 'success',
+          title: 'Email Verified Successfully!',
+          text: 'Your email has been verified.',
+          showConfirmButton: false,
+          timer: 1000,
+          willClose: () => {
+            navigate("/student-home");
           }
-
-          Swal.fire({
-            icon: 'success',
-            title: 'Email Verified Successfully!',
-            text: 'Your email has been verified.',
-            showConfirmButton: false,
-            timer: 1000,
-            willClose: () => {
-              navigate("/student-home");
-            }
-          });
-        } else {
-          Swal.fire({
-            icon: 'error',
-            title: 'Login Failed',
-            text: response.data.msg || 'An error occurred during login. Please try again.',
-            showConfirmButton: true,
-            confirmButtonText: 'OK'
-          });
-        }
-      } catch (error) {
-        console.error("Error verifying OTP:", error);
+        });
+      } else {
         Swal.fire({
           icon: 'error',
-          title: 'Connection Error',
-          text: 'Unable to connect to the server. Please check your internet connection and try again.',
+          title: 'Login Failed',
+          text: response.data.msg || 'An error occurred during login. Please try again.',
           showConfirmButton: true,
           confirmButtonText: 'OK'
         });
       }
-    };
+    } catch (error) {
+      console.error("Error verifying OTP:", error);
+      Swal.fire({
+        icon: 'error',
+        title: 'Connection Error',
+        text: 'Unable to connect to the server. Please check your internet connection and try again.',
+        showConfirmButton: true,
+        confirmButtonText: 'OK'
+      });
+    }
+  };
 
-    const checkTokenExpiry = () => {
-      const token = localStorage.getItem("token");
-      const expiryTime = localStorage.getItem("tokenExpiry");
+  const checkTokenExpiry = () => {
+    const token = localStorage.getItem("token");
+    const expiryTime = localStorage.getItem("tokenExpiry");
 
-      if (token && expiryTime) {
-        if (new Date().getTime() > Number(expiryTime)) {
-          console.log("Token expired. Removing from localStorage.");
-          localStorage.removeItem("token");
-          localStorage.removeItem("tokenExpiry");
-          return null;
-        }
-        return token;
+    if (token && expiryTime) {
+      if (new Date().getTime() > Number(expiryTime)) {
+        console.log("Token expired. Removing from localStorage.");
+        localStorage.removeItem("token");
+        localStorage.removeItem("tokenExpiry");
+        return null;
       }
-      return null;
-    };
+      return token;
+    }
+    return null;
+  };
 
-    window.addEventListener("load", () => {
-      checkTokenExpiry();
-    });
+  window.addEventListener("load", () => {
+    checkTokenExpiry();
+  });
 
-    return (
-      <Button
-        title="Start Ranking"
-        onClick={handleVerifyOtp}
-        disabled={!school_id || !email || !otp}
-        fullWidth
-        variant='fill'
-      />
-    );
+  const renderButton = (): JSX.Element => {
+    if (currentStep === 'basic') {
+      return (
+        <Button
+          title="Continue"
+          onClick={() => {
+            if (handleBasicInfoValidation()) {
+              setCurrentStep('confirmation');
+            }
+          }}
+          disabled={!school_id || !degree_id || !classYear}
+          fullWidth
+          variant='fill'
+        />
+      );
+    } else if (currentStep === 'confirmation') {
+      // Confirmation step buttons are handled in renderConfirmationStep
+      return <></>;
+    } else if (currentStep === 'email') {
+      return (
+        <Button
+          title="Start Ranking"
+          onClick={handleVerifyOtp}
+          disabled={!email || !otp}
+          fullWidth
+          variant='fill'
+        />
+      );
+    }
+
+    return <></>;
   };
 
   const renderContent = (): JSX.Element => {

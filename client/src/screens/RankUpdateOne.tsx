@@ -64,10 +64,19 @@ export const RankUpdateOne: React.FC = () => {
         const response = await apiService.getSchools();
         setSchools(response.data.schools);
         
-        // Auto-select school from localStorage if available
+        // Auto-select school, degree, and class year from localStorage if available
         const storedSchoolId = localStorage.getItem('selected_school_id');
+        const storedDegreeId = localStorage.getItem('selected_degree_id');
+        const storedClassYear = localStorage.getItem('selected_class_year');
+        
         if (storedSchoolId) {
           setSchoolId(Number(storedSchoolId));
+        }
+        if (storedDegreeId) {
+          setSelectedDegreeId(Number(storedDegreeId));
+        }
+        if (storedClassYear) {
+          setYear(storedClassYear);
         }
         
         setErrors((prevErrors) => ({
@@ -395,6 +404,7 @@ export const RankUpdateOne: React.FC = () => {
             label: data.degree_name
           }))}
           error={errors.degree_id}
+          disabled={!!localStorage.getItem('selected_degree_id')}
         />
 
         <Select
@@ -416,6 +426,7 @@ export const RankUpdateOne: React.FC = () => {
             label: yearValue.toString()
           }))}
           error={errors.year}
+          disabled={!!localStorage.getItem('selected_class_year')}
         />
 
         <Select
