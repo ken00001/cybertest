@@ -37,7 +37,7 @@ export const StudentRegister: React.FC = () => {
   const [degrees, setDegrees] = useState<Degree[]>([]);
   const [degree_id, setDegreeId] = useState<number | null>(null);
   const [degreeError, setDegreeError] = useState<string>('');
-  const [classYear, setClassYear] = useState<string>('');
+  const [classYear, setClassYear] = useState<string>('2025');
   const [classError, setClassError] = useState<string>('');
 
   // Form step management
@@ -296,6 +296,18 @@ export const StudentRegister: React.FC = () => {
               icon: 'error',
               title: 'Account Deactivated',
               text: 'Your account has been deactivated by admin. Please contact support.',
+              showConfirmButton: true,
+              confirmButtonText: 'OK'
+            });
+            return;
+          }
+
+          // Check if email is already registered with different school/degree/class
+          if (response.data.key == 6) {
+            Swal.fire({
+              icon: 'error',
+              title: 'Email Already Registered',
+              text: 'This email is already connected to a different account. Please make sure you entered the information correctly.',
               showConfirmButton: true,
               confirmButtonText: 'OK'
             });
