@@ -225,7 +225,7 @@ export const StudentRegister: React.FC = () => {
     const selectedDegree = degrees?.find(degree => degree.degree_id === degree_id);
 
     return (
-      <div className="bg-gray-50 p-6 rounded-lg mb-6">
+      <div className="bg-gray-50 py-6 rounded-lg mb-6">
         <h3 className="text-lg font-semibold mb-4 text-center">Please confirm your information:</h3>
         <div className="space-y-3">
           <div className="flex justify-between items-center py-2 border-b border-gray-200">
@@ -243,13 +243,13 @@ export const StudentRegister: React.FC = () => {
         </div>
         <div className="flex gap-3 mt-6">
           <Button
-            title="Back to Edit"
+            title="Back"
             onClick={() => setCurrentStep('basic')}
             variant='outline'
             className='flex-1'
           />
           <Button
-            title="Confirm & Continue"
+            title="Confirm"
             onClick={() => {
               // Save to localStorage
               localStorage.setItem("selected_school_id", String(school_id));

@@ -112,10 +112,12 @@ const getPeople = async (request, response) => {
 
 const login = async (request, response) => {
   try {
-    const { school_id, email, otp } = request.body;
+    const { school_id, degree_id, class_year, email, otp } = request.body;
     // Convert email to lowercase for case-insensitive comparison
     const normalizedEmail = email ? email.toLowerCase() : email;
     console.log("School id ", school_id);
+    console.log("Degree id ", degree_id);
+    console.log("Class year ", class_year);
     console.log("Email ", email);
     console.log("OTP ", otp);
 
@@ -124,6 +126,22 @@ const login = async (request, response) => {
         success: false,
         msg: languageMessages.msg_empty_param,
         key: "school_id",
+      });
+    }
+
+    if (!degree_id) {
+      return response.status(200).json({
+        success: false,
+        msg: "Degree is required",
+        key: "degree_id",
+      });
+    }
+
+    if (!class_year) {
+      return response.status(200).json({
+        success: false,
+        msg: "Class year is required",
+        key: "class_year",
       });
     }
 
@@ -165,7 +183,7 @@ const login = async (request, response) => {
       }
 
       const checkEmailSql =
-        "SELECT user_id, school_id, active_flag, otp_verify, name FROM user_master WHERE LOWER(email) = ? AND delete_flag = 0";
+        "SELECT user_id, school_id, degree_id, class_year, active_flag, otp_verify, name FROM user_master WHERE LOWER(email) = ? AND delete_flag = 0";
 
       executeQuery(checkEmailSql, [normalizedEmail], (error, result) => {
         if (error) {
@@ -191,6 +209,20 @@ const login = async (request, response) => {
             msg: languageMessages.accountdeactivated,
             key: 5,
           });
+        }
+
+        // Validate school/degree/class combination
+        const user = result[0];
+        if (user.school_id && user.degree_id && user.class_year) {
+          if (user.school_id != school_id || 
+              user.degree_id != degree_id || 
+              user.class_year != class_year) {
+            return response.status(200).json({
+              success: false,
+              msg: "This email is already connected to a different account. Please make sure you entered the information correctly.",
+              key: 6,
+            });
+          }
         }
 
         const checkOTPSql =
@@ -542,7 +574,8 @@ const generateOTP = () => {
 };
 
 const sendOtp = async (request, response) => {
-  const { email } = request.body;
+  const { email, school_id, degree_id, class_year } = request.body;
+  
   if (!email) {
     return response.status(200).json({
       success: false,
@@ -551,10 +584,37 @@ const sendOtp = async (request, response) => {
     });
   }
 
+  if (!school_id) {
+    return response.status(200).json({
+      success: false,
+      msg: "School is required",
+      key: "school_id",
+    });
+  }
+
+  if (!degree_id) {
+    return response.status(200).json({
+      success: false,
+      msg: "Degree is required",
+      key: "degree_id",
+    });
+  }
+
+  if (!class_year) {
+    return response.status(200).json({
+      success: false,
+      msg: "Class year is required",
+      key: "class_year",
+    });
+  }
+
   const normalizedEmail = email.toLowerCase();
+  
   try {
+    // First check if email exists and validate school/degree/class combination
     const query1 =
-      "SELECT email, active_flag FROM user_master WHERE delete_flag = 0 AND LOWER(email) = ?";
+      "SELECT email, active_flag, school_id, degree_id, class_year FROM user_master WHERE delete_flag = 0 AND LOWER(email) = ?";
+    
     executeQuery(query1, [normalizedEmail], (checkError, checkSuccess) => {
       if (checkError) {
         return response.status(200).json({
@@ -565,19 +625,52 @@ const sendOtp = async (request, response) => {
       }
 
       if (checkSuccess.length > 0) {
-        if (checkSuccess[0].active_flag === 1) {
-          handleExistingUser(normalizedEmail, response);
-        } else {
+        // Email exists - check if it's deactivated
+        if (checkSuccess[0].active_flag === 0) {
           return response.status(200).json({
             success: false,
-
-            msg: languageMessages.internalServerError,
-
+            msg: languageMessages.accountdeactivated,
             key: "5",
           });
         }
+
+        // Email exists and is active - validate school/degree/class combination
+        const existingUser = checkSuccess[0];
+        if (existingUser.school_id && existingUser.degree_id && existingUser.class_year) {
+          // User has existing school/degree/class data - validate it matches
+          if (existingUser.school_id != school_id || 
+              existingUser.degree_id != degree_id || 
+              existingUser.class_year != class_year) {
+            return response.status(200).json({
+              success: false,
+              msg: "This email is already connected to a different account. Please make sure you entered the information correctly.",
+              key: "6",
+            });
+          }
+        } else {
+          // User exists but doesn't have school/degree/class data - update it
+          const updateUserDataQuery = 
+            "UPDATE user_master SET school_id = ?, degree_id = ?, class_year = ?, updatetime = NOW() WHERE LOWER(email) = ? AND delete_flag = 0";
+          
+          executeQuery(updateUserDataQuery, [school_id, degree_id, class_year, normalizedEmail], (updateError) => {
+            if (updateError) {
+              return response.status(200).json({
+                success: false,
+                msg: languageMessages.internalServerError,
+                key: "3",
+              });
+            }
+            // Continue with existing user flow
+            handleExistingUser(normalizedEmail, response);
+          });
+          return;
+        }
+        
+        // School/degree/class matches - proceed with existing user
+        handleExistingUser(normalizedEmail, response);
       } else {
-        handleNewUser(normalizedEmail, response);
+        // Email doesn't exist - create new user with school/degree/class data
+        handleNewUser(normalizedEmail, school_id, degree_id, class_year, response);
       }
     });
   } catch (error) {
@@ -643,15 +736,15 @@ const handleExistingUser = (email, response) => {
   });
 };
 
-const handleNewUser = (email, response) => {
+const handleNewUser = (email, school_id, degree_id, class_year, response) => {
   const otp = generateOTP();
 
   sendOtpEmail(email, otp);
 
   const insertQuery =
-    "INSERT INTO user_master (email, otp, createtime) VALUES (?, ?, NOW())";
+    "INSERT INTO user_master (email, otp, school_id, degree_id, class_year, createtime) VALUES (?, ?, ?, ?, ?, NOW())";
 
-  executeQuery(insertQuery, [email, otp], (insertError) => {
+  executeQuery(insertQuery, [email, otp, school_id, degree_id, class_year], (insertError) => {
     if (insertError) {
       console.error("Database error:", insertError);
 
