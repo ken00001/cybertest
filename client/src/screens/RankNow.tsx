@@ -238,32 +238,6 @@ export const RankNow: React.FC = () => {
               setSelectedDegreeId(student.degree_id);
             }
             
-            // Save rating values to localStorage for the next page
-            if (student.critical_thinking_skill) {
-              localStorage.setItem('ratingOne', student.critical_thinking_skill.toString());
-            }
-            if (student.professional_skill) {
-              localStorage.setItem('ratingTwo', student.professional_skill.toString());
-            }
-            if (student.team_skill) {
-              localStorage.setItem('ratingThree', student.team_skill.toString());
-            }
-            if (student.motivation_skill) {
-              localStorage.setItem('ratingFour', student.motivation_skill.toString());
-            }
-            if (student.leadership_skill) {
-              localStorage.setItem('ratingFive', student.leadership_skill.toString());
-            }
-            if (student.company_person) {
-              localStorage.setItem('ratingSix', student.company_person.toString());
-            }
-            if (student.want_this_student) {
-              localStorage.setItem('ratingSeven', student.want_this_student.toString());
-            }
-            if (student.check_minority_group) {
-              localStorage.setItem('minoritygroup', student.check_minority_group.toString());
-            }
-            
             // Clear any existing errors for populated fields
             setErrors((prevErrors) => ({
               ...prevErrors,
