@@ -485,7 +485,7 @@ function mailBodyForgotPasswordData(postData) {
                                     <tr>
                                         <td class="content" style="padding:40px 40px;">
                                             <p style="font-family:Arial, Helvetica, sans-serif; font-size:15px; color:#333333; margin-top:0">
-                                                Hello Dear,
+                                                Hello,
                                               
                                             </p>
                                             <p style="font-family:Arial, Helvetica, sans-serif; font-size:15px; color:#333333; margin-top:0">

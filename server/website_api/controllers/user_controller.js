@@ -776,7 +776,7 @@ const handleNewUser = (email, school_id, degree_id, class_year, response) => {
 
         msg: languageMessages.createProfileSuccess,
 
-        key: "6",
+        key: "7",
 
         user_id: selectResult[0].user_id,
       });

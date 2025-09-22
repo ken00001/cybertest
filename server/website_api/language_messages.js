@@ -83,7 +83,7 @@ const messages = {
     commentLikesuccessfully : ["Comment liked successfully"],
     subscriptionCancleSuccessfully : ["Subscription cancled successfully"],
     titleotp : "otp sent",
-    APP_NAME_WEBSERVISE : "Ranking PopyLi App",
+    APP_NAME_WEBSERVISE : "Popy Li",
     APP_LOGO_WEBSERVISE : "https://rate.popyli.com/EyeRL.png",
     otpVerifyMessage : "OTP Verification Code",
     cinemaOtp : "Your PopyLi OTP is ",
