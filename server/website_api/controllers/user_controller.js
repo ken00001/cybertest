@@ -211,9 +211,9 @@ const login = async (request, response) => {
           });
         }
 
-        // Validate school/degree/class combination
+        // Validate school/degree/class combination only if user has previously logged in
         const user = result[0];
-        if (user.school_id && user.degree_id && user.class_year) {
+        if (user.otp_verify === 1 && user.school_id && user.degree_id && user.class_year) {
           if (user.school_id != school_id || 
               user.degree_id != degree_id || 
               user.class_year != class_year) {
@@ -250,9 +250,9 @@ const login = async (request, response) => {
             }
 
             const updateOtpSql =
-              "UPDATE user_master SET otp_verify = 1, updatetime = NOW() WHERE LOWER(email) = ?";
+              "UPDATE user_master SET otp_verify = 1, school_id = ?, degree_id = ?, class_year = ?, updatetime = NOW() WHERE LOWER(email) = ?";
 
-            executeQuery(updateOtpSql, [normalizedEmail], (error) => {
+            executeQuery(updateOtpSql, [school_id, degree_id, class_year, normalizedEmail], (error) => {
               if (error) {
                 return response.status(200).json({
                   success: false,
