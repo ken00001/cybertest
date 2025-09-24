@@ -330,9 +330,36 @@ const ranknow = async (request, response) => {
         }
 
         if (result[0].count > 0) {
-          return response.status(200).json({
-            success: false,
-            msg: "You have already ranked this user.",
+          // User has already ranked this person - update the existing rating
+          const updateQuery = `
+            UPDATE ranking_master SET 
+              school_id = ?, degree_id = ?, degree = ?, ranking_yourself = ?, gender = ?, class_year = ?, 
+              same_school = ?, same_name = ?, critical_thinking_skill = ?, professional_skill = ?, 
+              team_skill = ?, motivation_skill = ?, leadership_skill = ?, company_person = ?, 
+              want_this_student = ?, check_minority_group = ?, updatetime = NOW()
+            WHERE user_id = ? AND first_name = ? AND last_name = ? AND delete_flag = 0
+          `;
+
+          const updateValues = [
+            school_id, degree_id, degree_id, ranking_yourself, gender, class_year,
+            sameschool, samename, ratingOne, ratingTwo, ratingThree, ratingFour,
+            ratingFive, ratingSix, ratingSeven, minoritygroup, user_id, first_name, last_name
+          ];
+
+          executeQuery(updateQuery, updateValues, (updateErr, updateResult) => {
+            if (updateErr) {
+              return response.status(200).json({
+                success: false,
+                msg: languageMessages.internalServerError,
+                error: updateErr.message,
+              });
+            }
+
+            return response.status(200).json({
+              success: true,
+              msg: "Rating updated successfully",
+              result: updateResult,
+            });
           });
         } else {
           const query = `
@@ -862,7 +889,7 @@ const getPreviouslyRatedStudents = async (request, response) => {
 
     const sqlQuery = `
       SELECT DISTINCT 
-        ranking_user_id as id,
+        MIN(ranking_user_id) as id,
         first_name,
         last_name,
         CONCAT(first_name, ' ', last_name) as full_name,
@@ -871,20 +898,13 @@ const getPreviouslyRatedStudents = async (request, response) => {
         class_year,
         gender,
         same_school,
-        same_name,
-        critical_thinking_skill,
-        professional_skill,
-        team_skill,
-        motivation_skill,
-        leadership_skill,
-        company_person,
-        want_this_student,
-        check_minority_group
+        same_name
       FROM ranking_master 
       WHERE delete_flag = 0 
         AND school_id = ? 
         AND class_year = ?
         AND degree_id = ?
+      GROUP BY first_name, last_name, school_id, degree_id, class_year, gender, same_school, same_name
       ORDER BY first_name, last_name
     `;
 
