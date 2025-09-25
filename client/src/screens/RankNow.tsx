@@ -415,6 +415,7 @@ export const RankNow: React.FC = () => {
     if (!selectedDegreeId) newErrors.degree_id = "Please select degree";
     if (!year) newErrors.year = "Please select class year";
     if (!sameschool) newErrors.sameschool = "Please indicate if you're in the same school as this person";
+    if (sameschool && sameschool !== "yes") newErrors.sameschool = "You must be in the same school as this person to rate them";
 
     if (Object.values(newErrors).some(error => error !== '')) {
       setErrors(newErrors);
@@ -433,11 +434,19 @@ export const RankNow: React.FC = () => {
   };
 
   const renderButton = (): JSX.Element => {
+    // Check if all required fields are filled and sameschool is "yes"
+    const isFormValid = firstname && lastname && samename && school_id && selectedDegreeId && year && sameschool === "yes";
+    
     return (
       <components.Button
-        title='Start Ranking'
+        title='Start Rating'
         onClick={handleSubmit}
         fullWidth
+        disabled={!isFormValid}
+        style={{
+          opacity: isFormValid ? 1 : 0.5,
+          cursor: isFormValid ? 'pointer' : 'not-allowed'
+        }}
       />
     );
   };
