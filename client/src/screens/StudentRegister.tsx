@@ -350,9 +350,12 @@ export const StudentRegister: React.FC = () => {
             placeholder="Please enter your educational email"
             value={email}
             onChange={(value) => setEmail(value.trim())}
-            className='mb-4'
+            className='mb-2'
             error={error}
           />
+          <p className="text-xs text-gray-500 mb-4">
+            Your email will always stay anonymous, we only use it to confirm you are a student
+          </p>
           {email && validateEmail(email) && (
             <button
               className='h-8 absolute right-2 bottom-2 px-3 py-1 bg-primary text-white rounded-full flex items-center justify-center hover:bg-primary/80 transition-colors duration-200 shadow-lg text-sm font-medium'
