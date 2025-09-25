@@ -66,7 +66,6 @@ export const RankupdateFinal: React.FC = () => {
   const first_name = localStorage.getItem('f_name');
   const last_name = localStorage.getItem('l_name');
   const ranking_yourself = localStorage.getItem('r_self');
-  const gender = localStorage.getItem('gender');
   const s_name = localStorage.getItem('s_name');
   const new_school_id = JSON.parse(localStorage.getItem('school_id') || '[]');
   const new_degree_id = JSON.parse(localStorage.getItem('degree_id') || '[]');
@@ -104,7 +103,6 @@ export const RankupdateFinal: React.FC = () => {
       first_name,
       last_name,
       ranking_yourself,
-      gender,
       samename: s_name,
       new_school_id,
       new_degree_id,

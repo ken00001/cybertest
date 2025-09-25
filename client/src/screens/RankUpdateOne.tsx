@@ -25,7 +25,6 @@ export const RankUpdateOne: React.FC = () => {
 
   const [firstname, setFirstname] = useState<string>('');
   const [lastname, setLastname] = useState<string>('');
-  const [gender, setGender] = useState<string>('');
   const [samename, setSamename] = useState<string>('');
   const [school_id, setSchoolId] = useState<number | null>(null);
   const [selectedDegreeId, setSelectedDegreeId] = useState<number | null>(null);
@@ -40,7 +39,6 @@ export const RankUpdateOne: React.FC = () => {
   const [errors, setErrors] = useState({
     firstname: '',
     lastname: '',
-    gender: '',
     samename: '',
     school_id: '',
     degree_id: '',
@@ -175,7 +173,6 @@ export const RankUpdateOne: React.FC = () => {
 
       setFirstname(response.data.data.first_name);
       setLastname(response.data.data.last_name);
-      setGender(response.data.data.gender);
       setSamename(response.data.data.same_name);
       setSchoolId(response.data.data.school_id);
       setSelectedDegreeId(response.data.data.degree_id);
@@ -235,9 +232,6 @@ export const RankUpdateOne: React.FC = () => {
             setLastname(student.last_name);
             
             // Populate additional fields if available
-            if (student.gender) {
-              setGender(student.gender);
-            }
             if (student.same_school) {
               setSameschool(student.same_school);
             }
@@ -282,7 +276,6 @@ export const RankUpdateOne: React.FC = () => {
               ...prevErrors,
               firstname: '',
               lastname: '',
-              gender: student.gender ? '' : prevErrors.gender,
               sameschool: student.same_school ? '' : prevErrors.sameschool,
               samename: student.same_name ? '' : prevErrors.samename,
               year: student.class_year ? '' : prevErrors.year,
@@ -311,27 +304,6 @@ export const RankUpdateOne: React.FC = () => {
           error={errors.lastname}
         />
 
-        <Select
-          label="Gender"
-          placeholder="Choose Gender"
-          value={gender}
-          onChange={(value) => {
-            const genderValue = String(value);
-            setGender(genderValue);
-            if (genderValue.trim() !== '') {
-              setErrors((prevErrors) => ({
-                ...prevErrors,
-                gender: '',
-              }));
-            }
-          }}
-          options={[
-            { value: "male", label: "Male" },
-            { value: "female", label: "Female" },
-            { value: "other", label: "Other" }
-          ]}
-          error={errors.gender}
-        />
 
         <Select
           label="Is there another person with the exact same name in this class?"
@@ -459,10 +431,9 @@ export const RankUpdateOne: React.FC = () => {
   };
 
   const handleSubmit = () => {
-    const newErrors: { firstname: string, lastname: string, gender: string, samename: string, school_id: string, degree_id: string, year: string, sameschool: string } = {
+    const newErrors: { firstname: string, lastname: string, samename: string, school_id: string, degree_id: string, year: string, sameschool: string } = {
       firstname: '',
       lastname: '',
-      gender: '',
       samename: '',
       school_id: '',
       degree_id: '',
@@ -472,7 +443,6 @@ export const RankUpdateOne: React.FC = () => {
 
     if (!firstname) newErrors.firstname = "Please enter first name";
     if (!lastname) newErrors.lastname = "Please enter last name";
-    if (!gender) newErrors.gender = "Please select gender";
     if (!samename) newErrors.samename = "Please indicate if there's another person with the same name";
     if (!school_id) newErrors.school_id = "Please select school";
     if (!selectedDegreeId) newErrors.degree_id = "Please select degree";
@@ -486,7 +456,6 @@ export const RankUpdateOne: React.FC = () => {
 
     localStorage.setItem('f_name', firstname);
     localStorage.setItem('l_name', lastname);
-    localStorage.setItem('gender', gender);
     localStorage.setItem('s_name', samename);
     localStorage.setItem('school_id', JSON.stringify(school_id));
     localStorage.setItem('degree_id', JSON.stringify(selectedDegreeId));

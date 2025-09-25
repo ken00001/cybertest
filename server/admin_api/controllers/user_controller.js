@@ -1925,7 +1925,6 @@ const getRankingUserData = async (req, res) => {
                 rm.user_id, 
                 rm.first_name, 
                 rm.last_name, 
-                rm.gender, 
                 rm.class_year, 
                 rm.same_school, 
                 rm.critical_thinking_skill, 

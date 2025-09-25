@@ -60,7 +60,6 @@ export const RankNowTwo: React.FC = () => {
 
   const first_name = localStorage.getItem('f_name');
   const last_name = localStorage.getItem('l_name');
-  const gender = localStorage.getItem('gender');
   const school_id = JSON.parse(localStorage.getItem('school_id') || '[]');
   const degree_id = JSON.parse(localStorage.getItem('degree_id') || '[]');
   const class_year = localStorage.getItem('year');
@@ -75,7 +74,6 @@ export const RankNowTwo: React.FC = () => {
       degree_id,
       first_name,
       last_name,
-      gender,
       class_year,
       sameschool,
       samename,

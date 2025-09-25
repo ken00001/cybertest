@@ -8,7 +8,6 @@ interface Student {
   school_id?: number;
   degree_id?: number;
   class_year?: string;
-  gender?: string;
   same_school?: string;
   same_name?: string;
   critical_thinking_skill?: number;

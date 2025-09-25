@@ -296,7 +296,6 @@ const ranknow = async (request, response) => {
     first_name,
     last_name,
     ranking_yourself,
-    gender,
     class_year,
     sameschool,
     samename,
@@ -333,7 +332,7 @@ const ranknow = async (request, response) => {
           // User has already ranked this person - update the existing rating
           const updateQuery = `
             UPDATE ranking_master SET 
-              school_id = ?, degree_id = ?, degree = ?, ranking_yourself = ?, gender = ?, class_year = ?, 
+              school_id = ?, degree_id = ?, degree = ?, ranking_yourself = ?, class_year = ?, 
               same_school = ?, same_name = ?, critical_thinking_skill = ?, professional_skill = ?, 
               team_skill = ?, motivation_skill = ?, leadership_skill = ?, company_person = ?, 
               want_this_student = ?, check_minority_group = ?, updatetime = NOW()
@@ -341,7 +340,7 @@ const ranknow = async (request, response) => {
           `;
 
           const updateValues = [
-            school_id, degree_id, degree_id, ranking_yourself, gender, class_year,
+            school_id, degree_id, degree_id, ranking_yourself, class_year,
             sameschool, samename, ratingOne, ratingTwo, ratingThree, ratingFour,
             ratingFive, ratingSix, ratingSeven, minoritygroup, user_id, first_name, last_name
           ];
@@ -364,10 +363,10 @@ const ranknow = async (request, response) => {
         } else {
           const query = `
                     INSERT INTO ranking_master (
-                        user_id, school_id, degree_id, degree, first_name, last_name, ranking_yourself, gender, class_year, same_school, same_name,
+                        user_id, school_id, degree_id, degree, first_name, last_name, ranking_yourself, class_year, same_school, same_name,
                         critical_thinking_skill, professional_skill, team_skill, motivation_skill, leadership_skill, company_person,
                         want_this_student, check_minority_group, delete_flag, createtime, updatetime
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, NOW(), NOW())
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, NOW(), NOW())
                 `;
 
           const values = [
@@ -378,7 +377,6 @@ const ranknow = async (request, response) => {
             first_name,
             last_name,
             ranking_yourself,
-            gender,
             class_year,
             sameschool,
             samename,
@@ -445,7 +443,6 @@ const getRankingDetails = async (request, response) => {
     rm.degree_id,
     rm.first_name, 
     rm.last_name, 
-    rm.gender, 
     rm.school_name, 
     rm.degree, 
     rm.class_year, 
@@ -509,7 +506,6 @@ const updateRanking = async (request, response) => {
     first_name,
     last_name,
     ranking_yourself,
-    gender,
     class_year,
     sameschool,
     samename,
@@ -535,7 +531,6 @@ const updateRanking = async (request, response) => {
       first_name = ?, 
       last_name = ?, 
       ranking_yourself = ?, 
-      gender = ?, 
       class_year = ?, 
       same_school = ?, 
       same_name = ?, 
@@ -556,7 +551,6 @@ const updateRanking = async (request, response) => {
     first_name,
     last_name,
     ranking_yourself,
-    gender,
     class_year,
     sameschool,
     samename,
@@ -896,7 +890,6 @@ const getPreviouslyRatedStudents = async (request, response) => {
         school_id,
         degree_id,
         class_year,
-        gender,
         same_school,
         same_name
       FROM ranking_master 
@@ -904,7 +897,7 @@ const getPreviouslyRatedStudents = async (request, response) => {
         AND school_id = ? 
         AND class_year = ?
         AND degree_id = ?
-      GROUP BY first_name, last_name, school_id, degree_id, class_year, gender, same_school, same_name
+      GROUP BY first_name, last_name, school_id, degree_id, class_year, same_school, same_name
       ORDER BY first_name, last_name
     `;
 
