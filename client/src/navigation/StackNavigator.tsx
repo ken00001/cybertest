@@ -10,6 +10,7 @@ import { RankedPeople } from '../screens/tabs/RankedPeople';
 import { Privacy } from '../screens/Privacy';
 import { RankUpdateOne } from '../screens/RankUpdateOne';
 import { RankupdateFinal } from '../screens/RankupdateFinal';
+import { FAQ } from '../screens/FAQ';
 import { components } from '../components';
 
 const stack = createBrowserRouter([
@@ -74,6 +75,14 @@ const stack = createBrowserRouter([
     element: (
       <components.SessionManager>
         <Privacy />
+      </components.SessionManager>
+    )
+  },
+  { 
+    path: "/faq", 
+    element: (
+      <components.SessionManager>
+        <FAQ />
       </components.SessionManager>
     )
   },

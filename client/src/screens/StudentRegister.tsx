@@ -56,7 +56,7 @@ export const StudentRegister: React.FC = () => {
     // Mark that user has agreed to terms
     localStorage.setItem('termsAgreed', 'true');
     setShowTerms(false);
-    navigate("/student-home");
+    navigate("/faq");
   };
 
 
@@ -504,7 +504,7 @@ export const StudentRegister: React.FC = () => {
             showConfirmButton: false,
             timer: 1000,
             willClose: () => {
-              navigate("/student-home");
+              navigate("/faq");
             }
           });
         } else {

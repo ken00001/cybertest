@@ -8,6 +8,7 @@ import { StudentHome } from './tabs/StudentHome';
 import { Privacy } from './Privacy';
 import { RankUpdateOne } from './RankUpdateOne';
 import { RankupdateFinal } from './RankupdateFinal';
+import { FAQ } from './FAQ';
 
 export const screens = {
   StudentRegister,
@@ -17,4 +18,5 @@ export const screens = {
   Privacy,
   RankUpdateOne,
   RankupdateFinal,
+  FAQ,
 };

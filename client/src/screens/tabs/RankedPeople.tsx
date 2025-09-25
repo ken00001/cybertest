@@ -158,6 +158,7 @@ export const RankedPeople: React.FC = () => {
               />
               <Button
                 title="FAQ"
+                onClick={() => navigate("/faq")}
                 size="sm"
                 variant='fill'
                 fullWidth
