@@ -10,6 +10,7 @@ import Select from './Select';
 import Card from './Card';
 import RatingSlider from './RatingSlider';
 import { SessionManager } from './SessionManager';
+import { TermsAndConditions } from './TermsAndConditions';
 
 export const components = {
   Logo,
@@ -24,4 +25,5 @@ export const components = {
   Card,
   RatingSlider,
   SessionManager,
+  TermsAndConditions,
 };

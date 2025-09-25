@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { text } from '../text';
 import { hooks } from '../hooks';
 import { utils } from '../utils';
+import { components } from '../components';
 import Button from '../components/Button';
 import TextField from '../components/TextField';
 import Select from '../components/Select';
@@ -47,6 +48,16 @@ export const StudentRegister: React.FC = () => {
   const [otpError, setOtpError] = useState('');
 
   const [token, setToken] = useState<number | null>(null);
+  
+  // Terms and conditions state
+  const [showTerms, setShowTerms] = useState(false);
+
+  const handleTermsAgree = () => {
+    // Mark that user has agreed to terms
+    localStorage.setItem('termsAgreed', 'true');
+    setShowTerms(false);
+    navigate("/student-home");
+  };
 
 
   const validateEmail = (email: string): boolean => {
@@ -481,16 +492,34 @@ export const StudentRegister: React.FC = () => {
           localStorage.setItem("selected_degree_name", selectedDegree.degree_name);
         }
 
-        Swal.fire({
-          icon: 'success',
-          title: 'Email Verified Successfully!',
-          text: 'Your email has been verified.',
-          showConfirmButton: false,
-          timer: 1000,
-          willClose: () => {
-            navigate("/student-home");
-          }
-        });
+        // Check if user has already agreed to terms
+        const hasAgreedToTerms = localStorage.getItem('termsAgreed');
+        
+        if (hasAgreedToTerms) {
+          // User has already agreed to terms, go directly to home
+          Swal.fire({
+            icon: 'success',
+            title: 'Email Verified Successfully!',
+            text: 'Your email has been verified.',
+            showConfirmButton: false,
+            timer: 1000,
+            willClose: () => {
+              navigate("/student-home");
+            }
+          });
+        } else {
+          // First time login - show terms and conditions
+          Swal.fire({
+            icon: 'success',
+            title: 'Email Verified Successfully!',
+            text: 'Your email has been verified.',
+            showConfirmButton: false,
+            timer: 1000,
+            willClose: () => {
+              setShowTerms(true);
+            }
+          });
+        }
       } else {
         Swal.fire({
           icon: 'error',
@@ -579,6 +608,11 @@ export const StudentRegister: React.FC = () => {
       </main>
     );
   };
+
+  // Show Terms and Conditions if needed
+  if (showTerms) {
+    return <components.TermsAndConditions onAgree={handleTermsAgree} />;
+  }
 
   return (
     <>
