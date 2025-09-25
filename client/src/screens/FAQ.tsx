@@ -39,7 +39,7 @@ export const FAQ: React.FC = () => {
         <div className='w-full'>
           <div className='grid grid-cols-2 gap-2'>
             <Button
-              title="Rank Now"
+              title="Rate Now"
               onClick={() => navigate("/rank-now")}
               size="sm"
               variant='fill'
@@ -47,7 +47,7 @@ export const FAQ: React.FC = () => {
               className='bg-primary'
             />
             <Button
-              title="People Ranked"
+              title="People Rated"
               onClick={() => navigate("/ranked-people")}
               size="sm"
               variant='fill'

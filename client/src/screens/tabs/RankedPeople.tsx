@@ -146,7 +146,7 @@ export const RankedPeople: React.FC = () => {
           <div className='w-full'>
             <div className='grid grid-cols-2 gap-2'>
               <Button
-                title="Rank Now"
+                title="Rate Now"
                 onClick={() => navigate("/rank-now")}
                 size="sm"
                 variant='fill'
@@ -154,7 +154,7 @@ export const RankedPeople: React.FC = () => {
                 className='bg-primary'
               />
               <Button
-                title="People Ranked"
+                title="People Rated"
                 onClick={() => navigate("/ranked-people")}
                 size="sm"
                 variant='fill'
@@ -181,12 +181,12 @@ export const RankedPeople: React.FC = () => {
         <div className='grid grid-cols-2 gap-2'>
           {loading ? (
             <div className="col-span-2 text-center py-4">
-              <div className="text-gray-500">Loading ranked people...</div>
+              <div className="text-gray-500">Loading rated people...</div>
             </div>
           ) : people.length === 0 ? (
             <div className="col-span-2 text-center py-4">
-              <div className="text-gray-500">No people have been ranked yet.</div>
-              <div className="text-sm text-gray-400 mt-1">Start by ranking someone using the "Rank Now" button above.</div>
+              <div className="text-gray-500">No people have been rated yet.</div>
+              <div className="text-sm text-gray-400 mt-1">Start by rating someone using the "Rate Now" button above.</div>
             </div>
           ) : (
             people

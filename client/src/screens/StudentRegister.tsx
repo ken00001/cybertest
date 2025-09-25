@@ -582,7 +582,7 @@ export const StudentRegister: React.FC = () => {
     } else if (currentStep === 'email') {
       return (
         <Button
-          title="Start Ranking"
+          title="Start Rating"
           onClick={handleVerifyOtp}
           disabled={!email || !otp}
           fullWidth

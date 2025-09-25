@@ -222,7 +222,7 @@ export const RankUpdateOne: React.FC = () => {
   const renderTitle = (): JSX.Element => {
     return (
       <h1 className='font-league-spartan text-2xl font-bold text-center mb-4'>
-        Who are you Ranking?
+        Who are you Rating?
       </h1>
     );
   };
@@ -503,7 +503,7 @@ export const RankUpdateOne: React.FC = () => {
 
         <p className='text-xs text-gray-500 mb-5'>
           <span className='font-medium text-danger'>Note : </span>
-          (you should only rank people who are in your school and you know personally)
+          (you should only rate people who are in your school and you know personally)
         </p>
       </div>
     );
