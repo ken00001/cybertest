@@ -23,6 +23,10 @@ export const RankedPeople: React.FC = () => {
     navigate("/");
   }
 
+  const handleMyRating = () => {
+    navigate("/my-rating");
+  };
+
   const [loading, setLoading] = useState(false);
   const [emblaRef, emblaApi] = useEmblaCarousel();
   const [activeIndex, setActiveIndex] = useState(0);
@@ -165,6 +169,7 @@ export const RankedPeople: React.FC = () => {
               />
               <Button
                 title="My Rating"
+                onClick={handleMyRating}
                 size="sm"
                 variant='fill'
                 fullWidth

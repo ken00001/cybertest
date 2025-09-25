@@ -11,6 +11,7 @@ import { Privacy } from '../screens/Privacy';
 import { RankUpdateOne } from '../screens/RankUpdateOne';
 import { RankupdateFinal } from '../screens/RankupdateFinal';
 import { FAQ } from '../screens/FAQ';
+import { MyRating } from '../screens/MyRating';
 import { components } from '../components';
 
 const stack = createBrowserRouter([
@@ -83,6 +84,14 @@ const stack = createBrowserRouter([
     element: (
       <components.SessionManager>
         <FAQ />
+      </components.SessionManager>
+    )
+  },
+  { 
+    path: "/my-rating", 
+    element: (
+      <components.SessionManager>
+        <MyRating />
       </components.SessionManager>
     )
   },

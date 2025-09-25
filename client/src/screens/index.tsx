@@ -9,6 +9,7 @@ import { Privacy } from './Privacy';
 import { RankUpdateOne } from './RankUpdateOne';
 import { RankupdateFinal } from './RankupdateFinal';
 import { FAQ } from './FAQ';
+import { MyRating } from './MyRating';
 
 export const screens = {
   StudentRegister,
@@ -19,4 +20,5 @@ export const screens = {
   RankUpdateOne,
   RankupdateFinal,
   FAQ,
+  MyRating,
 };

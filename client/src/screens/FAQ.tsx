@@ -13,6 +13,10 @@ export const FAQ: React.FC = () => {
     navigate('/');
   };
 
+  const handleMyRating = () => {
+    navigate("/my-rating");
+  };
+
   const renderTopBlock = (): JSX.Element => {
     return (
       <div className='flex flex-col items-center px-5 gap-2'>
@@ -58,6 +62,7 @@ export const FAQ: React.FC = () => {
             />
             <Button
               title="My Rating"
+              onClick={handleMyRating}
               size="sm"
               variant='fill'
               fullWidth

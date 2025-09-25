@@ -28,6 +28,10 @@ export const StudentHome: React.FC = () => {
     navigate('/');
   };
 
+  const handleMyRating = () => {
+    navigate("/my-rating");
+  };
+
   useEffect(() => {
     const scrollToTop = () => {
       window.scrollTo(0, 0);
@@ -136,6 +140,7 @@ export const StudentHome: React.FC = () => {
             />
             <Button
               title="My Rating"
+              onClick={handleMyRating}
               size="sm"
               variant='fill'
               fullWidth
