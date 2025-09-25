@@ -9,13 +9,13 @@ export const SessionManager: React.FC<SessionManagerProps> = ({ children }) => {
   const navigate = hooks.useNavigate();
 
   const handleTimeout = () => {
-    // Show a notification or alert that the session has expired
+    localStorage.removeItem('token');
     alert('Your session has expired due to inactivity. Please log in again.');
+    navigate('/');
   };
 
-  // Initialize session timeout with 1 hour (60 minutes)
   hooks.useSessionTimeout({
-    timeoutInMinutes: 60,
+    timeoutInMinutes: 15,
     onTimeout: handleTimeout
   });
 

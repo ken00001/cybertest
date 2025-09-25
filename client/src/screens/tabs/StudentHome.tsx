@@ -23,6 +23,11 @@ export const StudentHome: React.FC = () => {
     navigate("/");
   }
 
+  const handleLogOut = () => {
+    localStorage.removeItem('token');
+    navigate('/');
+  };
+
   useEffect(() => {
     const scrollToTop = () => {
       window.scrollTo(0, 0);
@@ -89,6 +94,15 @@ export const StudentHome: React.FC = () => {
   const renderTopBlock = (): JSX.Element => {
     return (
       <div className='flex flex-col items-center px-5 gap-2'>
+        <div className='w-full flex justify-end mb-2'>
+          <button
+            onClick={handleLogOut}
+            className='px-4 py-2 text-sm font-bold text-primary bg-transparent border border-primary rounded-lg hover:bg-primary hover:text-white transition-colors duration-200'
+          >
+            Log Off
+          </button>
+        </div>
+        
         <Link to="/student-home" className='cursor-pointer'>
           <img
             src={require('../../assets/other/EyeRL.png')}
