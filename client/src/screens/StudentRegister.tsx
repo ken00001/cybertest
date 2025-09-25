@@ -61,8 +61,8 @@ export const StudentRegister: React.FC = () => {
 
 
   const validateEmail = (email: string): boolean => {
-    const emailRegex = /^[^\s@]+@(majorexr\.com|.*\.edu|.*\.utoronto\.ca|utoronto\.ca|.*\.osgoode\.yorku\.ca|osgoode\.yorku\.ca)$/;
-    return emailRegex.test(email);
+    const emailRegex = /^[^\s@]+@(majorexr\.com|.*\.edu|.*\.utoronto\.ca|utoronto\.ca|.*\.yorku\.ca|yorku\.ca|.*\.osgoode\.yorku\.ca|osgoode\.yorku\.ca)$/;
+    return emailRegex.test(email.trim());
   };
 
   useEffect(() => {
@@ -349,7 +349,7 @@ export const StudentRegister: React.FC = () => {
             label="Email"
             placeholder="Please enter your educational email"
             value={email}
-            onChange={(value) => setEmail(value)}
+            onChange={(value) => setEmail(value.trim())}
             className='mb-4'
             error={error}
           />
