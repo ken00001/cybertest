@@ -68,6 +68,12 @@ export const RankNowTwo: React.FC = () => {
   const user_id = localStorage.getItem('userid');
 
   const handledata = async () => {
+    // Validate that minority group question is answered
+    if (!minoritygroup) {
+      alert('Please answer the question about minority group status before submitting your rating.');
+      return;
+    }
+
     const formData = {
       user_id,
       school_id,
@@ -229,11 +235,19 @@ export const RankNowTwo: React.FC = () => {
 
 
   const renderButton = (): JSX.Element => {
+    // Check if minority group question is answered
+    const isFormValid = minoritygroup && minoritygroup.trim() !== '';
+    
     return (
       <Button
         title='Rate Next'
         fullWidth
         onClick={() => handledata()}
+        disabled={!isFormValid}
+        style={{
+          opacity: isFormValid ? 1 : 0.5,
+          cursor: isFormValid ? 'pointer' : 'not-allowed'
+        }}
       />
     );
   };
