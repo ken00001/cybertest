@@ -35,6 +35,8 @@ export const RankUpdateOne: React.FC = () => {
   const [previouslyRatedStudents, setPreviouslyRatedStudents] = useState<any[]>([]);
   const [filteredSuggestions, setFilteredSuggestions] = useState<any[]>([]);
   const [isLoadingSuggestions, setIsLoadingSuggestions] = useState(false);
+  const [filteredLastnameSuggestions, setFilteredLastnameSuggestions] = useState<any[]>([]);
+  const [isLoadingLastnameSuggestions, setIsLoadingLastnameSuggestions] = useState(false);
 
   const [errors, setErrors] = useState({
     firstname: '',
@@ -160,6 +162,22 @@ export const RankUpdateOne: React.FC = () => {
     });
 
     setFilteredSuggestions(filtered);
+  };
+
+  const filterLastnameSuggestions = (inputValue: string) => {
+    if (!inputValue.trim()) {
+      setFilteredLastnameSuggestions([]);
+      return;
+    }
+
+    const filtered = previouslyRatedStudents.filter(student => {
+      const input = inputValue.toLowerCase();
+      
+      // Filter by last name specifically
+      return student.last_name.toLowerCase().includes(input);
+    });
+
+    setFilteredLastnameSuggestions(filtered);
   };
 
   const verifyToken = localStorage.getItem('token');
@@ -288,12 +306,13 @@ export const RankUpdateOne: React.FC = () => {
           isLoading={isLoadingSuggestions}
           error={errors.firstname}
         />
-        <TextField
+        <AutoCompleteTextField
           label="Last Name"
-          placeholder="Last Name"
+          placeholder="Start typing to see suggestions..."
           value={lastname}
           onChange={(value) => {
             setLastname(value);
+            filterLastnameSuggestions(value);
             if (value.trim() !== '') {
               setErrors((prevErrors) => ({
                 ...prevErrors,
@@ -301,6 +320,66 @@ export const RankUpdateOne: React.FC = () => {
               }));
             }
           }}
+          onSelect={(student) => {
+            // When a student is selected, populate all available fields
+            setFirstname(student.first_name);
+            setLastname(student.last_name);
+            
+            // Populate additional fields if available
+            if (student.same_school) {
+              setSameschool(student.same_school);
+            }
+            if (student.same_name) {
+              setSamename(student.same_name);
+            }
+            if (student.class_year) {
+              setYear(student.class_year);
+            }
+            if (student.degree_id) {
+              setSelectedDegreeId(student.degree_id);
+            }
+            
+            // Save rating values to localStorage for the next page
+            if (student.critical_thinking_skill) {
+              localStorage.setItem('ratingOne', student.critical_thinking_skill.toString());
+            }
+            if (student.professional_skill) {
+              localStorage.setItem('ratingTwo', student.professional_skill.toString());
+            }
+            if (student.team_skill) {
+              localStorage.setItem('ratingThree', student.team_skill.toString());
+            }
+            if (student.motivation_skill) {
+              localStorage.setItem('ratingFour', student.motivation_skill.toString());
+            }
+            if (student.leadership_skill) {
+              localStorage.setItem('ratingFive', student.leadership_skill.toString());
+            }
+            if (student.company_person) {
+              localStorage.setItem('ratingSix', student.company_person.toString());
+            }
+            if (student.want_this_student) {
+              localStorage.setItem('ratingSeven', student.want_this_student.toString());
+            }
+            if (student.check_minority_group) {
+              localStorage.setItem('minoritygroup', student.check_minority_group.toString());
+            }
+            
+            // Clear any existing errors for populated fields
+            setErrors((prevErrors) => ({
+              ...prevErrors,
+              firstname: '',
+              lastname: '',
+              sameschool: student.same_school ? '' : prevErrors.sameschool,
+              samename: student.same_name ? '' : prevErrors.samename,
+              year: student.class_year ? '' : prevErrors.year,
+              degree_id: student.degree_id ? '' : prevErrors.degree_id,
+            }));
+            
+            setFilteredLastnameSuggestions([]);
+          }}
+          suggestions={filteredLastnameSuggestions}
+          isLoading={isLoadingLastnameSuggestions}
           error={errors.lastname}
         />
 
