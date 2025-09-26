@@ -7,6 +7,30 @@ interface TermsAndConditionsProps {
 
 export const TermsAndConditions: React.FC<TermsAndConditionsProps> = ({ onAgree }) => {
   useEffect(() => {
+    // Prevent overscroll refresh on iOS Safari
+    const preventOverscroll = (e: TouchEvent) => {
+      if (e.touches.length !== 1) return;
+      
+      const touch = e.touches[0];
+      const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+      
+      // If at the top and trying to scroll up, prevent it
+      if (scrollTop === 0 && touch.clientY > touch.clientY) {
+        e.preventDefault();
+      }
+    };
+
+    // Prevent pull-to-refresh on mobile
+    const preventPullToRefresh = (e: Event) => {
+      e.preventDefault();
+    };
+
+    // Add touch event listeners to prevent overscroll
+    document.addEventListener('touchstart', preventOverscroll, { passive: false });
+    document.addEventListener('touchmove', preventOverscroll, { passive: false });
+    document.addEventListener('gesturestart', preventPullToRefresh, { passive: false });
+
+    // Initial scroll to top
     window.scrollTo(0, 0);
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
@@ -18,15 +42,35 @@ export const TermsAndConditions: React.FC<TermsAndConditionsProps> = ({ onAgree 
     setTimeout(() => {
       window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
     }, 300);
+
+    // Cleanup event listeners
+    return () => {
+      document.removeEventListener('touchstart', preventOverscroll);
+      document.removeEventListener('touchmove', preventOverscroll);
+      document.removeEventListener('gesturestart', preventPullToRefresh);
+    };
   }, []);
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-      <div className="h-screen max-w-4xl w-full overflow-hidden">
+    <div 
+      className="min-h-screen bg-gray-50 flex items-center justify-center"
+      style={{
+        overscrollBehavior: 'none',
+        touchAction: 'pan-y',
+        WebkitOverflowScrolling: 'touch'
+      }}
+    >
+      <div 
+        className="h-screen max-w-4xl w-full overflow-hidden"
+        style={{
+          overscrollBehavior: 'none',
+          touchAction: 'pan-y'
+        }}
+      >
         <div className="bg-primary text-white p-6">
           <h1 className="text-2xl font-bold text-center">Terms & Conditions</h1>
           <p className="text-blue-100 text-center text-sm mt-1">
-            Please read and agree to our terms before continuing
+            Please read and agree to our terms and conditions.
           </p>
         </div>
 
