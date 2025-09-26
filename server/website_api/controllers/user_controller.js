@@ -10,7 +10,7 @@ const secretKey = "T8@4fP!g7z1K^mW9b@uD#hV5R2tLx3Q";
 
 const getSchoolList = async (request, response) => {
   const sqlQuery =
-    "SELECT school_id, school_name FROM school_master WHERE delete_flag = 0 ORDER BY create_time DESC";
+    "SELECT school_id, school_name FROM school_master WHERE delete_flag = 0 ORDER BY school_name ASC";
 
   executeQuery(sqlQuery, (err, results) => {
     if (err) {

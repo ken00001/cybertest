@@ -1340,7 +1340,7 @@ const showSchoolList = async (request, response) => {
 
     try {
 
-        const sqlQuery = 'SELECT school_id, school_name, create_time FROM school_master WHERE delete_flag = 0 ORDER BY create_time DESC';
+        const sqlQuery = 'SELECT school_id, school_name, create_time FROM school_master WHERE delete_flag = 0 ORDER BY school_name ASC';
 
 
 
