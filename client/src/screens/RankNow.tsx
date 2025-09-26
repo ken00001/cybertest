@@ -157,24 +157,10 @@ export const RankNow: React.FC = () => {
     }
 
     const filtered = previouslyRatedStudents.filter((student) => {
-      const fullName =
-        `${student.first_name} ${student.last_name}`.toLowerCase();
       const input = inputValue.toLowerCase();
 
-      // For single character, show students whose first or last name starts with that character
-      if (input.length === 1) {
-        return (
-          student.first_name.toLowerCase().startsWith(input) ||
-          student.last_name.toLowerCase().startsWith(input)
-        );
-      }
-
-      // For multiple characters, use the original logic
-      return (
-        fullName.includes(input) ||
-        student.first_name.toLowerCase().includes(input) ||
-        student.last_name.toLowerCase().includes(input)
-      );
+      // For first name field, only show students whose first name starts with the input
+      return student.first_name.toLowerCase().startsWith(input);
     });
 
     setFilteredSuggestions(filtered);
@@ -189,8 +175,8 @@ export const RankNow: React.FC = () => {
     const filtered = previouslyRatedStudents.filter((student) => {
       const input = inputValue.toLowerCase();
 
-      // Filter by last name specifically
-      return student.last_name.toLowerCase().includes(input);
+      // Filter by last name specifically - should start with the input
+      return student.last_name.toLowerCase().startsWith(input);
     });
 
     setFilteredLastnameSuggestions(filtered);
