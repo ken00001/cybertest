@@ -37,7 +37,7 @@ export const FAQ: React.FC = () => {
             <div>
               <h3 className='text-lg font-semibold text-gray-800 mb-2'>1. How do I use PopyLi?</h3>
               <p className='text-gray-700 leading-relaxed'>
-                Tap Rate Now, enter a classmate's name, and score them from 1–6 on each question. Ratings are always anonymous.
+                Tap <strong>Rate Now</strong>, enter a classmate's name, and score them from 1–6 on each question. Ratings are always anonymous.
               </p>
             </div>
 
@@ -58,7 +58,7 @@ export const FAQ: React.FC = () => {
             <div>
               <h3 className='text-lg font-semibold text-gray-800 mb-2'>4. Can I change a rating later?</h3>
               <p className='text-gray-700 leading-relaxed'>
-                Yes. Go to People Rated, select the person, and update your score.
+                Yes. Go to <strong>People Rated</strong>, select the person, and update your score.
               </p>
             </div>
 
