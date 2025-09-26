@@ -17,7 +17,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ showLogOff = true }) => {
   };
 
   return (
-    <div className="flex flex-col items-center gap-2">
+    <div className="w-full flex flex-col items-center gap-2">
       {showLogOff && (
         <div className="w-full flex justify-end mb-2">
           <button
