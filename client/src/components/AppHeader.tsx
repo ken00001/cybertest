@@ -18,16 +18,24 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ showLogOff = true }) => {
 
   return (
     <div className="w-full flex flex-col items-center gap-2">
-      {showLogOff && (
-        <div className="w-full flex justify-end mb-2">
+      <div className="w-full flex justify-between items-center mb-2">
+        <a 
+          href="https://PopyLi.com" 
+          target="_blank" 
+          rel="noopener noreferrer"
+          className="text-primary font-semibold hover:underline text-sm"
+        >
+          PopyLi.com
+        </a>
+        {showLogOff && (
           <button
             onClick={handleLogOut}
             className="px-4 py-2 text-sm font-bold text-primary bg-transparent border border-primary rounded-lg hover:bg-primary hover:text-white transition-colors duration-200"
           >
             Log Off
           </button>
-        </div>
-      )}
+        )}
+      </div>
 
       <Link to="/student-home" className="cursor-pointer">
         <img

@@ -659,6 +659,16 @@ export const StudentRegister: React.FC = () => {
   const renderContent = (): JSX.Element => {
     return (
       <main style={{ paddingBottom: 0 }} className="container">
+        <div className="w-full flex justify-start mb-4">
+          <a 
+            href="https://PopyLi.com" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="text-primary font-semibold hover:underline text-sm"
+          >
+            PopyLi.com
+          </a>
+        </div>
         {renderLogo()}
         {renderTitle()}
         {renderInputFields()}
