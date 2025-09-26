@@ -111,7 +111,7 @@ export const RankNowTwo: React.FC = () => {
               Analytical and critical thinking
             </h2>
             <p className='text-gray-600 text-sm leading-relaxed'>
-              How well did this student analyze complex legal issues, think critically, and synthesize information to offer clear and logical solutions (in other words, are they smart?)
+              How well did this student analyze complex issues, think critically, and synthesize information to offer clear and logical solutions (In other words, are they smart?)
             </p>
           </div>
           <RatingSlider
@@ -128,7 +128,7 @@ export const RankNowTwo: React.FC = () => {
               Professionalism
             </h2>
             <p className='text-gray-600 text-sm leading-relaxed'>
-              How consistently did this student demonstrate attention to detail in their work, ensuring accuracy. how effectively did they manage their responsibilities, meet deadlines, and stay organized? (would you trust them with an important task that has a deadline?)
+              How consistently did this student demonstrate attention to detail in their work, ensuring accuracy. How effectively did they manage their responsibilities, meet deadlines, and stay organized? (Would you trust them with an important task that has a deadline?)
             </p>
           </div>
           <RatingSlider
@@ -145,7 +145,7 @@ export const RankNowTwo: React.FC = () => {
               Team Skill
             </h2>
             <p className='text-gray-600 text-sm leading-relaxed'>
-              How effective is this student at communicating ideas clearly, collaborating with others, and maintaining positive interfactions? (Would you want them on your team?)
+              How effective is this student at communicating ideas clearly, collaborating with others, and maintaining positive interactions? (Would you want them on your team?)
             </p>
           </div>
           <RatingSlider
@@ -196,7 +196,7 @@ export const RankNowTwo: React.FC = () => {
               Work Environment
             </h2>
             <p className='text-gray-600 text-sm leading-relaxed'>
-              Does this student foster a positive, respectful, and inclusive working environment (supportive, constructive, non-toxic)
+              Does this student foster a positive, respectful, and inclusive working environment (Supportive, constructive, non-toxic)
             </p>
           </div>
           <RatingSlider
@@ -213,7 +213,7 @@ export const RankNowTwo: React.FC = () => {
               Is this person part of a minority group?
             </h2>
             <p className='text-gray-600 text-sm leading-relaxed'>
-              Are they a person of color, foreign student, lgbtq+ or other, visit our website at Eye-RL.com/FAQ to learn more about this question
+              Are they a person of color, foreign student, lgbtq+ or other, for more information check our website at PopyLi.com
             </p>
           </div>
           <div className='mb-4'>

@@ -535,7 +535,7 @@ export const RankNow: React.FC = () => {
         />
 
         <Select
-          label="Are you in school with this person?"
+          label="Do you personally know this student?"
           placeholder="Choose"
           value={sameschool}
           onChange={(value) => {
