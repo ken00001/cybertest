@@ -411,18 +411,16 @@ export const StudentRegister: React.FC = () => {
           Your email will always stay anonymous, we only use it to confirm you
           are a student
         </p>
-        {status == true && (
-          <TextField
-            label="Enter OTP"
-            placeholder="Please enter the OTP code that was sent to your email"
-            value={otp}
-            onChange={(value) => setOtp(value)}
-            error={otpError}
-            maxLength={4}
-            type="text"
-            className="mb-4"
-          />
-        )}
+        <TextField
+          label="Enter OTP"
+          placeholder="Please enter the OTP code that was sent to your email"
+          value={otp}
+          onChange={(value) => setOtp(value)}
+          error={otpError}
+          maxLength={4}
+          type="text"
+          className="mb-4"
+        />
       </>
     );
   };
