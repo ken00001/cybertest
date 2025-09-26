@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 interface UseSessionTimeoutOptions {
@@ -12,23 +12,27 @@ export const useSessionTimeout = (options: UseSessionTimeoutOptions = {}) => {
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const lastActivityRef = useRef<number>(Date.now());
 
-  const resetTimeout = () => {
+  const resetTimeout = useCallback(() => {
     lastActivityRef.current = Date.now();
     
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
     }
 
+    const timeoutInMs = timeoutInMinutes * 60 * 1000;
+    console.log(`Session timeout set for ${timeoutInMinutes} minutes (${timeoutInMs}ms)`);
+
     timeoutRef.current = setTimeout(() => {
       // Check if user has been inactive for the specified time
       const timeSinceLastActivity = Date.now() - lastActivityRef.current;
-      const timeoutInMs = timeoutInMinutes * 60 * 1000;
+      console.log(`Timeout check: ${timeSinceLastActivity}ms since last activity, timeout is ${timeoutInMs}ms`);
       
       if (timeSinceLastActivity >= timeoutInMs) {
+        console.log('Session timeout triggered');
         handleTimeout();
       }
-    }, timeoutInMinutes * 60 * 1000);
-  };
+    }, timeoutInMs);
+  }, [timeoutInMinutes]);
 
   const handleTimeout = () => {
     // Clear all stored data
@@ -47,6 +51,7 @@ export const useSessionTimeout = (options: UseSessionTimeoutOptions = {}) => {
   };
 
   const updateActivity = () => {
+    console.log('User activity detected, resetting timeout');
     lastActivityRef.current = Date.now();
     resetTimeout();
   };
@@ -79,7 +84,7 @@ export const useSessionTimeout = (options: UseSessionTimeoutOptions = {}) => {
         clearTimeout(timeoutRef.current);
       }
     };
-  }, [timeoutInMinutes]);
+  }, [resetTimeout]); // Include resetTimeout in dependencies
 
   return {
     resetTimeout,
