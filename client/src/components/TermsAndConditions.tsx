@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import Button from './Button';
 
 interface TermsAndConditionsProps {
@@ -6,6 +6,20 @@ interface TermsAndConditionsProps {
 }
 
 export const TermsAndConditions: React.FC<TermsAndConditionsProps> = ({ onAgree }) => {
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+    
+    setTimeout(() => {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }, 50);
+    
+    setTimeout(() => {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }, 300);
+  }, []);
+
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center">
       <div className="h-screen max-w-4xl w-full overflow-hidden">
