@@ -55,8 +55,8 @@ export const StudentRegister: React.FC = () => {
   const [showTerms, setShowTerms] = useState(false);
 
   const handleTermsAgree = () => {
-    // Mark that user has agreed to terms
-    localStorage.setItem("termsAgreed", "true");
+    // Mark that user has agreed to terms (user-specific)
+    localStorage.setItem(`termsAgreed_${userid}`, "true");
     setShowTerms(false);
     navigate("/faq");
   };
@@ -552,8 +552,8 @@ export const StudentRegister: React.FC = () => {
           );
         }
 
-        // Check if user has already agreed to terms
-        const hasAgreedToTerms = localStorage.getItem("termsAgreed");
+        // Check if user has already agreed to terms (user-specific)
+        const hasAgreedToTerms = localStorage.getItem(`termsAgreed_${userid}`);
 
         if (hasAgreedToTerms) {
           // User has already agreed to terms, go directly to home
