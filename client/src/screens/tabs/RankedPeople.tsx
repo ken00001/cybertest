@@ -27,6 +27,12 @@ export const RankedPeople: React.FC = () => {
     navigate("/my-rating");
   };
 
+  const handleLogOut = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('userid');
+    navigate('/');
+  };
+
   const [loading, setLoading] = useState(false);
   const [emblaRef, emblaApi] = useEmblaCarousel();
   const [activeIndex, setActiveIndex] = useState(0);
@@ -136,6 +142,14 @@ export const RankedPeople: React.FC = () => {
     return (
       <div className='flex flex-col gap-6 px-5'>
         <div className='flex flex-col items-center gap-2'>
+          <div className='w-full flex justify-end mb-2'>
+            <button
+              onClick={handleLogOut}
+              className='px-4 py-2 text-sm font-bold text-primary bg-transparent border border-primary rounded-lg hover:bg-primary hover:text-white transition-colors duration-200'
+            >
+              Log Off
+            </button>
+          </div>
           <Link to="/student-home" className='cursor-pointer'>
             <img
               src={require('../../assets/other/EyeRL.png')}
