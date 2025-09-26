@@ -44,20 +44,10 @@ export const MyRating: React.FC = () => {
               <ol className='space-y-2 list-decimal list-inside'>
                 <li>Visit our website at <a href="https://PopyLi.com" target="_blank" rel="noopener noreferrer" className='text-primary font-semibold hover:underline'>PopyLi.com</a></li>
                 <li>Check for updates on when this feature becomes available</li>
-                <li>Follow our social media for announcements</li>
-                <li>Contact us if you have any questions</li>
+                <li>Contact us at <a href="mailto:Contact@PopyLi.com" className='text-primary font-semibold hover:underline'>Contact@PopyLi.com</a>. if you have any questions</li>
               </ol>
             </div>
 
-            <div>
-              <h3 className='font-semibold text-gray-800 mb-2'>What You'll Be Able to See:</h3>
-              <ul className='text-gray-700 space-y-1 list-disc list-inside'>
-                <li>Your overall PopyLi rating score</li>
-                <li>Breakdown by different categories</li>
-                <li>How you compare to your peers</li>
-                <li>Trends in your ratings over time</li>
-              </ul>
-            </div>
 
             <div className='text-center mt-6'>
               <a 
