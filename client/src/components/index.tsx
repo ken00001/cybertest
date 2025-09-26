@@ -11,6 +11,7 @@ import Card from './Card';
 import RatingSlider from './RatingSlider';
 import { SessionManager } from './SessionManager';
 import { TermsAndConditions } from './TermsAndConditions';
+import { AppHeader } from './AppHeader';
 
 export const components = {
   Logo,
@@ -26,4 +27,5 @@ export const components = {
   RatingSlider,
   SessionManager,
   TermsAndConditions,
+  AppHeader,
 };

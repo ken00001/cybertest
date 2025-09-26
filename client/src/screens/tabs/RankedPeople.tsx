@@ -6,6 +6,7 @@ import { apiService } from '../../config/api';
 import { URLS } from '../../config';
 import Button from '../../components/Button';
 import { hooks } from '../../hooks';
+import { components } from '../../components';
 import "./RankedPeople.css";
 
 interface Person {
@@ -25,12 +26,6 @@ export const RankedPeople: React.FC = () => {
 
   const handleMyRating = () => {
     navigate("/my-rating");
-  };
-
-  const handleLogOut = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('userid');
-    navigate('/');
   };
 
   const [loading, setLoading] = useState(false);
@@ -141,56 +136,7 @@ export const RankedPeople: React.FC = () => {
   const renderTopBlock = (): JSX.Element => {
     return (
       <div className='flex flex-col gap-6 px-5'>
-        <div className='flex flex-col items-center gap-2'>
-          <div className='w-full flex justify-end mb-2'>
-            <button
-              onClick={handleLogOut}
-              className='px-4 py-2 text-sm font-bold text-primary bg-transparent border border-primary rounded-lg hover:bg-primary hover:text-white transition-colors duration-200'
-            >
-              Log Off
-            </button>
-          </div>
-          <Link to="/student-home" className='cursor-pointer'>
-            <img
-              src={require('../../assets/other/EyeRL.png')}
-              alt='logo'
-              className="w-24 h-24 rounded-xl"
-            />
-          </Link>
-          <div className='w-full'>
-            <div className='grid grid-cols-2 gap-2'>
-              <Button
-                title="Rate Now"
-                onClick={() => navigate("/rank-now")}
-                size="sm"
-                variant='fill'
-                fullWidth
-                className='bg-primary'
-              />
-              <Button
-                title="People Rated"
-                onClick={() => navigate("/ranked-people")}
-                size="sm"
-                variant='fill'
-                fullWidth
-              />
-              <Button
-                title="FAQ"
-                onClick={() => navigate("/faq")}
-                size="sm"
-                variant='fill'
-                fullWidth
-              />
-              <Button
-                title="My Rating"
-                onClick={handleMyRating}
-                size="sm"
-                variant='fill'
-                fullWidth
-              />
-            </div>
-          </div>
-        </div>
+        <components.AppHeader />
 
         <div className='grid grid-cols-2 gap-2'>
           {loading ? (
