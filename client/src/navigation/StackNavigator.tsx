@@ -13,6 +13,7 @@ import { RankupdateFinal } from '../screens/RankupdateFinal';
 import { FAQ } from '../screens/FAQ';
 import { MyRating } from '../screens/MyRating';
 import { components } from '../components';
+import { TermsAndConditions } from '../components/TermsAndConditions';
 
 const stack = createBrowserRouter([
   { 
@@ -92,6 +93,14 @@ const stack = createBrowserRouter([
     element: (
       <components.SessionManager>
         <MyRating />
+      </components.SessionManager>
+    )
+  },
+  { 
+    path: "/terms", 
+    element: (
+      <components.SessionManager>
+        <TermsAndConditions onAgree={() => window.history.back()} />
       </components.SessionManager>
     )
   },
