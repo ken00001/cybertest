@@ -116,8 +116,22 @@ const AutoCompleteTextField = forwardRef<HTMLInputElement, AutoCompleteTextField
       }
     }, [suggestions, showSuggestions, highlightedIndex]);
 
+    // Function to validate name input (only letters, spaces, hyphens, and apostrophes)
+    const validateNameInput = (value: string): string => {
+      // Remove emojis, symbols, and special characters, keeping only letters, spaces, hyphens, and apostrophes
+      // Using a more compatible regex that works with older JavaScript targets
+      return value.replace(/[^a-zA-Z\s\-']/g, '');
+    };
+
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-      const newValue = e.target.value;
+      const rawValue = e.target.value;
+      const newValue = validateNameInput(rawValue);
+      
+      // Only update if the value actually changed (to prevent cursor jumping)
+      if (newValue !== rawValue) {
+        e.target.value = newValue;
+      }
+      
       setInputValue(newValue);
       const shouldShowSuggestions = newValue.length > 0 && suggestions.length > 0;
       setShowSuggestions(shouldShowSuggestions);
@@ -197,6 +211,30 @@ const AutoCompleteTextField = forwardRef<HTMLInputElement, AutoCompleteTextField
       if (onBlur) onBlur();
     };
 
+    const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+      e.preventDefault();
+      const pastedText = e.clipboardData.getData('text');
+      const validatedText = validateNameInput(pastedText);
+      
+      if (validatedText) {
+        const newValue = inputValue + validatedText;
+        setInputValue(newValue);
+        
+        const shouldShowSuggestions = newValue.length > 0 && suggestions.length > 0;
+        setShowSuggestions(shouldShowSuggestions);
+        
+        if (shouldShowSuggestions) {
+          setHighlightedIndex(0);
+        } else {
+          setHighlightedIndex(-1);
+        }
+        
+        if (onChange) {
+          onChange(newValue);
+        }
+      }
+    };
+
     const inputId = id || name || `autocomplete-${Math.random().toString(36).substr(2, 9)}`;
 
     return (
@@ -222,6 +260,7 @@ const AutoCompleteTextField = forwardRef<HTMLInputElement, AutoCompleteTextField
             onKeyDown={handleKeyDown}
             onFocus={handleFocus}
             onBlur={handleBlur}
+            onPaste={handlePaste}
             onKeyUp={onKeyUp}
             onKeyPress={onKeyPress}
             placeholder={placeholder}
