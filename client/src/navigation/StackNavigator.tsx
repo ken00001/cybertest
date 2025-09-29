@@ -3,7 +3,6 @@ import { RouterProvider, createBrowserRouter } from 'react-router-dom';
 import { screens } from '../screens';
 import { TabNavigator } from './TabNavigator';
 import { StudentRegister } from '../screens/StudentRegister';
-import { StudentHome } from '../screens/tabs/StudentHome';
 import { RankNow } from '../screens/RankNow';
 import { RankNowTwo } from '../screens/RankNowTwo';
 import { RankedPeople } from '../screens/tabs/RankedPeople';
@@ -37,14 +36,6 @@ const stack = createBrowserRouter([
     element: (
       <components.SessionManager>
         <StudentRegister />
-      </components.SessionManager>
-    )
-  },
-  { 
-    path: '/student-home', 
-    element: (
-      <components.SessionManager>
-        <StudentHome />
       </components.SessionManager>
     )
   },

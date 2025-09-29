@@ -517,6 +517,10 @@ export const StudentRegister: React.FC = () => {
         setToken(token);
         const expiryTime = new Date().getTime() + 60 * 60 * 1000;
 
+        // Clear OTP after successful login
+        setOtp("");
+        setOtpError("");
+
         localStorage.setItem("userid", userid ? String(userid) : "");
         localStorage.setItem("token", token ? String(token) : "");
         localStorage.setItem("tokenExpiry", expiryTime.toString());

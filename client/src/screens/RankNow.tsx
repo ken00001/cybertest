@@ -253,7 +253,7 @@ export const RankNow: React.FC = () => {
     return (
       <div className="relative flex justify-center items-center mb-3">
         <button
-          onClick={() => navigate("/student-home")}
+          onClick={() => navigate("/ranked-people")}
           className="absolute left-0 top-0 p-2 hover:bg-gray-100 rounded-full transition-colors duration-200"
         >
           <svg.GoBackSvg />

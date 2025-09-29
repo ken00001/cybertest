@@ -226,7 +226,7 @@ const login = async (request, response) => {
         }
 
         const checkOTPSql =
-          "SELECT user_id FROM user_master WHERE LOWER(email) = ? AND otp = ? AND delete_flag = 0";
+          "SELECT user_id, updatetime FROM user_master WHERE LOWER(email) = ? AND otp = ? AND delete_flag = 0";
 
         executeQuery(
           checkOTPSql,
@@ -249,8 +249,21 @@ const login = async (request, response) => {
               });
             }
 
+            // Check if OTP has expired (10 minutes)
+            const otpTime = new Date(otpResult[0].updatetime);
+            const currentTime = new Date();
+            const timeDifference = (currentTime - otpTime) / (1000 * 60); // difference in minutes
+
+            if (timeDifference > 10) {
+              return response.status(200).json({
+                success: false,
+                msg: "OTP has expired. Please request a new OTP.",
+                key: "otp",
+              });
+            }
+
             const updateOtpSql =
-              "UPDATE user_master SET otp_verify = 1, school_id = ?, degree_id = ?, class_year = ?, updatetime = NOW() WHERE LOWER(email) = ?";
+              "UPDATE user_master SET otp_verify = 1, otp = NULL, school_id = ?, degree_id = ?, class_year = ?, updatetime = NOW() WHERE LOWER(email) = ?";
 
             executeQuery(updateOtpSql, [school_id, degree_id, class_year, normalizedEmail], (error) => {
               if (error) {

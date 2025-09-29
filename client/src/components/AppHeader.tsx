@@ -37,7 +37,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ showLogOff = true }) => {
         )}
       </div>
 
-      <Link to="/student-home" className="cursor-pointer">
+      <Link to="/faq" className="cursor-pointer">
         <img
           src={require("../assets/other/EyeRL.png")}
           alt="logo"
