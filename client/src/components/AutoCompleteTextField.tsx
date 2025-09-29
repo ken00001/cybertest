@@ -122,7 +122,14 @@ const AutoCompleteTextField = forwardRef<HTMLInputElement, AutoCompleteTextField
     const validateNameInput = (value: string): string => {
       // Remove emojis, symbols, and special characters, keeping only letters, spaces, hyphens, and apostrophes
       // Using a more compatible regex that works with older JavaScript targets
-      return value.replace(/[^a-zA-Z\s\-']/g, '');
+      let cleaned = value.replace(/[^a-zA-Z\s\-']/g, '');
+      
+      // Limit to reasonable name length (30 characters max)
+      if (cleaned.length > 30) {
+        cleaned = cleaned.substring(0, 30);
+      }
+      
+      return cleaned;
     };
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -199,10 +206,12 @@ const AutoCompleteTextField = forwardRef<HTMLInputElement, AutoCompleteTextField
       setShowSuggestions(false);
       setHighlightedIndex(-1);
       
+      // Call onChange first with the correct field-specific value
       if (onChange) {
         onChange(displayValue);
       }
       
+      // Then call onSelect with the full student object
       if (onSelect) {
         onSelect(student);
       }
@@ -227,7 +236,14 @@ const AutoCompleteTextField = forwardRef<HTMLInputElement, AutoCompleteTextField
     const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
       e.preventDefault();
       const pastedText = e.clipboardData.getData('text');
-      const validatedText = validateNameInput(pastedText);
+      
+      // If pasted text is extremely long, truncate it before validation
+      let textToProcess = pastedText;
+      if (pastedText.length > 100) {
+        textToProcess = pastedText.substring(0, 100);
+      }
+      
+      const validatedText = validateNameInput(textToProcess);
       
       if (validatedText) {
         const newValue = inputValue + validatedText;
@@ -279,7 +295,7 @@ const AutoCompleteTextField = forwardRef<HTMLInputElement, AutoCompleteTextField
             placeholder={placeholder}
             disabled={disabled}
             required={required}
-            maxLength={maxLength}
+            maxLength={maxLength || 30}
             minLength={minLength}
             autoComplete={autoComplete}
             autoFocus={autoFocus}
@@ -293,6 +309,7 @@ const AutoCompleteTextField = forwardRef<HTMLInputElement, AutoCompleteTextField
               disabled:opacity-50 disabled:cursor-not-allowed
               read-only:bg-[#F2F2F2]
               transition-all duration-200 ease-in-out
+              min-w-0
               ${error ? 'ring-2 ring-danger' : ''}
             `}
             {...props}
@@ -345,6 +362,13 @@ const AutoCompleteTextField = forwardRef<HTMLInputElement, AutoCompleteTextField
         {error && (
           <p className="mt-1 ml-1.5 text-sm text-danger">
             {error}
+          </p>
+        )}
+        
+        {/* Character count indicator */}
+        {inputValue.length > 20 && (
+          <p className="mt-1 ml-1.5 text-xs text-gray-500">
+            {inputValue.length}/30 characters
           </p>
         )}
       </div>

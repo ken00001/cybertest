@@ -296,6 +296,7 @@ export const RankNow: React.FC = () => {
           }}
           onSelect={(student) => {
             // When a student is selected, populate all available fields
+            // Note: The fieldType logic in AutoCompleteTextField will handle setting the correct field value
             setFirstname(student.first_name);
             setLastname(student.last_name);
 
