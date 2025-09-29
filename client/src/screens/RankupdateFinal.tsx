@@ -266,7 +266,7 @@ export const RankupdateFinal: React.FC = () => {
               Is this person part of a minority group?
             </h2>
             <p className='text-gray-600 text-sm leading-relaxed'>
-              Are they a person of color, foreign student, lgbtq+ or other, for more information check our website at PopyLi.com
+              Are they a person of color, foreign student, lgbtq+ or other minority? To understand more on why we ask this question please check our FAQ.
             </p>
           </div>
           <div className='mb-4'>

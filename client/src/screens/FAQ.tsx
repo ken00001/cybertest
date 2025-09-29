@@ -79,7 +79,7 @@ export const FAQ: React.FC = () => {
 
           <div className='mt-8 p-4 rounded-lg'>
             <p className='text-gray-700 text-center'>
-              <a href="/terms" className='text-primary font-semibold hover:underline'>Our Terms and Conditions</a>. Check out more on our website at <a href="https://PopyLi.com" target="_blank" rel="noopener noreferrer" className='text-primary font-semibold hover:underline'>PopyLi.com</a> for more information.
+              <a href="/terms" className='text-primary font-semibold hover:underline'>Our Terms and Conditions</a>. For more information check our website at <a href="https://PopyLi.com" target="_blank" rel="noopener noreferrer" className='text-primary font-semibold hover:underline'>PopyLi.com</a>.
             </p>
           </div>
         </Card>
