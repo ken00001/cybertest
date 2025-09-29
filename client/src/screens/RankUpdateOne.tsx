@@ -225,6 +225,7 @@ export const RankUpdateOne: React.FC = () => {
           label="First Name"
           placeholder="Start typing to see suggestions..."
           value={firstname}
+          fieldType="firstname"
           onChange={(value) => {
             setFirstname(value);
             filterSuggestions(value);
@@ -301,6 +302,7 @@ export const RankUpdateOne: React.FC = () => {
           label="Last Name"
           placeholder="Start typing to see suggestions..."
           value={lastname}
+          fieldType="lastname"
           onChange={(value) => {
             setLastname(value);
             filterLastnameSuggestions(value);

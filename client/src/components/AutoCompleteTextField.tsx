@@ -44,6 +44,7 @@ interface AutoCompleteTextFieldProps {
   onKeyDown?: (event: React.KeyboardEvent<HTMLInputElement>) => void;
   onKeyUp?: (event: React.KeyboardEvent<HTMLInputElement>) => void;
   onKeyPress?: (event: React.KeyboardEvent<HTMLInputElement>) => void;
+  fieldType?: 'firstname' | 'lastname';
 }
 
 const AutoCompleteTextField = forwardRef<HTMLInputElement, AutoCompleteTextFieldProps>(
@@ -72,6 +73,7 @@ const AutoCompleteTextField = forwardRef<HTMLInputElement, AutoCompleteTextField
       onKeyDown,
       onKeyUp,
       onKeyPress,
+      fieldType,
       ...props
     },
     ref
@@ -181,13 +183,24 @@ const AutoCompleteTextField = forwardRef<HTMLInputElement, AutoCompleteTextField
     };
 
     const handleSuggestionClick = (student: Student) => {
-      const fullName = `${student.first_name} ${student.last_name}`;
-      setInputValue(fullName);
+      let displayValue: string;
+      
+      // Set the appropriate value based on field type
+      if (fieldType === 'firstname') {
+        displayValue = student.first_name;
+      } else if (fieldType === 'lastname') {
+        displayValue = student.last_name;
+      } else {
+        // Default behavior for backward compatibility
+        displayValue = `${student.first_name} ${student.last_name}`;
+      }
+      
+      setInputValue(displayValue);
       setShowSuggestions(false);
       setHighlightedIndex(-1);
       
       if (onChange) {
-        onChange(fullName);
+        onChange(displayValue);
       }
       
       if (onSelect) {
