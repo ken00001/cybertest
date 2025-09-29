@@ -533,6 +533,7 @@ export const StudentRegister: React.FC = () => {
           degree_id ? String(degree_id) : ""
         );
         localStorage.setItem("selected_class_year", classYear);
+        localStorage.setItem("year", classYear);
 
         // Store names for display purposes
         const selectedSchool = schools?.find(

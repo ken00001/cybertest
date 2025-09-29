@@ -465,7 +465,7 @@ export const RankUpdateOne: React.FC = () => {
               }));
             }
           }}
-          options={Array.from({ length: 28 }, (_, i) => 2000 + i).map(yearValue => ({
+          options={Array.from({ length: 101 }, (_, i) => 2000 + i).map(yearValue => ({
             value: yearValue.toString(),
             label: yearValue.toString()
           }))}
