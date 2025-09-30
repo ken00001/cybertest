@@ -54,12 +54,20 @@ export const Header = ({ onMenuToggle }) => {
             onClick={() => setIsDropdownOpen(!isDropdownOpen)}
             className="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-50 transition-colors"
           >
-            <div className="h-8 w-8 bg-primary bg-opacity-10 rounded-full flex items-center justify-center">
-              <User className="h-4 w-4 text-primary" />
+            <div className="h-8 w-8 bg-primary bg-opacity-10 rounded-full flex items-center justify-center overflow-hidden">
+              {user?.image ? (
+                <img 
+                  src={user.image} 
+                  alt={user?.name || 'User'} 
+                  className="h-full w-full object-cover rounded-full"
+                />
+              ) : (
+                <User className="h-4 w-4 text-primary" />
+              )}
             </div>
             <div className="hidden md:block text-left">
               <p className="text-sm font-medium text-gray-900">
-                {user?.name || 'Admin User'}
+                {user?.name || user?.f_name || 'Admin User'}
               </p>
               <p className="text-xs text-gray-500">
                 {user?.email || 'admin@popyl.com'}

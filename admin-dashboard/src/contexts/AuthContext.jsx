@@ -46,7 +46,21 @@ export const AuthProvider = ({ children }) => {
         localStorage.setItem('userId', userData.user_id);
         localStorage.setItem('UserType', userData.user_type);
         
-        setUser(userData);
+        // Fetch complete user profile data
+        try {
+          const profileResponse = await apiService.getProfile();
+          if (profileResponse.success && profileResponse.data?.user_arr) {
+            const completeUserData = profileResponse.data.user_arr;
+            setUser(completeUserData);
+            localStorage.setItem('admin_user', JSON.stringify(completeUserData));
+          } else {
+            setUser(userData);
+          }
+        } catch (profileError) {
+          console.warn('Could not fetch profile data:', profileError);
+          setUser(userData);
+        }
+        
         setIsAuthenticated(true);
         
         return { success: true, user: userData };

@@ -179,7 +179,8 @@ class ApiService {
   }
 
   async getProfile() {
-    return this.request(ENDPOINTS.AUTH.PROFILE);
+    const userId = localStorage.getItem('userId');
+    return this.request(`${ENDPOINTS.AUTH.PROFILE}?user_id=${userId}`);
   }
 
   async editProfile(profileData) {
