@@ -35,9 +35,10 @@ const ENDPOINTS = {
   // Schools
   SCHOOLS: {
     LIST: "/admin/showschoollist/",
-    ADD: "/admin/addnewschool/",
-    EDIT: "/admin/editschoolname/",
-    DELETE: "/admin/deleteSchool/",
+    ADD: "/admin/addnewschool",
+    EDIT: "/admin/editschoolname",
+    DELETE: "/admin/delete_school",
+    ACTIVATE_DEACTIVATE: "/admin/active_deactive_school",
   },
 
   // Degrees
@@ -267,6 +268,13 @@ class ApiService {
     return this.request(ENDPOINTS.SCHOOLS.DELETE, {
       method: HTTP_METHODS.POST,
       body: JSON.stringify({ school_id: schoolId }),
+    });
+  }
+
+  async activateDeactivateSchool(schoolId, status) {
+    return this.request(ENDPOINTS.SCHOOLS.ACTIVATE_DEACTIVATE, {
+      method: HTTP_METHODS.POST,
+      body: JSON.stringify({ school_id: schoolId, status }),
     });
   }
 

@@ -122,4 +122,7 @@ export const validationSchemas = {
     newPassword: [validationRules.required(), validationRules.password()],
     confirmPassword: [validationRules.required()],
   },
+  school: {
+    school_name: [validationRules.required('School name is required'), validationRules.minLength(2)],
+  },
 };

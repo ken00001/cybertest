@@ -2,6 +2,7 @@ import React, { memo, useState, useMemo } from "react";
 import { Button } from "./Button";
 import {
   Eye,
+  Edit,
   Trash2,
   ChevronLeft,
   ChevronRight,
@@ -111,6 +112,16 @@ const DataTable = memo(
                             <Eye className="h-4 w-4" />
                           </Button>
                         )}
+                        {onEdit && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => onEdit(row)}
+                            title="Edit"
+                          >
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                        )}
                         {onToggle && (
                           <Button
                             variant="ghost"
@@ -165,7 +176,9 @@ const DataTable = memo(
                   <span className="text-sm text-gray-700">Show:</span>
                   <select
                     value={itemsPerPage}
-                    onChange={(e) => handlePageSizeChange(Number(e.target.value))}
+                    onChange={(e) =>
+                      handlePageSizeChange(Number(e.target.value))
+                    }
                     className="px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-primary-500"
                   >
                     {pageSizeOptions.map((size) => (
@@ -221,7 +234,9 @@ const DataTable = memo(
                   <span className="text-sm text-gray-700">Show:</span>
                   <select
                     value={itemsPerPage}
-                    onChange={(e) => handlePageSizeChange(Number(e.target.value))}
+                    onChange={(e) =>
+                      handlePageSizeChange(Number(e.target.value))
+                    }
                     className="px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-primary-500"
                   >
                     {pageSizeOptions.map((size) => (
