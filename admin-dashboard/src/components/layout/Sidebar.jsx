@@ -13,7 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "../../utils/cn";
-import { Button } from "../ui/Button";
+import { Button } from "../common/Button";
 import { useAuth } from "../../contexts/AuthContext";
 
 const navigation = [

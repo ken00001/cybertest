@@ -7,7 +7,7 @@ import { Users } from './pages/Users';
 import { Login } from './pages/Login';
 import { ToastProvider } from './contexts/ToastContext';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
-import { FullScreenLoader } from './components/ui/Loader';
+import { FullScreenLoader } from './components/common/Loader';
 
 const AppContent = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);

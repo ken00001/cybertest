@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Menu, Bell, Search, User, ChevronDown, Settings, LogOut } from "lucide-react";
-import { Button } from "../ui/Button";
+import { Button } from "../common/Button";
 import { useAuth } from "../../contexts/AuthContext";
 import { cn } from "../../utils/cn";
 

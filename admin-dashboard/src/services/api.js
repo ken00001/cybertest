@@ -1,6 +1,6 @@
 // API Configuration
 const API_CONFIG = {
-  BASE_URL: process.env.REACT_APP_API_URL || 'http://localhost:5001/',  
+  BASE_URL: process.env.REACT_APP_API_URL || "http://localhost:5001/",
   TIMEOUT: 10000,
   RETRY_ATTEMPTS: 3,
   RETRY_DELAY: 1000,
@@ -10,72 +10,72 @@ const API_CONFIG = {
 const ENDPOINTS = {
   // Authentication
   AUTH: {
-    SIGNIN: '/admin/signin/',
-    PROFILE: '/admin/get_admin_profile',
-    EDIT_PROFILE: '/admin/editprofile',
-    CHANGE_PASSWORD: '/admin/changepassword',
+    SIGNIN: "/admin/signin/",
+    PROFILE: "/admin/get_admin_profile",
+    EDIT_PROFILE: "/admin/editprofile",
+    CHANGE_PASSWORD: "/admin/changepassword",
   },
-  
+
   // Dashboard
   DASHBOARD: {
-    USERS: '/admin/getdashboarddata/user/',
-    SCHOOLS: '/admin/getdashboarddata/school/',
-    DEGREES: '/admin/getdashboarddata/degree/',
-    RANKINGS: '/admin/getdashboarddata/ranking/',
+    USERS: "/admin/getdashboarddata/user/",
+    SCHOOLS: "/admin/getdashboarddata/school/",
+    DEGREES: "/admin/getdashboarddata/degree/",
+    RANKINGS: "/admin/getdashboarddata/ranking/",
   },
-  
+
   // Users
   USERS: {
-    LIST: '/admin/showuserlist/',
-    DETAILS: '/admin/viewgetgankeduser/',
-    DELETE: '/admin/deleteUser/',
-    ACTIVATE_DEACTIVATE: '/admin/active_deactive',
+    LIST: "/admin/showuserlist/",
+    DETAILS: "/admin/viewgetgankeduser/",
+    DELETE: "/admin/deleteUser/",
+    ACTIVATE_DEACTIVATE: "/admin/active_deactive",
   },
-  
+
   // Schools
   SCHOOLS: {
-    LIST: '/admin/showschoollist/',
-    ADD: '/admin/addnewschool/',
-    EDIT: '/admin/editschoolname/',
-    DELETE: '/admin/deleteSchool/',
+    LIST: "/admin/showschoollist/",
+    ADD: "/admin/addnewschool/",
+    EDIT: "/admin/editschoolname/",
+    DELETE: "/admin/deleteSchool/",
   },
-  
+
   // Degrees
   DEGREES: {
-    LIST: '/admin/showdegreelist/',
-    ADD: '/admin/addnewdegree/',
-    EDIT: '/admin/editdegreename/',
-    DELETE: '/admin/delete_degree',
+    LIST: "/admin/showdegreelist/",
+    ADD: "/admin/addnewdegree/",
+    EDIT: "/admin/editdegreename/",
+    DELETE: "/admin/delete_degree",
   },
-  
+
   // Rankings
   RANKINGS: {
-    LIST: '/admin/showrankinglist/',
-    USER_DATA: '/admin/getrankinguserdata/',
-    RANKED_PEOPLE: '/admin/viewrankedpeople/',
-    DELETE_USER: '/admin/delete_ranking_user',
+    LIST: "/admin/showrankinglist/",
+    USER_DATA: "/admin/getrankinguserdata/",
+    RANKED_PEOPLE: "/admin/viewrankedpeople/",
+    DELETE_USER: "/admin/delete_ranking_user",
   },
-  
+
   // Content
   CONTENT: {
-    GET: '/admin/getcontent',
-    UPDATE: '/admin/updatecontent',
+    GET: "/admin/getcontent",
+    UPDATE: "/admin/updatecontent",
   },
-  
+
   // Search
   SEARCH: {
-    DEGREE_SCHOOL: '/admin/getdegreeSchoolSearch',
-    SCHOOL_YEAR_DEGREE: '/admin/getschoolyeardegree',
+    DEGREE_SCHOOL: "/admin/getdegreeSchoolSearch",
+    SCHOOL_YEAR_DEGREE: "/admin/getschoolyeardegree",
   },
 };
 
 // HTTP Methods
 const HTTP_METHODS = {
-  GET: 'GET',
-  POST: 'POST',
-  PUT: 'PUT',
-  DELETE: 'DELETE',
-  PATCH: 'PATCH',
+  GET: "GET",
+  POST: "POST",
+  PUT: "PUT",
+  DELETE: "DELETE",
+  PATCH: "PATCH",
 };
 
 // Response status codes
@@ -97,18 +97,18 @@ class ApiService {
 
   // Get authentication headers
   getAuthHeaders() {
-    const token = localStorage.getItem('admin_token');
+    const token = localStorage.getItem("admin_token");
     return {
-      'Content-Type': 'application/json',
-      ...(token && { 'Authorization': `Bearer ${token}` }),
+      "Content-Type": "application/json",
+      ...(token && { Authorization: `Bearer ${token}` }),
     };
   }
 
   // Get form data headers (for file uploads)
   getFormDataHeaders() {
-    const token = localStorage.getItem('admin_token');
+    const token = localStorage.getItem("admin_token");
     return {
-      ...(token && { 'Authorization': `Bearer ${token}` }),
+      ...(token && { Authorization: `Bearer ${token}` }),
     };
   }
 
@@ -123,16 +123,16 @@ class ApiService {
 
     // Remove Content-Type for FormData
     if (options.body instanceof FormData) {
-      delete config.headers['Content-Type'];
+      delete config.headers["Content-Type"];
     }
 
     let lastError;
-    
+
     for (let attempt = 1; attempt <= API_CONFIG.RETRY_ATTEMPTS; attempt++) {
       try {
         const response = await fetch(url, config);
         const data = await response.json();
-        
+
         if (!response.ok) {
           throw new ApiError(
             data.message || `HTTP ${response.status}: ${response.statusText}`,
@@ -140,46 +140,46 @@ class ApiService {
             data
           );
         }
-        
+
         return data;
       } catch (error) {
         lastError = error;
-        
+
         // Don't retry on client errors (4xx)
         if (error.status >= 400 && error.status < 500) {
           throw error;
         }
-        
+
         // Wait before retry
         if (attempt < API_CONFIG.RETRY_ATTEMPTS) {
           await this.delay(API_CONFIG.RETRY_DELAY * attempt);
         }
       }
     }
-    
+
     throw lastError;
   }
 
   // Delay utility
   delay(ms) {
-    return new Promise(resolve => setTimeout(resolve, ms));
+    return new Promise((resolve) => setTimeout(resolve, ms));
   }
 
   // Authentication methods
   async signin(email, password) {
     return this.request(ENDPOINTS.AUTH.SIGNIN, {
       method: HTTP_METHODS.POST,
-      body: JSON.stringify({ 
-        action: 'sign-in', 
-        email, 
-        password, 
-        user_type: 0 
+      body: JSON.stringify({
+        action: "sign-in",
+        email,
+        password,
+        user_type: 0,
       }),
     });
   }
 
   async getProfile() {
-    const userId = localStorage.getItem('userId');
+    const userId = localStorage.getItem("userId");
     return this.request(`${ENDPOINTS.AUTH.PROFILE}?user_id=${userId}`);
   }
 
@@ -240,7 +240,7 @@ class ApiService {
   async activateDeactivateUser(userId, status) {
     return this.request(ENDPOINTS.USERS.ACTIVATE_DEACTIVATE, {
       method: HTTP_METHODS.POST,
-      body: JSON.stringify({ user_id: userId, status }),
+      body: JSON.stringify({ user_id: userId, active_flag: status }),
     });
   }
 
@@ -345,7 +345,7 @@ class ApiService {
 class ApiError extends Error {
   constructor(message, status, data) {
     super(message);
-    this.name = 'ApiError';
+    this.name = "ApiError";
     this.status = status;
     this.data = data;
   }

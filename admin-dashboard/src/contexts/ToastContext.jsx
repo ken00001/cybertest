@@ -1,5 +1,5 @@
 import React, { createContext, useContext } from "react";
-import { ToastContainer } from "../components/ui/ToastContainer";
+import { ToastContainer } from "../components/common/ToastContainer";
 import { useToast } from "../hooks/useToast";
 
 const ToastContext = createContext();

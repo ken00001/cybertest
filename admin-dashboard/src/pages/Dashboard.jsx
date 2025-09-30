@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Users, Star, School, GraduationCap, TrendingUp, TrendingDown } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card';
+import { Card, CardContent, CardHeader, CardTitle } from '../components/common/Card';
 import { StatsCard } from '../components/dashboard/StatsCard';
 import { LineChartComponent } from '../components/charts/LineChart';
 import { BarChartComponent } from '../components/charts/BarChart';
 import { PieChartComponent } from '../components/charts/PieChart';
-import { FullScreenLoader } from '../components/ui/Loader';
+import { FullScreenLoader } from '../components/common/Loader';
 import { useApi } from '../hooks/useApi';
 import apiService from '../services/api';
 

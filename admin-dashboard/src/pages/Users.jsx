@@ -1,34 +1,69 @@
 import React, { useState, useEffect } from "react";
-import {
-  Search,
-  Filter,
-  MoreHorizontal,
-  Edit,
-  Trash2,
-  Eye,
-} from "lucide-react";
+import { Search } from "lucide-react";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-} from "../components/ui/Card";
-import { Button } from "../components/ui/Button";
-import { InlineLoader } from "../components/ui/Loader";
+} from "../components/common/Card";
+import { InlineLoader } from "../components/common/Loader";
+import { DataTable } from "../components/common/DataTable";
+import { Badge } from "../components/common/Badge";
+import { Select } from "../components/common/Select";
+import { TextField } from "../components/common/TextField";
+import { ConfirmModal } from "../components/common/ConfirmModal";
+import { UserDetailsModal } from "./UserDetailsModal";
 import { useApi } from "../hooks/useApi";
 import apiService from "../services/api";
-
-const statusColors = {
-  active: "bg-green-100 text-green-800",
-  inactive: "bg-gray-100 text-gray-800",
-  suspended: "bg-red-100 text-red-800",
-};
 
 export const Users = () => {
   const [users, setUsers] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState("all");
+  const [selectedUser, setSelectedUser] = useState(null);
+  const [isUserDetailsModalOpen, setIsUserDetailsModalOpen] = useState(false);
+  const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
+  const [pendingAction, setPendingAction] = useState(null);
   const { execute, loading } = useApi();
+
+  // Define table columns
+  const columns = [
+    {
+      key: "user_id",
+      header: "User ID",
+    },
+    {
+      key: "email",
+      header: "Email",
+    },
+    {
+      key: "active_flag",
+      header: "Status",
+      render: (value) => (
+        <Badge variant={value === 1 ? "success" : "secondary"}>
+          {value === 1 ? "Active" : "Inactive"}
+        </Badge>
+      ),
+    },
+    {
+      key: "createtime",
+      header: "Created Date & Time",
+      render: (value) => {
+        if (!value) return <span className="text-sm text-gray-500">N/A</span>;
+
+        const date = new Date(value);
+        const dateStr = date.toLocaleDateString();
+        const timeStr = date.toLocaleTimeString();
+
+        return (
+          <div className="text-sm">
+            <div className="font-medium text-gray-900">{dateStr}</div>
+            <div className="text-gray-500">{timeStr}</div>
+          </div>
+        );
+      },
+    },
+  ];
 
   useEffect(() => {
     const fetchUsers = async () => {
@@ -36,6 +71,7 @@ export const Users = () => {
         showLoading: false,
         showError: true,
         onSuccess: (response) => {
+          // Use the raw API response data
           setUsers(response.data || []);
         },
       });
@@ -44,47 +80,49 @@ export const Users = () => {
     fetchUsers();
   }, [execute]);
 
-  const handleDeleteUser = async (userId) => {
-    if (window.confirm("Are you sure you want to delete this user?")) {
-      await execute(() => apiService.deleteUser(userId), {
+  const handleToggleStatus = (user, newStatus) => {
+    setPendingAction({ user, newStatus });
+    setIsConfirmModalOpen(true);
+  };
+
+  const handleConfirmToggle = async () => {
+    if (!pendingAction) return;
+
+    const { user, newStatus } = pendingAction;
+
+    await execute(
+      () => apiService.activateDeactivateUser(user.user_id, newStatus),
+      {
         showLoading: true,
         showSuccess: true,
         showError: true,
-        successMessage: "User deleted successfully",
+        successMessage: `User ${
+          newStatus === 1 ? "activated" : "deactivated"
+        } successfully`,
         onSuccess: () => {
-          setUsers(users.filter((user) => user.id !== userId));
+          setUsers(
+            users.map((u) =>
+              u.user_id === user.user_id ? { ...u, active_flag: newStatus } : u
+            )
+          );
         },
-      });
-    }
+      }
+    );
   };
 
-  const handleToggleStatus = async (userId, currentStatus) => {
-    const newStatus = currentStatus === "active" ? "inactive" : "active";
-
-    await execute(() => apiService.activateDeactivateUser(userId, newStatus), {
-      showLoading: true,
-      showSuccess: true,
-      showError: true,
-      successMessage: `User ${
-        newStatus === "active" ? "activated" : "deactivated"
-      } successfully`,
-      onSuccess: () => {
-        setUsers(
-          users.map((user) =>
-            user.id === userId ? { ...user, status: newStatus } : user
-          )
-        );
-      },
-    });
+  const handleViewUser = (user) => {
+    setSelectedUser(user);
+    setIsUserDetailsModalOpen(true);
   };
 
   const filteredUsers = users.filter((user) => {
     const matchesSearch =
-      (user.name || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (user.email || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (user.school_name || "").toLowerCase().includes(searchTerm.toLowerCase());
+      (user.user_id || "").toString().includes(searchTerm) ||
+      (user.email || "").toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus =
-      filterStatus === "all" || user.status === filterStatus;
+      filterStatus === "all" ||
+      (filterStatus === "active" && user.active_flag === 1) ||
+      (filterStatus === "inactive" && user.active_flag === 0);
     return matchesSearch && matchesStatus;
   });
 
@@ -102,35 +140,33 @@ export const Users = () => {
             Manage and monitor user accounts
           </p>
         </div>
-        <Button>Add User</Button>
       </div>
 
       {/* Filters */}
       <Card>
         <CardContent className="p-6">
           <div className="flex flex-col md:flex-row gap-4">
-            <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-secondary-400" />
-              <input
+            <div className="flex-1">
+              <TextField
                 type="text"
                 placeholder="Search users..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                icon={Search}
+                iconPosition="left"
               />
             </div>
-            <div className="flex items-center space-x-2">
-              <Filter className="h-4 w-4 text-secondary-400" />
-              <select
+            <div className="w-full md:w-48">
+              <Select
                 value={filterStatus}
-                onChange={(e) => setFilterStatus(e.target.value)}
-                className="px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
-              >
-                <option value="all">All Status</option>
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
-                <option value="suspended">Suspended</option>
-              </select>
+                onChange={(value) => setFilterStatus(value)}
+                placeholder="All Status"
+                options={[
+                  { value: "all", label: "All Status" },
+                  { value: "active", label: "Active" },
+                  { value: "inactive", label: "Inactive" },
+                ]}
+              />
             </div>
           </div>
         </CardContent>
@@ -139,110 +175,68 @@ export const Users = () => {
       {/* Users Table */}
       <Card>
         <CardHeader>
-          <CardTitle>User List ({filteredUsers.length} users)</CardTitle>
+          <CardTitle>
+            <span>User List ({filteredUsers.length} users)</span>
+          </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b border-secondary-200">
-                  <th className="text-left py-3 px-4 font-medium text-secondary-600">
-                    User
-                  </th>
-                  <th className="text-left py-3 px-4 font-medium text-secondary-600">
-                    School
-                  </th>
-                  <th className="text-left py-3 px-4 font-medium text-secondary-600">
-                    Status
-                  </th>
-                  <th className="text-left py-3 px-4 font-medium text-secondary-600">
-                    Ratings
-                  </th>
-                  <th className="text-left py-3 px-4 font-medium text-secondary-600">
-                    Last Active
-                  </th>
-                  <th className="text-left py-3 px-4 font-medium text-secondary-600">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredUsers.map((user) => (
-                  <tr
-                    key={user.id}
-                    className="border-b border-secondary-100 hover:bg-secondary-50"
-                  >
-                    <td className="py-4 px-4">
-                      <div>
-                        <p className="font-medium text-secondary-900">
-                          {user.name || "N/A"}
-                        </p>
-                        <p className="text-sm text-secondary-500">
-                          {user.email || "N/A"}
-                        </p>
-                      </div>
-                    </td>
-                    <td className="py-4 px-4">
-                      <div>
-                        <p className="font-medium text-secondary-900">
-                          {user.school_name || "N/A"}
-                        </p>
-                        <p className="text-sm text-secondary-500">
-                          {user.degree_name || "N/A"} •{" "}
-                          {user.class_year || "N/A"}
-                        </p>
-                      </div>
-                    </td>
-                    <td className="py-4 px-4">
-                      <span
-                        className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${
-                          statusColors[user.status] || statusColors.inactive
-                        }`}
-                      >
-                        {user.status || "inactive"}
-                      </span>
-                    </td>
-                    <td className="py-4 px-4">
-                      <span className="font-medium text-secondary-900">
-                        {user.total_ratings || 0}
-                      </span>
-                    </td>
-                    <td className="py-4 px-4">
-                      <span className="text-sm text-secondary-500">
-                        {user.last_active || "N/A"}
-                      </span>
-                    </td>
-                    <td className="py-4 px-4">
-                      <div className="flex items-center space-x-2">
-                        <Button variant="ghost" size="sm">
-                          <Eye className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() =>
-                            handleToggleStatus(user.id, user.status)
-                          }
-                        >
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-red-600 hover:text-red-700"
-                          onClick={() => handleDeleteUser(user.id)}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            data={filteredUsers}
+            columns={columns}
+            loading={loading && users.length === 0}
+            onView={handleViewUser}
+            onToggle={handleToggleStatus}
+            pagination={true}
+            pageSize={10}
+            showPageSizeOptions={true}
+          />
         </CardContent>
       </Card>
+
+      {/* User Details Modal */}
+      <UserDetailsModal
+        isOpen={isUserDetailsModalOpen}
+        onClose={() => {
+          setIsUserDetailsModalOpen(false);
+          setSelectedUser(null);
+        }}
+        user={selectedUser}
+      />
+
+      {/* Confirmation Modal */}
+      <ConfirmModal
+        isOpen={isConfirmModalOpen}
+        onClose={() => {
+          setIsConfirmModalOpen(false);
+          setPendingAction(null);
+        }}
+        onConfirm={handleConfirmToggle}
+        title={
+          pendingAction
+            ? pendingAction.newStatus === 1
+              ? "Activate User"
+              : "Deactivate User"
+            : "Confirm Action"
+        }
+        message={
+          pendingAction
+            ? `Are you sure you want to ${
+                pendingAction.newStatus === 1 ? "activate" : "deactivate"
+              } user ${pendingAction.user.email}?`
+            : "Are you sure you want to perform this action?"
+        }
+        confirmText={
+          pendingAction
+            ? pendingAction.newStatus === 1
+              ? "Activate"
+              : "Deactivate"
+            : "Confirm"
+        }
+        type={
+          pendingAction && pendingAction.newStatus === 0 ? "warning" : "success"
+        }
+        loading={loading}
+      />
     </div>
   );
 };

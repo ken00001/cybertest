@@ -1,15 +1,15 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { Lock, Mail } from "lucide-react";
-import { Button } from "../components/ui/Button";
+import { Button } from "../components/common/Button";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-} from "../components/ui/Card";
-import { TextField } from "../components/ui/TextField";
-import { ButtonLoader } from "../components/ui/Loader";
+} from "../components/common/Card";
+import { TextField } from "../components/common/TextField";
+import { ButtonLoader } from "../components/common/Loader";
 import { useAuth } from "../contexts/AuthContext";
 import { useForm } from "../hooks/useForm";
 import { useApi } from "../hooks/useApi";
