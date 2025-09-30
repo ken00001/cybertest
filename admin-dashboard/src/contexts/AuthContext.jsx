@@ -1,5 +1,11 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import apiService from '../services/api';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+} from "react";
+import apiService from "../services/api";
 
 const AuthContext = createContext();
 
@@ -12,18 +18,61 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const checkAuthStatus = async () => {
       try {
-        const token = localStorage.getItem('admin_token');
-        if (token) {
-          // Verify token with server
-          const profile = await apiService.getProfile();
-          setUser(profile.data || profile);
-          setIsAuthenticated(true);
+        const token = localStorage.getItem("admin_token");
+        const storedUser = localStorage.getItem("admin_user");
+
+        if (token && storedUser) {
+          // First try to use stored user data
+          try {
+            const userData = JSON.parse(storedUser);
+            setUser(userData);
+            setIsAuthenticated(true);
+
+            // Ensure userId is set for API calls
+            if (userData.user_id) {
+              localStorage.setItem("userId", userData.user_id);
+            } else {
+              // Fallback: try to get userId from localStorage
+              const storedUserId = localStorage.getItem("userId");
+              if (!storedUserId) {
+                console.warn(
+                  "No userId found in stored user data or localStorage"
+                );
+              }
+            }
+          } catch (parseError) {
+            console.warn("Could not parse stored user data:", parseError);
+          }
+
+          // Then verify token with server in background
+          try {
+            const profile = await apiService.getProfile();
+            if (profile.success && profile.data?.user_arr) {
+              const completeUserData = profile.data.user_arr;
+              setUser(completeUserData);
+              localStorage.setItem(
+                "admin_user",
+                JSON.stringify(completeUserData)
+              );
+              // Update userId if it changed
+              if (completeUserData.user_id) {
+                localStorage.setItem("userId", completeUserData.user_id);
+              }
+            }
+          } catch (profileError) {
+            console.warn("Could not verify token with server:", profileError);
+            // Don't clear auth if we have valid stored data
+          }
         }
       } catch (error) {
-        console.error('Auth check failed:', error);
-        // Clear invalid token
-        localStorage.removeItem('admin_token');
-        localStorage.removeItem('admin_user');
+        console.error("Auth check failed:", error);
+        // Clear invalid token only if we can't authenticate at all
+        localStorage.removeItem("admin_token");
+        localStorage.removeItem("admin_user");
+        localStorage.removeItem("userId");
+        localStorage.removeItem("UserType");
+        setIsAuthenticated(false);
+        setUser(null);
       } finally {
         setIsLoading(false);
       }
@@ -35,54 +84,57 @@ export const AuthProvider = ({ children }) => {
   const login = useCallback(async (email, password) => {
     try {
       const response = await apiService.signin(email, password);
-      
+
       if (response.success) {
         // Handle successful login like the old admin panel
-        const token = response.data?.user_arr?.token || 'admin_token';
+        const token = response.data?.user_arr?.token || "admin_token";
         const userData = response.data?.user_arr || {};
-        
-        localStorage.setItem('admin_token', token);
-        localStorage.setItem('admin_user', JSON.stringify(userData));
-        localStorage.setItem('userId', userData.user_id);
-        localStorage.setItem('UserType', userData.user_type);
-        
+
+        localStorage.setItem("admin_token", token);
+        localStorage.setItem("admin_user", JSON.stringify(userData));
+        localStorage.setItem("userId", userData.user_id);
+        localStorage.setItem("UserType", userData.user_type);
+
         // Fetch complete user profile data
         try {
           const profileResponse = await apiService.getProfile();
           if (profileResponse.success && profileResponse.data?.user_arr) {
             const completeUserData = profileResponse.data.user_arr;
             setUser(completeUserData);
-            localStorage.setItem('admin_user', JSON.stringify(completeUserData));
+            localStorage.setItem(
+              "admin_user",
+              JSON.stringify(completeUserData)
+            );
           } else {
             setUser(userData);
           }
         } catch (profileError) {
-          console.warn('Could not fetch profile data:', profileError);
+          console.warn("Could not fetch profile data:", profileError);
           setUser(userData);
         }
-        
+
         setIsAuthenticated(true);
-        
+
         return { success: true, user: userData };
       } else {
         // Handle failed login like the old admin panel
-        const errorMessage = response.message || 'Login failed';
+        const errorMessage = response.message || "Login failed";
         return { success: false, message: errorMessage, key: response.key };
       }
     } catch (error) {
-      console.error('Login error:', error);
-      return { 
-        success: false, 
-        message: error.message || 'Login failed. Please try again.' 
+      console.error("Login error:", error);
+      return {
+        success: false,
+        message: error.message || "Login failed. Please try again.",
       };
     }
   }, []);
 
   const logout = useCallback(() => {
-    localStorage.removeItem('admin_token');
-    localStorage.removeItem('admin_user');
-    localStorage.removeItem('userId');
-    localStorage.removeItem('UserType');
+    localStorage.removeItem("admin_token");
+    localStorage.removeItem("admin_user");
+    localStorage.removeItem("userId");
+    localStorage.removeItem("UserType");
     setUser(null);
     setIsAuthenticated(false);
   }, []);
@@ -91,22 +143,25 @@ export const AuthProvider = ({ children }) => {
     try {
       const response = await apiService.editProfile(profileData);
       if (response.success) {
-        setUser(prev => ({ ...prev, ...profileData }));
+        setUser((prev) => ({ ...prev, ...profileData }));
         return { success: true };
       }
       return { success: false, message: response.message };
     } catch (error) {
-      console.error('Profile update error:', error);
+      console.error("Profile update error:", error);
       return { success: false, message: error.message };
     }
   }, []);
 
   const changePassword = useCallback(async (currentPassword, newPassword) => {
     try {
-      const response = await apiService.changePassword(currentPassword, newPassword);
+      const response = await apiService.changePassword(
+        currentPassword,
+        newPassword
+      );
       return { success: response.success, message: response.message };
     } catch (error) {
-      console.error('Password change error:', error);
+      console.error("Password change error:", error);
       return { success: false, message: error.message };
     }
   }, []);
@@ -121,17 +176,13 @@ export const AuthProvider = ({ children }) => {
     changePassword,
   };
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
+    throw new Error("useAuth must be used within an AuthProvider");
   }
   return context;
 };

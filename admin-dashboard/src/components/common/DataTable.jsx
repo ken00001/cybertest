@@ -156,34 +156,37 @@ const DataTable = memo(
 
         {/* Pagination */}
         {pagination && totalPages > 1 && (
-          <div className="flex items-center justify-between mt-4 px-4 py-3 bg-gray-50 border-t border-gray-200">
-            {/* Page size selector */}
-            {showPageSizeOptions && (
-              <div className="flex items-center space-x-2">
-                <span className="text-sm text-gray-700">Show:</span>
-                <select
-                  value={itemsPerPage}
-                  onChange={(e) => handlePageSizeChange(Number(e.target.value))}
-                  className="px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-primary-500"
-                >
-                  {pageSizeOptions.map((size) => (
-                    <option key={size} value={size}>
-                      {size}
-                    </option>
-                  ))}
-                </select>
-                <span className="text-sm text-gray-700">entries</span>
+          <div className="mt-4 px-4 py-3 bg-gray-50 border-t border-gray-200">
+            {/* Mobile Layout */}
+            <div className="block sm:hidden space-y-3">
+              {/* Mobile: Page size selector */}
+              {showPageSizeOptions && (
+                <div className="flex items-center justify-center space-x-2">
+                  <span className="text-sm text-gray-700">Show:</span>
+                  <select
+                    value={itemsPerPage}
+                    onChange={(e) => handlePageSizeChange(Number(e.target.value))}
+                    className="px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-primary-500"
+                  >
+                    {pageSizeOptions.map((size) => (
+                      <option key={size} value={size}>
+                        {size}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="text-sm text-gray-700">entries</span>
+                </div>
+              )}
+
+              {/* Mobile: Pagination info */}
+              <div className="text-center">
+                <span className="text-sm text-gray-700">
+                  {startIndex + 1}-{endIndex} of {totalItems}
+                </span>
               </div>
-            )}
 
-            {/* Pagination info */}
-            <div className="flex items-center space-x-4">
-              <span className="text-sm text-gray-700">
-                Showing {startIndex + 1} to {endIndex} of {totalItems} entries
-              </span>
-
-              {/* Page navigation */}
-              <div className="flex items-center space-x-2">
+              {/* Mobile: Page navigation */}
+              <div className="flex items-center justify-between">
                 <Button
                   variant="ghost"
                   size="sm"
@@ -194,8 +197,8 @@ const DataTable = memo(
                   <ChevronLeft className="h-4 w-4" />
                 </Button>
 
-                <span className="text-sm text-gray-700">
-                  Page {currentPage} of {totalPages}
+                <span className="text-sm text-gray-700 font-medium">
+                  {currentPage} / {totalPages}
                 </span>
 
                 <Button
@@ -207,6 +210,62 @@ const DataTable = memo(
                 >
                   <ChevronRight className="h-4 w-4" />
                 </Button>
+              </div>
+            </div>
+
+            {/* Desktop Layout */}
+            <div className="hidden sm:flex items-center justify-between">
+              {/* Desktop: Page size selector */}
+              {showPageSizeOptions && (
+                <div className="flex items-center space-x-2">
+                  <span className="text-sm text-gray-700">Show:</span>
+                  <select
+                    value={itemsPerPage}
+                    onChange={(e) => handlePageSizeChange(Number(e.target.value))}
+                    className="px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-primary-500"
+                  >
+                    {pageSizeOptions.map((size) => (
+                      <option key={size} value={size}>
+                        {size}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="text-sm text-gray-700">entries</span>
+                </div>
+              )}
+
+              {/* Desktop: Pagination info and navigation */}
+              <div className="flex items-center space-x-4">
+                <span className="text-sm text-gray-700">
+                  Showing {startIndex + 1} to {endIndex} of {totalItems} entries
+                </span>
+
+                {/* Desktop: Page navigation */}
+                <div className="flex items-center space-x-2">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handlePageChange(currentPage - 1)}
+                    disabled={currentPage === 1}
+                    className="p-2"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </Button>
+
+                  <span className="text-sm text-gray-700">
+                    Page {currentPage} of {totalPages}
+                  </span>
+
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handlePageChange(currentPage + 1)}
+                    disabled={currentPage === totalPages}
+                    className="p-2"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </Button>
+                </div>
               </div>
             </div>
           </div>

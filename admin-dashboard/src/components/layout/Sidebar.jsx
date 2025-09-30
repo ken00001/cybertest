@@ -9,7 +9,6 @@ import {
   BarChart3,
   Settings,
   LogOut,
-  Menu,
   X,
 } from "lucide-react";
 import { cn } from "../../utils/cn";
@@ -19,9 +18,9 @@ import { useAuth } from "../../contexts/AuthContext";
 const navigation = [
   { name: "Dashboard", href: "/", icon: LayoutDashboard },
   { name: "Users", href: "/users", icon: Users },
-  { name: "Ratings", href: "/ratings", icon: Star },
   { name: "Schools", href: "/schools", icon: School },
   { name: "Degrees", href: "/degrees", icon: GraduationCap },
+  { name: "Ratings", href: "/ratings", icon: Star },
   { name: "Analytics", href: "/analytics", icon: BarChart3 },
   { name: "Settings", href: "/settings", icon: Settings },
 ];
