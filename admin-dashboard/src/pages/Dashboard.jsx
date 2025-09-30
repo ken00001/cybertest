@@ -1,12 +1,6 @@
 import React, { useState, useEffect } from "react";
-import {
-  Users,
-  Star,
-  School,
-  GraduationCap,
-  TrendingUp,
-  TrendingDown,
-} from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Star, School, GraduationCap, TrendingUp, Users } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -22,61 +16,58 @@ import { useApi } from "../hooks/useApi";
 import apiService from "../services/api";
 
 export const Dashboard = () => {
+  const navigate = useNavigate();
   const [dashboardData, setDashboardData] = useState({
     stats: [
       {
         title: "Total Users",
         value: "0",
-        change: { value: 0, type: "increase" },
         icon: Users,
         color: "primary",
+        route: "/users",
       },
       {
         title: "Total Ratings",
         value: "0",
-        change: { value: 0, type: "increase" },
         icon: Star,
         color: "green",
+        route: "/ratings",
       },
       {
         title: "Schools",
         value: "0",
-        change: { value: 0, type: "increase" },
         icon: School,
         color: "orange",
+        route: "/schools",
       },
       {
         title: "Degrees",
         value: "0",
-        change: { value: 0, type: "increase" },
         icon: GraduationCap,
         color: "purple",
+        route: "/degrees",
       },
     ],
-    userGrowthData: [
-      { name: "Jan", users: 0, ratings: 0 },
-      { name: "Feb", users: 0, ratings: 0 },
-      { name: "Mar", users: 0, ratings: 0 },
-      { name: "Apr", users: 0, ratings: 0 },
-      { name: "May", users: 0, ratings: 0 },
-      { name: "Jun", users: 0, ratings: 0 },
-      { name: "Jul", users: 0, ratings: 0 },
-    ],
-    ratingDistributionData: [
-      { name: "5 Stars", value: 0, color: "#10b981" },
-      { name: "4 Stars", value: 0, color: "#3b82f6" },
-      { name: "3 Stars", value: 0, color: "#f59e0b" },
-      { name: "2 Stars", value: 0, color: "#f97316" },
-      { name: "1 Star", value: 0, color: "#ef4444" },
-    ],
-    topSchoolsData: [{ name: "No Data", value: 0 }],
+    analytics: {
+      avgRating: "0.0",
+      completionRate: 0,
+      recentRatings: [],
+      ratingDistribution: [
+        { name: "5 Stars", value: 0, color: "#10b981" },
+        { name: "4 Stars", value: 0, color: "#3b82f6" },
+        { name: "3 Stars", value: 0, color: "#f59e0b" },
+        { name: "2 Stars", value: 0, color: "#f97316" },
+        { name: "1 Star", value: 0, color: "#ef4444" },
+      ],
+      topSchools: [],
+    },
   });
 
   const { execute, loading } = useApi();
 
   useEffect(() => {
     const fetchDashboardData = async () => {
-      await execute(() => apiService.getDashboardData(), {
+      await execute(() => apiService.getAnalyticsData(), {
         showLoading: false,
         showError: true,
         onSuccess: (data) => {
@@ -100,6 +91,14 @@ export const Dashboard = () => {
                 value: data.totalDegrees?.toString() || "0",
               },
             ],
+            analytics: {
+              avgRating: data.avgRating || "0.0",
+              completionRate: data.completionRate || 0,
+              recentRatings: data.recentRatings || [],
+              ratingDistribution:
+                data.ratingDistribution || prev.analytics.ratingDistribution,
+              topSchools: data.topSchools || [],
+            },
           }));
         },
       });
@@ -129,9 +128,9 @@ export const Dashboard = () => {
             key={index}
             title={stat.title}
             value={stat.value}
-            change={stat.change}
             icon={stat.icon}
             color={stat.color}
+            onClick={() => navigate(stat.route)}
           />
         ))}
       </div>
@@ -148,16 +147,22 @@ export const Dashboard = () => {
           <CardContent>
             <div className="space-y-4">
               <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-600">Active Users</span>
-                <span className="font-semibold text-lg">1,234</span>
+                <span className="text-sm text-gray-600">Total Users</span>
+                <span className="font-semibold text-lg">
+                  {dashboardData.stats[0].value}
+                </span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600">Avg Rating</span>
-                <span className="font-semibold text-lg">4.2/5</span>
+                <span className="font-semibold text-lg">
+                  {dashboardData.analytics.avgRating}/5
+                </span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600">Completion Rate</span>
-                <span className="font-semibold text-lg">87%</span>
+                <span className="font-semibold text-lg">
+                  {dashboardData.analytics.completionRate}%
+                </span>
               </div>
             </div>
           </CardContent>
@@ -174,15 +179,21 @@ export const Dashboard = () => {
             <div className="space-y-4">
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600">Total Ratings</span>
-                <span className="font-semibold text-lg">5,678</span>
+                <span className="font-semibold text-lg">
+                  {dashboardData.stats[1].value}
+                </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-600">This Month</span>
-                <span className="font-semibold text-lg">892</span>
+                <span className="text-sm text-gray-600">Avg Rating</span>
+                <span className="font-semibold text-lg">
+                  {dashboardData.analytics.avgRating}/5
+                </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-600">Avg per User</span>
-                <span className="font-semibold text-lg">4.6</span>
+                <span className="text-sm text-gray-600">Completion Rate</span>
+                <span className="font-semibold text-lg">
+                  {dashboardData.analytics.completionRate}%
+                </span>
               </div>
             </div>
           </CardContent>
@@ -199,15 +210,21 @@ export const Dashboard = () => {
             <div className="space-y-4">
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600">Total Schools</span>
-                <span className="font-semibold text-lg">156</span>
+                <span className="font-semibold text-lg">
+                  {dashboardData.stats[2].value}
+                </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-600">Active Schools</span>
-                <span className="font-semibold text-lg">142</span>
+                <span className="text-sm text-gray-600">Total Degrees</span>
+                <span className="font-semibold text-lg">
+                  {dashboardData.stats[3].value}
+                </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-600">Avg Students</span>
-                <span className="font-semibold text-lg">36</span>
+                <span className="text-sm text-gray-600">Top Schools</span>
+                <span className="font-semibold text-lg">
+                  {dashboardData.analytics.topSchools.length}
+                </span>
               </div>
             </div>
           </CardContent>
@@ -216,15 +233,15 @@ export const Dashboard = () => {
 
       {/* Charts Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* User Growth Chart */}
+        {/* Top Schools Chart */}
         <Card>
           <CardHeader>
-            <CardTitle>User Growth</CardTitle>
+            <CardTitle>Top Schools by Users</CardTitle>
           </CardHeader>
           <CardContent>
-            <LineChartComponent
-              data={dashboardData.userGrowthData}
-              dataKey="users"
+            <BarChartComponent
+              data={dashboardData.analytics.topSchools}
+              dataKey="value"
               color="#3b82f6"
               height={300}
             />
@@ -238,110 +255,47 @@ export const Dashboard = () => {
           </CardHeader>
           <CardContent>
             <PieChartComponent
-              data={dashboardData.ratingDistributionData}
+              data={dashboardData.analytics.ratingDistribution}
               height={300}
             />
           </CardContent>
         </Card>
       </div>
 
-      {/* Top Schools */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Top Schools by Users</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <BarChartComponent
-            data={dashboardData.topSchoolsData}
-            dataKey="value"
-            color="#10b981"
-            height={300}
-          />
-        </CardContent>
-      </Card>
-
       {/* Recent Activity */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-6">
         <Card>
           <CardHeader>
             <CardTitle>Recent Ratings</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {[
-                {
-                  name: "John Doe rated Sarah Smith",
-                  time: "2 minutes ago",
-                  rating: "5.0",
-                },
-                {
-                  name: "Jane Wilson rated Mike Johnson",
-                  time: "5 minutes ago",
-                  rating: "4.5",
-                },
-                {
-                  name: "Alex Brown rated Emma Davis",
-                  time: "10 minutes ago",
-                  rating: "4.8",
-                },
-                {
-                  name: "Chris Lee rated Taylor Swift",
-                  time: "15 minutes ago",
-                  rating: "4.2",
-                },
-              ].map((activity, index) => (
-                <div
-                  key={index}
-                  className="flex items-center justify-between p-3 bg-secondary-50 rounded-lg"
-                >
-                  <div>
-                    <p className="font-medium text-secondary-900">
-                      {activity.name}
-                    </p>
-                    <p className="text-sm text-secondary-500">
-                      {activity.time}
-                    </p>
+              {dashboardData.analytics.recentRatings.length > 0 ? (
+                dashboardData.analytics.recentRatings.map((activity, index) => (
+                  <div
+                    key={index}
+                    className="flex items-center justify-between p-3 bg-secondary-50 rounded-lg"
+                  >
+                    <div>
+                      <p className="font-medium text-secondary-900">
+                        {activity.name}
+                      </p>
+                      <p className="text-sm text-secondary-500">
+                        {activity.time}
+                      </p>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <span className="text-yellow-500">★</span>
+                      <span className="font-medium">{activity.rating}</span>
+                    </div>
                   </div>
-                  <div className="flex items-center space-x-2">
-                    <span className="text-yellow-500">★</span>
-                    <span className="font-medium">{activity.rating}</span>
-                  </div>
+                ))
+              ) : (
+                <div className="text-center py-8 text-gray-500">
+                  <Star className="h-12 w-12 mx-auto mb-4 text-gray-300" />
+                  <p>No recent ratings available</p>
                 </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Quick Actions</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              <button className="w-full p-3 text-left bg-primary-50 hover:bg-primary-100 rounded-lg transition-colors">
-                <div className="flex items-center space-x-3">
-                  <Users className="h-5 w-5 text-primary-600" />
-                  <span className="font-medium text-primary-900">
-                    View All Users
-                  </span>
-                </div>
-              </button>
-              <button className="w-full p-3 text-left bg-green-50 hover:bg-green-100 rounded-lg transition-colors">
-                <div className="flex items-center space-x-3">
-                  <Star className="h-5 w-5 text-green-600" />
-                  <span className="font-medium text-green-900">
-                    Review Ratings
-                  </span>
-                </div>
-              </button>
-              <button className="w-full p-3 text-left bg-orange-50 hover:bg-orange-100 rounded-lg transition-colors">
-                <div className="flex items-center space-x-3">
-                  <School className="h-5 w-5 text-orange-600" />
-                  <span className="font-medium text-orange-900">
-                    Manage Schools
-                  </span>
-                </div>
-              </button>
+              )}
             </div>
           </CardContent>
         </Card>

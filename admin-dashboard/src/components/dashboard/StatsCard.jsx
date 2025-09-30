@@ -5,10 +5,10 @@ import { cn } from '../../utils/cn';
 export const StatsCard = ({
   title,
   value,
-  change,
   icon: Icon,
   color = 'primary',
-  className
+  className,
+  onClick
 }) => {
   const colorClasses = {
     primary: 'text-primary-600 bg-primary-50',
@@ -19,21 +19,15 @@ export const StatsCard = ({
   };
 
   return (
-    <Card className={cn('hover:shadow-md transition-shadow', className)}>
+    <Card 
+      className={cn('hover:shadow-md transition-shadow cursor-pointer', className)}
+      onClick={onClick}
+    >
       <CardContent className="p-6">
         <div className="flex items-center justify-between">
           <div className="flex-1">
             <p className="text-sm font-medium text-secondary-600 mb-1">{title}</p>
             <p className="text-2xl font-bold text-secondary-900">{value}</p>
-            {change && (
-              <p className={cn(
-                'text-sm font-medium mt-1',
-                change.type === 'increase' ? 'text-green-600' : 'text-red-600'
-              )}>
-                {change.type === 'increase' ? '+' : '-'}{Math.abs(change.value)}%
-                <span className="text-secondary-500 ml-1">vs last month</span>
-              </p>
-            )}
           </div>
           <div className={cn(
             'h-12 w-12 rounded-lg flex items-center justify-center',
