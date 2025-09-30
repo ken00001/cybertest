@@ -11,6 +11,8 @@ import { Dashboard } from "./pages/Dashboard";
 import { Users } from "./pages/Users";
 import { Schools } from "./pages/Schools";
 import { Degrees } from "./pages/Degrees";
+import { Ratings } from "./pages/Ratings";
+import { RatingDetail } from "./pages/RatingDetail";
 import { Login } from "./pages/Login";
 import { ToastProvider } from "./contexts/ToastContext";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
@@ -53,14 +55,8 @@ const AppContent = () => {
                     <Routes>
                       <Route path="/" element={<Dashboard />} />
                       <Route path="/users" element={<Users />} />
-                      <Route
-                        path="/ratings"
-                        element={
-                          <div className="p-6">
-                            <h1 className="text-2xl font-bold">Ratings Page</h1>
-                          </div>
-                        }
-                      />
+                      <Route path="/ratings" element={<Ratings />} />
+                      <Route path="/ratings/:id" element={<RatingDetail />} />
                       <Route path="/schools" element={<Schools />} />
                       <Route path="/degrees" element={<Degrees />} />
                       <Route
@@ -69,16 +65,6 @@ const AppContent = () => {
                           <div className="p-6">
                             <h1 className="text-2xl font-bold">
                               Analytics Page
-                            </h1>
-                          </div>
-                        }
-                      />
-                      <Route
-                        path="/settings"
-                        element={
-                          <div className="p-6">
-                            <h1 className="text-2xl font-bold">
-                              Settings Page
                             </h1>
                           </div>
                         }

@@ -167,7 +167,7 @@ const DataTable = memo(
 
         {/* Pagination */}
         {pagination && totalPages > 1 && (
-          <div className="mt-4 px-4 py-3 bg-gray-50 border-t border-gray-200">
+          <div className="mt-4 px-4 py-3 border-t border-gray-200">
             {/* Mobile Layout */}
             <div className="block sm:hidden space-y-3">
               {/* Mobile: Page size selector */}

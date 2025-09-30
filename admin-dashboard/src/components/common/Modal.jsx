@@ -1,37 +1,37 @@
-import React, { useEffect, useRef } from 'react';
-import { X } from 'lucide-react';
-import { cn } from '../../utils/cn';
+import React, { useEffect, useRef } from "react";
+import { X } from "lucide-react";
+import { cn } from "../../utils/cn";
 
 const Modal = ({
   isOpen,
   onClose,
   title,
   children,
-  size = 'md',
-  className = '',
+  size = "md",
+  className = "",
   showCloseButton = true,
   closeOnOverlayClick = true,
-  closeOnEscape = true
+  closeOnEscape = true,
 }) => {
   const modalRef = useRef(null);
 
   // Handle escape key
   useEffect(() => {
     const handleEscape = (e) => {
-      if (closeOnEscape && e.key === 'Escape' && isOpen) {
+      if (closeOnEscape && e.key === "Escape" && isOpen) {
         onClose();
       }
     };
 
     if (isOpen) {
-      document.addEventListener('keydown', handleEscape);
+      document.addEventListener("keydown", handleEscape);
       // Prevent body scroll when modal is open
-      document.body.style.overflow = 'hidden';
+      document.body.style.overflow = "hidden";
     }
 
     return () => {
-      document.removeEventListener('keydown', handleEscape);
-      document.body.style.overflow = 'unset';
+      document.removeEventListener("keydown", handleEscape);
+      document.body.style.overflow = "unset";
     };
   }, [isOpen, onClose, closeOnEscape]);
 
@@ -45,22 +45,22 @@ const Modal = ({
   if (!isOpen) return null;
 
   const sizeClasses = {
-    sm: 'max-w-md',
-    md: 'max-w-lg',
-    lg: 'max-w-2xl',
-    xl: 'max-w-4xl',
-    full: 'max-w-full mx-4'
+    sm: "max-w-md",
+    md: "max-w-lg",
+    lg: "max-w-2xl",
+    xl: "max-w-4xl",
+    full: "max-w-full mx-4",
   };
 
   return (
     <div
       ref={modalRef}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4 !mt-0"
       onClick={handleOverlayClick}
     >
       <div
         className={cn(
-          'w-full bg-white rounded-lg shadow-xl transform transition-all',
+          "w-full bg-white rounded-lg shadow-xl transform transition-all",
           sizeClasses[size],
           className
         )}
@@ -82,9 +82,7 @@ const Modal = ({
         )}
 
         {/* Content */}
-        <div className="p-6">
-          {children}
-        </div>
+        <div className="p-6">{children}</div>
       </div>
     </div>
   );

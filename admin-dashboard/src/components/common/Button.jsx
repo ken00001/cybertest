@@ -8,7 +8,7 @@ const Button = React.forwardRef(
     const variants = {
       primary: 'bg-primary text-white hover:opacity-90 focus:ring-primary',
       secondary: 'bg-gray-100 text-gray-900 hover:bg-gray-200 focus:ring-gray-500',
-      outline: 'border border-gray-400 bg-white text-gray-700 hover:bg-gray-50 focus:ring-gray-500',
+      outline: 'border border-gray-400 bg-white text-gray-700 hover:bg-gray-50 focus:ring-primary',
       ghost: 'text-gray-700 hover:bg-gray-100 focus:ring-gray-500',
       destructive: 'bg-danger text-white hover:opacity-90 focus:ring-danger',
     };

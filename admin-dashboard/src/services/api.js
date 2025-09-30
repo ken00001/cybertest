@@ -1,6 +1,6 @@
 // API Configuration
 const API_CONFIG = {
-  BASE_URL: process.env.REACT_APP_API_URL || "http://localhost:5001/",
+  BASE_URL: process.env.REACT_APP_API_URL || "http://localhost:5001",
   TIMEOUT: 10000,
   RETRY_ATTEMPTS: 3,
   RETRY_DELAY: 1000,
@@ -51,7 +51,7 @@ const ENDPOINTS = {
 
   // Rankings
   RANKINGS: {
-    LIST: "/admin/showrankinglist/",
+    LIST: "/admin/showrankinglist",
     USER_DATA: "/admin/getrankinguserdata/",
     RANKED_PEOPLE: "/admin/viewrankedpeople/",
     DELETE_USER: "/admin/delete_ranking_user",
@@ -65,7 +65,7 @@ const ENDPOINTS = {
 
   // Search
   SEARCH: {
-    DEGREE_SCHOOL: "/admin/getdegreeSchoolSearch",
+    DEGREE_SCHOOL: "/admin/getDegreeSchoolSearch",
     SCHOOL_YEAR_DEGREE: "/admin/getschoolyeardegree",
   },
 };
@@ -337,11 +337,36 @@ class ApiService {
   }
 
   // Search methods
-  async getDegreeSchoolSearch(searchData) {
-    return this.request(ENDPOINTS.SEARCH.DEGREE_SCHOOL, {
+  async getDegreeSchoolSearch(formData) {
+    const url = `${this.baseURL}${ENDPOINTS.SEARCH.DEGREE_SCHOOL}`;
+    const authHeaders = this.getAuthHeaders();
+
+    const data = {
+      school_name: formData.get("school_name") || "",
+      degree_name: formData.get("degree_name") || "",
+      class_year: formData.get("class_year") || "",
+    };
+
+    const config = {
       method: HTTP_METHODS.POST,
-      body: JSON.stringify(searchData),
-    });
+      headers: {
+        ...authHeaders,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    };
+
+    try {
+      const response = await fetch(url, config);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const responseData = await response.json();
+      return { success: true, data: responseData };
+    } catch (error) {
+      console.error("API call error on getDegreeSchoolSearch:", error);
+      return { success: false, message: error.message };
+    }
   }
 
   async getSchoolYearDegree() {

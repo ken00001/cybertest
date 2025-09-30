@@ -7,7 +7,6 @@ import {
   School,
   GraduationCap,
   BarChart3,
-  Settings,
   LogOut,
   X,
 } from "lucide-react";
@@ -22,7 +21,6 @@ const navigation = [
   { name: "Degrees", href: "/degrees", icon: GraduationCap },
   { name: "Ratings", href: "/ratings", icon: Star },
   { name: "Analytics", href: "/analytics", icon: BarChart3 },
-  { name: "Settings", href: "/settings", icon: Settings },
 ];
 
 export const Sidebar = ({ isOpen, onToggle }) => {
