@@ -1,5 +1,5 @@
 import React from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   Users,
@@ -27,6 +27,12 @@ const navigation = [
 
 export const Sidebar = ({ isOpen, onToggle }) => {
   const location = useLocation();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    localStorage.removeItem('admin_token');
+    navigate('/login');
+  };
 
   return (
     <>
@@ -85,6 +91,7 @@ export const Sidebar = ({ isOpen, onToggle }) => {
           <div className="border-t border-gray-300 p-4">
             <Button
               variant="ghost"
+              onClick={handleLogout}
               className="w-full justify-start text-gray-600 hover:text-danger hover:bg-red-50 text-base"
             >
               <LogOut className="h-5 w-5 mr-3" />

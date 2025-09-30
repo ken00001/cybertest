@@ -1,69 +1,107 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Users, Star, School, GraduationCap, TrendingUp, TrendingDown } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card';
 import { StatsCard } from '../components/dashboard/StatsCard';
 import { LineChartComponent } from '../components/charts/LineChart';
 import { BarChartComponent } from '../components/charts/BarChart';
 import { PieChartComponent } from '../components/charts/PieChart';
-
-// Mock data - replace with real API calls
-const dashboardData = {
-  stats: [
-    {
-      title: 'Total Users',
-      value: '12,543',
-      change: { value: 12.5, type: 'increase' },
-      icon: Users,
-      color: 'primary'
-    },
-    {
-      title: 'Total Ratings',
-      value: '45,231',
-      change: { value: 8.2, type: 'increase' },
-      icon: Star,
-      color: 'green'
-    },
-    {
-      title: 'Schools',
-      value: '1,234',
-      change: { value: 3.1, type: 'increase' },
-      icon: School,
-      color: 'orange'
-    },
-    {
-      title: 'Degrees',
-      value: '5,678',
-      change: { value: 2.4, type: 'decrease' },
-      icon: GraduationCap,
-      color: 'purple'
-    }
-  ],
-  userGrowthData: [
-    { name: 'Jan', users: 4000, ratings: 12000 },
-    { name: 'Feb', users: 4200, ratings: 13500 },
-    { name: 'Mar', users: 4500, ratings: 15000 },
-    { name: 'Apr', users: 4800, ratings: 16500 },
-    { name: 'May', users: 5200, ratings: 18000 },
-    { name: 'Jun', users: 5600, ratings: 19500 },
-    { name: 'Jul', users: 6000, ratings: 21000 },
-  ],
-  ratingDistributionData: [
-    { name: '5 Stars', value: 45, color: '#10b981' },
-    { name: '4 Stars', value: 30, color: '#3b82f6' },
-    { name: '3 Stars', value: 15, color: '#f59e0b' },
-    { name: '2 Stars', value: 7, color: '#f97316' },
-    { name: '1 Star', value: 3, color: '#ef4444' },
-  ],
-  topSchoolsData: [
-    { name: 'Harvard University', value: 1250 },
-    { name: 'MIT', value: 1100 },
-    { name: 'Stanford University', value: 980 },
-    { name: 'Yale University', value: 850 },
-    { name: 'Princeton University', value: 720 },
-  ]
-};
+import { FullScreenLoader } from '../components/ui/Loader';
+import apiService from '../services/api';
 
 export const Dashboard = () => {
+  const [dashboardData, setDashboardData] = useState({
+    stats: [
+      {
+        title: 'Total Users',
+        value: '0',
+        change: { value: 0, type: 'increase' },
+        icon: Users,
+        color: 'primary'
+      },
+      {
+        title: 'Total Ratings',
+        value: '0',
+        change: { value: 0, type: 'increase' },
+        icon: Star,
+        color: 'green'
+      },
+      {
+        title: 'Schools',
+        value: '0',
+        change: { value: 0, type: 'increase' },
+        icon: School,
+        color: 'orange'
+      },
+      {
+        title: 'Degrees',
+        value: '0',
+        change: { value: 0, type: 'increase' },
+        icon: GraduationCap,
+        color: 'purple'
+      }
+    ],
+    userGrowthData: [
+      { name: 'Jan', users: 0, ratings: 0 },
+      { name: 'Feb', users: 0, ratings: 0 },
+      { name: 'Mar', users: 0, ratings: 0 },
+      { name: 'Apr', users: 0, ratings: 0 },
+      { name: 'May', users: 0, ratings: 0 },
+      { name: 'Jun', users: 0, ratings: 0 },
+      { name: 'Jul', users: 0, ratings: 0 },
+    ],
+    ratingDistributionData: [
+      { name: '5 Stars', value: 0, color: '#10b981' },
+      { name: '4 Stars', value: 0, color: '#3b82f6' },
+      { name: '3 Stars', value: 0, color: '#f59e0b' },
+      { name: '2 Stars', value: 0, color: '#f97316' },
+      { name: '1 Star', value: 0, color: '#ef4444' },
+    ],
+    topSchoolsData: [
+      { name: 'No Data', value: 0 },
+    ],
+  });
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchDashboardData = async () => {
+      try {
+        const data = await apiService.getDashboardData();
+        
+        setDashboardData(prev => ({
+          ...prev,
+          stats: [
+            {
+              ...prev.stats[0],
+              value: data.totalUsers?.toString() || '0'
+            },
+            {
+              ...prev.stats[1],
+              value: data.totalRankings?.toString() || '0'
+            },
+            {
+              ...prev.stats[2],
+              value: data.totalSchools?.toString() || '0'
+            },
+            {
+              ...prev.stats[3],
+              value: data.totalDegrees?.toString() || '0'
+            }
+          ]
+        }));
+      } catch (error) {
+        console.error('Error fetching dashboard data:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchDashboardData();
+  }, []);
+
+  if (isLoading) {
+    return <FullScreenLoader text="Loading dashboard data..." />;
+  }
+
   return (
     <div className="p-6 space-y-6">
       {/* Header */}
