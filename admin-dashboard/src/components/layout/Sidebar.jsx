@@ -30,8 +30,8 @@ export const Sidebar = ({ isOpen, onToggle }) => {
   const navigate = useNavigate();
 
   const handleLogout = () => {
-    localStorage.removeItem('admin_token');
-    navigate('/login');
+    localStorage.removeItem("admin_token");
+    navigate("/login");
   };
 
   return (

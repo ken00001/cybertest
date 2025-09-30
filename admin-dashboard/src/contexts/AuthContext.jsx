@@ -37,18 +37,23 @@ export const AuthProvider = ({ children }) => {
       const response = await apiService.signin(email, password);
       
       if (response.success) {
-        const token = response.token || 'admin_token';
-        const userData = response.user || {};
+        // Handle successful login like the old admin panel
+        const token = response.data?.user_arr?.token || 'admin_token';
+        const userData = response.data?.user_arr || {};
         
         localStorage.setItem('admin_token', token);
         localStorage.setItem('admin_user', JSON.stringify(userData));
+        localStorage.setItem('userId', userData.user_id);
+        localStorage.setItem('UserType', userData.user_type);
         
         setUser(userData);
         setIsAuthenticated(true);
         
         return { success: true, user: userData };
       } else {
-        return { success: false, message: response.message || 'Login failed' };
+        // Handle failed login like the old admin panel
+        const errorMessage = response.message || 'Login failed';
+        return { success: false, message: errorMessage, key: response.key };
       }
     } catch (error) {
       console.error('Login error:', error);
@@ -62,6 +67,8 @@ export const AuthProvider = ({ children }) => {
   const logout = useCallback(() => {
     localStorage.removeItem('admin_token');
     localStorage.removeItem('admin_user');
+    localStorage.removeItem('userId');
+    localStorage.removeItem('UserType');
     setUser(null);
     setIsAuthenticated(false);
   }, []);

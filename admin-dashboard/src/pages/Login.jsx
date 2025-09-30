@@ -13,12 +13,14 @@ import { ButtonLoader } from "../components/ui/Loader";
 import { useAuth } from "../contexts/AuthContext";
 import { useForm } from "../hooks/useForm";
 import { useApi } from "../hooks/useApi";
+import { useToastContext } from "../contexts/ToastContext";
 import { validationSchemas } from "../utils/validation";
 
 export const Login = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
   const { execute, loading } = useApi();
+  const toast = useToastContext();
 
   const { values, errors, touched, handleChange, handleBlur, validateForm } =
     useForm({ email: "", password: "" }, validationSchemas.login);
@@ -32,13 +34,17 @@ export const Login = () => {
 
     const result = await execute(() => login(values.email, values.password), {
       showLoading: true,
-      showSuccess: true,
+      showSuccess: false, // Don't show success toast here, let the auth context handle it
       showError: true,
-      successMessage: "Login successful! Welcome back.",
       onSuccess: () => {
         navigate("/");
       },
     });
+
+    // Only show success message if login was actually successful
+    if (result.success) {
+      toast.success("Login successful! Welcome back.");
+    }
   };
 
   return (

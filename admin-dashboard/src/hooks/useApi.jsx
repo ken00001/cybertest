@@ -1,59 +1,82 @@
-import { useState, useCallback } from 'react';
-import { useToastContext } from '../contexts/ToastContext';
+import { useState, useCallback } from "react";
+import { useToastContext } from "../contexts/ToastContext";
 
 export const useApi = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const toast = useToastContext();
 
-  const execute = useCallback(async (apiCall, options = {}) => {
-    const {
-      showLoading = true,
-      showSuccess = false,
-      showError = true,
-      successMessage,
-      errorMessage,
-      onSuccess,
-      onError,
-    } = options;
+  const execute = useCallback(
+    async (apiCall, options = {}) => {
+      const {
+        showLoading = true,
+        showSuccess = false,
+        showError = true,
+        successMessage,
+        errorMessage,
+        onSuccess,
+        onError,
+      } = options;
 
-    if (showLoading) {
-      setLoading(true);
-    }
-    
-    setError(null);
-
-    try {
-      const result = await apiCall();
-      
-      if (showSuccess && successMessage) {
-        toast.success(successMessage);
-      }
-      
-      if (onSuccess) {
-        onSuccess(result);
-      }
-      
-      return { success: true, data: result };
-    } catch (err) {
-      const errorMsg = errorMessage || err.message || 'An error occurred';
-      setError(err);
-      
-      if (showError) {
-        toast.error(errorMsg);
-      }
-      
-      if (onError) {
-        onError(err);
-      }
-      
-      return { success: false, error: err, message: errorMsg };
-    } finally {
       if (showLoading) {
-        setLoading(false);
+        setLoading(true);
       }
-    }
-  }, [toast]);
+
+      setError(null);
+
+      try {
+        const result = await apiCall();
+
+        // Check if the API response indicates success
+        if (result && result.success === false) {
+          const errorMsg = result.message || errorMessage || "Operation failed";
+          setError(new Error(errorMsg));
+
+          if (showError) {
+            toast.error(errorMsg);
+          }
+
+          if (onError) {
+            onError(new Error(errorMsg));
+          }
+
+          return {
+            success: false,
+            error: new Error(errorMsg),
+            message: errorMsg,
+          };
+        }
+
+        if (showSuccess && successMessage) {
+          toast.success(successMessage);
+        }
+
+        if (onSuccess) {
+          onSuccess(result);
+        }
+
+        return { success: true, data: result };
+      } catch (err) {
+        const errorMsg = errorMessage || err.message || "An error occurred";
+        setError(err);
+
+        if (showError) {
+          toast.error(errorMsg);
+        }
+
+        if (onError) {
+          onError(err);
+        }
+
+        return { success: false, error: err, message: errorMsg };
+      } finally {
+        if (showLoading) {
+          setLoading(false);
+        }
+      }
+    },
+    [toast]
+  );
 
   const reset = useCallback(() => {
     setError(null);

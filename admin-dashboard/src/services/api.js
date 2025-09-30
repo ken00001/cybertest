@@ -1,6 +1,6 @@
 // API Configuration
 const API_CONFIG = {
-  BASE_URL: process.env.REACT_APP_API_URL || 'http://localhost:3001',
+  BASE_URL: process.env.REACT_APP_API_URL || 'http://localhost:5001/',  
   TIMEOUT: 10000,
   RETRY_ATTEMPTS: 3,
   RETRY_DELAY: 1000,
@@ -169,7 +169,12 @@ class ApiService {
   async signin(email, password) {
     return this.request(ENDPOINTS.AUTH.SIGNIN, {
       method: HTTP_METHODS.POST,
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ 
+        action: 'sign-in', 
+        email, 
+        password, 
+        user_type: 0 
+      }),
     });
   }
 
