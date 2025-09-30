@@ -124,15 +124,7 @@ export const Schools = () => {
             Manage and monitor school accounts
           </p>
         </div>
-        <div className="flex items-center space-x-4">
-          <div className="text-right">
-            <div className="text-2xl font-bold text-primary">
-              {schools.length}
-            </div>
-            <div className="text-sm text-gray-500">Total Schools</div>
-          </div>
-          <Button onClick={handleAddSchool}>Add School</Button>
-        </div>
+        <Button onClick={handleAddSchool}>Add School</Button>
       </div>
 
       {/* Search */}

@@ -43,9 +43,9 @@ const ENDPOINTS = {
 
   // Degrees
   DEGREES: {
-    LIST: "/admin/showdegreelist/",
-    ADD: "/admin/addnewdegree/",
-    EDIT: "/admin/editdegreename/",
+    LIST: "/admin/showdegreelist",
+    ADD: "/admin/addnewdegree",
+    EDIT: "/admin/editdegreename",
     DELETE: "/admin/delete_degree",
   },
 

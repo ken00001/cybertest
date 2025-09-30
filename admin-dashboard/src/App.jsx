@@ -10,6 +10,7 @@ import { Header } from "./components/layout/Header";
 import { Dashboard } from "./pages/Dashboard";
 import { Users } from "./pages/Users";
 import { Schools } from "./pages/Schools";
+import { Degrees } from "./pages/Degrees";
 import { Login } from "./pages/Login";
 import { ToastProvider } from "./contexts/ToastContext";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
@@ -61,14 +62,7 @@ const AppContent = () => {
                         }
                       />
                       <Route path="/schools" element={<Schools />} />
-                      <Route
-                        path="/degrees"
-                        element={
-                          <div className="p-6">
-                            <h1 className="text-2xl font-bold">Degrees Page</h1>
-                          </div>
-                        }
-                      />
+                      <Route path="/degrees" element={<Degrees />} />
                       <Route
                         path="/analytics"
                         element={
