@@ -187,7 +187,7 @@ class ApiService {
   async editProfile(profileData) {
     let formData;
     let headers = {};
-    
+
     if (profileData instanceof FormData) {
       formData = profileData;
       headers = this.getFormDataHeaders();
@@ -235,12 +235,11 @@ class ApiService {
   async getAnalyticsData() {
     try {
       // Get all data in parallel
-      const [users, schools, degrees, rankings, recentRatings] = await Promise.all([
+      const [users, schools, degrees, rankings] = await Promise.all([
         this.request(ENDPOINTS.USERS.LIST),
         this.request(ENDPOINTS.SCHOOLS.LIST),
         this.request(ENDPOINTS.DEGREES.LIST),
         this.request(ENDPOINTS.RANKINGS.LIST),
-        this.request(ENDPOINTS.RANKINGS.LIST), // We'll use this for recent ratings
       ]);
 
       // Calculate analytics
@@ -251,33 +250,49 @@ class ApiService {
 
       // Calculate average rating
       const ratings = rankings.data || [];
-      const avgRating = ratings.length > 0 
-        ? ratings.reduce((sum, rating) => {
-            const totalSkill = (rating.critical_thinking_skill || 0) + 
-                             (rating.leadership_skill || 0) + 
-                             (rating.motivation_skill || 0) + 
-                             (rating.professional_skill || 0) + 
-                             (rating.team_skill || 0) + 
-                             (rating.want_this_student || 0);
-            return sum + (totalSkill / 6);
-          }, 0) / ratings.length 
-        : 0;
+      console.log("Ratings data:", ratings);
+      const avgRating =
+        ratings.length > 0
+          ? ratings.reduce((sum, rating) => {
+              const totalSkill =
+                (rating.critical_thinking_skill || 0) +
+                (rating.leadership_skill || 0) +
+                (rating.motivation_skill || 0) +
+                (rating.professional_skill || 0) +
+                (rating.team_skill || 0) +
+                (rating.want_this_student || 0);
+              return sum + totalSkill / 6;
+            }, 0) / ratings.length
+          : 0;
 
-      // Get recent ratings (last 5)
       const recentRatingsData = ratings
         .sort((a, b) => new Date(b.createtime) - new Date(a.createtime))
         .slice(0, 5)
-        .map(rating => ({
-          name: `${rating.first_name} ${rating.last_name}`,
-          time: this.getTimeAgo(rating.createtime),
-          rating: (avgRating).toFixed(1),
-        }));
+        .map((rating) => {
+          return {
+            id: rating.ranking_user_id,
+            name: `${rating.first_name} ${rating.last_name}`,
+            time: this.getTimeAgo(rating.createtime),
+            skills: {
+              technical: rating.technical_skill || 0,
+              soft: rating.soft_skill || 0,
+              motivation: rating.motivation_skill || 0,
+              professional: rating.professional_skill || 0,
+              team: rating.team_skill || 0,
+              wantStudent: rating.want_this_student || 0
+            }
+          };
+        });
 
       // Calculate rating distribution
       const ratingDistribution = this.calculateRatingDistribution(ratings);
+      console.log("Rating distribution calculated:", ratingDistribution);
 
       // Get top schools
-      const schoolStats = this.calculateSchoolStats(ratings, schools.data || []);
+      const schoolStats = this.calculateSchoolStats(
+        ratings,
+        schools.data || []
+      );
 
       return {
         totalUsers,
@@ -285,13 +300,14 @@ class ApiService {
         totalDegrees,
         totalRankings,
         avgRating: avgRating.toFixed(1),
-        completionRate: totalUsers > 0 ? Math.round((totalRankings / totalUsers) * 100) : 0,
+        completionRate:
+          totalUsers > 0 ? Math.round((totalRankings / totalUsers) * 100) : 0,
         recentRatings: recentRatingsData,
         ratingDistribution,
         topSchools: schoolStats,
       };
     } catch (error) {
-      console.error('Error fetching analytics data:', error);
+      console.error("Error fetching analytics data:", error);
       return {
         totalUsers: 0,
         totalSchools: 0,
@@ -311,31 +327,34 @@ class ApiService {
     const now = new Date();
     const date = new Date(dateString);
     const diffInMinutes = Math.floor((now - date) / (1000 * 60));
-    
+
     if (diffInMinutes < 1) return "Just now";
     if (diffInMinutes < 60) return `${diffInMinutes} minutes ago`;
-    if (diffInMinutes < 1440) return `${Math.floor(diffInMinutes / 60)} hours ago`;
+    if (diffInMinutes < 1440)
+      return `${Math.floor(diffInMinutes / 60)} hours ago`;
     return `${Math.floor(diffInMinutes / 1440)} days ago`;
   }
 
   // Helper method to calculate rating distribution
   calculateRatingDistribution(ratings) {
-    const distribution = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
-    
-    ratings.forEach(rating => {
-      const totalSkill = (rating.critical_thinking_skill || 0) + 
-                        (rating.leadership_skill || 0) + 
-                        (rating.motivation_skill || 0) + 
-                        (rating.professional_skill || 0) + 
-                        (rating.team_skill || 0) + 
-                        (rating.want_this_student || 0);
+    const distribution = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+
+    ratings.forEach((rating) => {
+      const totalSkill =
+        (rating.critical_thinking_skill || 0) +
+        (rating.leadership_skill || 0) +
+        (rating.motivation_skill || 0) +
+        (rating.professional_skill || 0) +
+        (rating.team_skill || 0) +
+        (rating.want_this_student || 0);
       const avgRating = Math.round(totalSkill / 6);
-      if (avgRating >= 1 && avgRating <= 5) {
+      if (avgRating >= 1 && avgRating <= 6) {
         distribution[avgRating]++;
       }
     });
 
     return [
+      { name: "6 Stars", value: distribution[6], color: "#8b5cf6" },
       { name: "5 Stars", value: distribution[5], color: "#10b981" },
       { name: "4 Stars", value: distribution[4], color: "#3b82f6" },
       { name: "3 Stars", value: distribution[3], color: "#f59e0b" },
@@ -347,8 +366,8 @@ class ApiService {
   // Helper method to calculate school stats
   calculateSchoolStats(ratings, schools) {
     const schoolCounts = {};
-    
-    ratings.forEach(rating => {
+
+    ratings.forEach((rating) => {
       const schoolName = rating.school_name;
       if (schoolName) {
         schoolCounts[schoolName] = (schoolCounts[schoolName] || 0) + 1;

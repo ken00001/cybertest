@@ -53,6 +53,7 @@ export const Dashboard = () => {
       completionRate: 0,
       recentRatings: [],
       ratingDistribution: [
+        { name: "6 Stars", value: 0, color: "#8b5cf6" },
         { name: "5 Stars", value: 0, color: "#10b981" },
         { name: "4 Stars", value: 0, color: "#3b82f6" },
         { name: "3 Stars", value: 0, color: "#f59e0b" },
@@ -136,64 +137,55 @@ export const Dashboard = () => {
       </div>
 
       {/* Analytics Overview */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center">
               <TrendingUp className="h-5 w-5 mr-2 text-green-600" />
-              Platform Performance
+              Platform Analytics
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="space-y-4">
-              <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-600">Total Users</span>
-                <span className="font-semibold text-lg">
-                  {dashboardData.stats[0].value}
-                </span>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-4">
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-gray-600">Total Users</span>
+                  <span className="font-semibold text-lg">
+                    {dashboardData.stats[0].value}
+                  </span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-gray-600">Total Ratings</span>
+                  <span className="font-semibold text-lg">
+                    {dashboardData.stats[1].value}
+                  </span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-gray-600">Avg Rating</span>
+                  <span className="font-semibold text-lg">
+                    {dashboardData.analytics.avgRating}/6
+                  </span>
+                </div>
               </div>
-              <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-600">Avg Rating</span>
-                <span className="font-semibold text-lg">
-                  {dashboardData.analytics.avgRating}/5
-                </span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-600">Completion Rate</span>
-                <span className="font-semibold text-lg">
-                  {dashboardData.analytics.completionRate}%
-                </span>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center">
-              <Star className="h-5 w-5 mr-2 text-yellow-600" />
-              Rating Analytics
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-600">Total Ratings</span>
-                <span className="font-semibold text-lg">
-                  {dashboardData.stats[1].value}
-                </span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-600">Avg Rating</span>
-                <span className="font-semibold text-lg">
-                  {dashboardData.analytics.avgRating}/5
-                </span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-600">Completion Rate</span>
-                <span className="font-semibold text-lg">
-                  {dashboardData.analytics.completionRate}%
-                </span>
+              <div className="space-y-4">
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-gray-600">Completion Rate</span>
+                  <span className="font-semibold text-lg">
+                    {dashboardData.analytics.completionRate}%
+                  </span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-gray-600">Highest Rating</span>
+                  <span className="font-semibold text-lg">
+                    {dashboardData.analytics.highestRating || "6"}/6
+                  </span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-gray-600">Rating Range</span>
+                  <span className="font-semibold text-lg">
+                    {dashboardData.analytics.ratingRange || "1-6"}
+                  </span>
+                </div>
               </div>
             </div>
           </CardContent>
@@ -239,11 +231,11 @@ export const Dashboard = () => {
             <CardTitle>Top Schools by Users</CardTitle>
           </CardHeader>
           <CardContent>
-            <BarChartComponent
+            <LineChartComponent
               data={dashboardData.analytics.topSchools}
               dataKey="value"
               color="#3b82f6"
-              height={300}
+              height={400}
             />
           </CardContent>
         </Card>
@@ -254,9 +246,11 @@ export const Dashboard = () => {
             <CardTitle>Rating Distribution</CardTitle>
           </CardHeader>
           <CardContent>
-            <PieChartComponent
+            <BarChartComponent
               data={dashboardData.analytics.ratingDistribution}
-              height={300}
+              dataKey="value"
+              color="#3b82f6"
+              height={400}
             />
           </CardContent>
         </Card>
@@ -269,27 +263,88 @@ export const Dashboard = () => {
             <CardTitle>Recent Ratings</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="space-y-4">
+            <div className="overflow-x-auto">
               {dashboardData.analytics.recentRatings.length > 0 ? (
-                dashboardData.analytics.recentRatings.map((activity, index) => (
-                  <div
-                    key={index}
-                    className="flex items-center justify-between p-3 bg-secondary-50 rounded-lg"
-                  >
-                    <div>
-                      <p className="font-medium text-secondary-900">
-                        {activity.name}
-                      </p>
-                      <p className="text-sm text-secondary-500">
-                        {activity.time}
-                      </p>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <span className="text-yellow-500">★</span>
-                      <span className="font-medium">{activity.rating}</span>
-                    </div>
-                  </div>
-                ))
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-gray-200">
+                      <th className="text-left py-2 px-3 font-medium text-gray-600">
+                        Name
+                      </th>
+                      <th className="text-left py-2 px-3 font-medium text-gray-600">
+                        Time
+                      </th>
+                      <th className="text-center py-2 px-3 font-medium text-gray-600">
+                        Technical
+                      </th>
+                      <th className="text-center py-2 px-3 font-medium text-gray-600">
+                        Soft
+                      </th>
+                      <th className="text-center py-2 px-3 font-medium text-gray-600">
+                        Motivation
+                      </th>
+                      <th className="text-center py-2 px-3 font-medium text-gray-600">
+                        Professional
+                      </th>
+                      <th className="text-center py-2 px-3 font-medium text-gray-600">
+                        Team
+                      </th>
+                      <th className="text-center py-2 px-3 font-medium text-gray-600">
+                        Want Student
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {dashboardData.analytics.recentRatings.map(
+                      (activity, index) => (
+                        <tr
+                          key={index}
+                          className="border-b border-gray-100 hover:bg-gray-50 cursor-pointer"
+                          onClick={() => navigate(`/ratings/${activity.id}`)}
+                        >
+                          <td className="py-3 px-3">
+                            <div className="font-medium text-gray-900">
+                              {activity.name}
+                            </div>
+                          </td>
+                          <td className="py-3 px-3 text-gray-500">
+                            {activity.time}
+                          </td>
+                          <td className="py-3 px-3 text-center">
+                            <span className="font-medium">
+                              {activity.skills.technical}
+                            </span>
+                          </td>
+                          <td className="py-3 px-3 text-center">
+                            <span className="font-medium">
+                              {activity.skills.soft}
+                            </span>
+                          </td>
+                          <td className="py-3 px-3 text-center">
+                            <span className="font-medium">
+                              {activity.skills.motivation}
+                            </span>
+                          </td>
+                          <td className="py-3 px-3 text-center">
+                            <span className="font-medium">
+                              {activity.skills.professional}
+                            </span>
+                          </td>
+                          <td className="py-3 px-3 text-center">
+                            <span className="font-medium">
+                              {activity.skills.team}
+                            </span>
+                          </td>
+                          <td className="py-3 px-3 text-center">
+                            <span className="font-medium">
+                              {activity.skills.wantStudent}
+                            </span>
+                          </td>
+                        </tr>
+                      )
+                    )}
+                  </tbody>
+                </table>
               ) : (
                 <div className="text-center py-8 text-gray-500">
                   <Star className="h-12 w-12 mx-auto mb-4 text-gray-300" />
