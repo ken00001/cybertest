@@ -32,7 +32,7 @@ const AppContent = () => {
           path="/*"
           element={
             isAuthenticated ? (
-              <div className="flex h-screen bg-light">
+              <div className="flex h-screen bg-gray-50">
                 {/* Sidebar */}
                 <Sidebar isOpen={sidebarOpen} onToggle={toggleSidebar} />
 

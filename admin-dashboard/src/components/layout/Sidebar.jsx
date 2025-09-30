@@ -1,5 +1,5 @@
 import React from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
   Users,
@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { cn } from "../../utils/cn";
 import { Button } from "../ui/Button";
+import { useAuth } from "../../contexts/AuthContext";
 
 const navigation = [
   { name: "Dashboard", href: "/", icon: LayoutDashboard },
@@ -27,12 +28,7 @@ const navigation = [
 
 export const Sidebar = ({ isOpen, onToggle }) => {
   const location = useLocation();
-  const navigate = useNavigate();
-
-  const handleLogout = () => {
-    localStorage.removeItem("admin_token");
-    navigate("/login");
-  };
+  const { logout } = useAuth();
 
   return (
     <>
@@ -91,7 +87,7 @@ export const Sidebar = ({ isOpen, onToggle }) => {
           <div className="border-t border-gray-300 p-4">
             <Button
               variant="ghost"
-              onClick={handleLogout}
+              onClick={logout}
               className="w-full justify-start text-gray-600 hover:text-danger hover:bg-red-50 text-base"
             >
               <LogOut className="h-5 w-5 mr-3" />
