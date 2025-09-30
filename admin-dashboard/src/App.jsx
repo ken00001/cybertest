@@ -59,16 +59,6 @@ const AppContent = () => {
                       <Route path="/ratings/:id" element={<RatingDetail />} />
                       <Route path="/schools" element={<Schools />} />
                       <Route path="/degrees" element={<Degrees />} />
-                      <Route
-                        path="/analytics"
-                        element={
-                          <div className="p-6">
-                            <h1 className="text-2xl font-bold">
-                              Analytics Page
-                            </h1>
-                          </div>
-                        }
-                      />
                     </Routes>
                   </main>
                 </div>

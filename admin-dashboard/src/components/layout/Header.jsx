@@ -65,7 +65,7 @@ export const Header = ({ onMenuToggle }) => {
                 <User className="h-4 w-4 text-primary" />
               )}
             </div>
-            <div className="hidden md:block text-left">
+            <div className="block text-left">
               <p className="text-sm font-medium text-gray-900">
                 {user?.name || user?.f_name || 'Admin User'}
               </p>
