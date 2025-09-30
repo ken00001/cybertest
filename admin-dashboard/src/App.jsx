@@ -13,6 +13,7 @@ import { Schools } from "./pages/Schools";
 import { Degrees } from "./pages/Degrees";
 import { Ratings } from "./pages/Ratings";
 import { RatingDetail } from "./pages/RatingDetail";
+import { Profile } from "./pages/Profile";
 import { Login } from "./pages/Login";
 import { ToastProvider } from "./contexts/ToastContext";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
@@ -59,6 +60,7 @@ const AppContent = () => {
                       <Route path="/ratings/:id" element={<RatingDetail />} />
                       <Route path="/schools" element={<Schools />} />
                       <Route path="/degrees" element={<Degrees />} />
+                      <Route path="/profile" element={<Profile />} />
                     </Routes>
                   </main>
                 </div>

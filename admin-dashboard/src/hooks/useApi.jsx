@@ -27,9 +27,14 @@ export const useApi = () => {
       try {
         const result = await apiCall();
 
-        // Check if the API response indicates success
         if (result && result.success === false) {
-          const errorMsg = result.message || errorMessage || "Operation failed";
+          let errorMsg = result.message || errorMessage || "Operation failed";
+          
+          if (result.msg) {
+            // Handle array of messages from backend
+            errorMsg = Array.isArray(result.msg) ? result.msg[0] : result.msg;
+          }
+          
           setError(new Error(errorMsg));
 
           if (showError) {
@@ -44,6 +49,7 @@ export const useApi = () => {
             success: false,
             error: new Error(errorMsg),
             message: errorMsg,
+            msg: result.msg, // Include original msg for debugging
           };
         }
 

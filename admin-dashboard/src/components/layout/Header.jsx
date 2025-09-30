@@ -1,10 +1,20 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Menu, Bell, Search, User, ChevronDown, Settings, LogOut } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import {
+  Menu,
+  Bell,
+  Search,
+  User,
+  ChevronDown,
+  Settings,
+  LogOut,
+} from "lucide-react";
 import { Button } from "../common/Button";
 import { useAuth } from "../../contexts/AuthContext";
 import { cn } from "../../utils/cn";
 
 export const Header = ({ onMenuToggle }) => {
+  const navigate = useNavigate();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
   const { user, logout } = useAuth();
@@ -17,16 +27,15 @@ export const Header = ({ onMenuToggle }) => {
       }
     };
 
-    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
 
   const handleProfileClick = () => {
     setIsDropdownOpen(false);
-    // Navigate to profile page or open profile modal
-    console.log('Navigate to profile');
+    navigate("/profile");
   };
 
   const handleSignOut = () => {
@@ -54,23 +63,23 @@ export const Header = ({ onMenuToggle }) => {
             onClick={() => setIsDropdownOpen(!isDropdownOpen)}
             className="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-50 transition-colors"
           >
-            <div className="h-8 w-8 bg-primary bg-opacity-10 rounded-full flex items-center justify-center overflow-hidden">
+            <div className="h-10 w-10 bg-primary bg-opacity-10 rounded-full flex items-center justify-center overflow-hidden">
               {user?.image ? (
-                <img 
-                  src={user.image} 
-                  alt={user?.name || 'User'} 
+                <img
+                  src={user.image}
+                  alt={user?.name || "User"}
                   className="h-full w-full object-cover rounded-full"
                 />
               ) : (
-                <User className="h-4 w-4 text-primary" />
+                <User className="h-5 w-5 text-primary" />
               )}
             </div>
             <div className="block text-left">
-              <p className="text-sm font-medium text-gray-900">
-                {user?.name || user?.f_name || 'Admin User'}
+              <p className="text-base font-medium text-gray-900">
+                {user?.name || user?.f_name || "Admin User"}
               </p>
-              <p className="text-xs text-gray-500">
-                {user?.email || 'admin@popyl.com'}
+              <p className="text-sm text-gray-500">
+                {user?.email || "admin@popyl.com"}
               </p>
             </div>
             <ChevronDown className="h-4 w-4 text-gray-400" />
@@ -81,14 +90,14 @@ export const Header = ({ onMenuToggle }) => {
             <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-50">
               <button
                 onClick={handleProfileClick}
-                className="w-full flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                className="w-full flex items-center px-4 py-2 text-gray-700 hover:bg-gray-50 transition-colors"
               >
                 <Settings className="h-4 w-4 mr-3" />
                 Profile
               </button>
               <button
                 onClick={handleSignOut}
-                className="w-full flex items-center px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
+                className="w-full flex items-center px-4 py-2 text-red-600 hover:bg-red-50 transition-colors"
               >
                 <LogOut className="h-4 w-4 mr-3" />
                 Sign Out

@@ -179,30 +179,38 @@ class ApiService {
     });
   }
 
-  async getProfile() {
-    const userId = localStorage.getItem("userId");
-    return this.request(`${ENDPOINTS.AUTH.PROFILE}?user_id=${userId}`);
+  async getProfile(userId) {
+    const userIdToUse = userId || localStorage.getItem("userId");
+    return this.request(`${ENDPOINTS.AUTH.PROFILE}?user_id=${userIdToUse}`);
   }
 
   async editProfile(profileData) {
-    const formData = new FormData();
-    Object.entries(profileData).forEach(([key, value]) => {
-      if (value !== null && value !== undefined) {
-        formData.append(key, value);
-      }
-    });
+    let formData;
+    let headers = {};
+    
+    if (profileData instanceof FormData) {
+      formData = profileData;
+      headers = this.getFormDataHeaders();
+    } else {
+      Object.entries(profileData).forEach(([key, value]) => {
+        if (value !== null && value !== undefined) {
+          formData.append(key, value);
+        }
+      });
+      headers = this.getFormDataHeaders();
+    }
 
     return this.request(ENDPOINTS.AUTH.EDIT_PROFILE, {
       method: HTTP_METHODS.POST,
-      headers: this.getFormDataHeaders(),
+      headers,
       body: formData,
     });
   }
 
-  async changePassword(currentPassword, newPassword) {
+  async changePassword(passwordData) {
     return this.request(ENDPOINTS.AUTH.CHANGE_PASSWORD, {
       method: HTTP_METHODS.POST,
-      body: JSON.stringify({ currentPassword, newPassword }),
+      body: JSON.stringify(passwordData),
     });
   }
 
