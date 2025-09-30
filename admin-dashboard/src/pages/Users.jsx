@@ -15,7 +15,7 @@ import {
 } from "../components/ui/Card";
 import { Button } from "../components/ui/Button";
 import { InlineLoader } from "../components/ui/Loader";
-import { useToastContext } from "../contexts/ToastContext";
+import { useApi } from "../hooks/useApi";
 import apiService from "../services/api";
 
 const statusColors = {
@@ -26,54 +26,56 @@ const statusColors = {
 
 export const Users = () => {
   const [users, setUsers] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState("all");
-  const toast = useToastContext();
+  const { execute, loading } = useApi();
 
   useEffect(() => {
     const fetchUsers = async () => {
-      try {
-        const response = await apiService.getUsers();
-        setUsers(response.data || []);
-      } catch (error) {
-        console.error("Error fetching users:", error);
-        setUsers([]);
-      } finally {
-        setIsLoading(false);
-      }
+      await execute(() => apiService.getUsers(), {
+        showLoading: false,
+        showError: true,
+        onSuccess: (response) => {
+          setUsers(response.data || []);
+        },
+      });
     };
 
     fetchUsers();
-  }, []);
+  }, [execute]);
 
   const handleDeleteUser = async (userId) => {
     if (window.confirm("Are you sure you want to delete this user?")) {
-      try {
-        await apiService.deleteUser(userId);
-        setUsers(users.filter((user) => user.id !== userId));
-        toast.success("User deleted successfully");
-      } catch (error) {
-        console.error("Error deleting user:", error);
-        toast.error("Failed to delete user. Please try again.");
-      }
+      await execute(() => apiService.deleteUser(userId), {
+        showLoading: true,
+        showSuccess: true,
+        showError: true,
+        successMessage: "User deleted successfully",
+        onSuccess: () => {
+          setUsers(users.filter((user) => user.id !== userId));
+        },
+      });
     }
   };
 
   const handleToggleStatus = async (userId, currentStatus) => {
-    try {
-      const newStatus = currentStatus === "active" ? "inactive" : "active";
-      await apiService.activateDeactivateUser(userId, newStatus);
-      setUsers(
-        users.map((user) =>
-          user.id === userId ? { ...user, status: newStatus } : user
-        )
-      );
-      toast.success(`User ${newStatus === 'active' ? 'activated' : 'deactivated'} successfully`);
-    } catch (error) {
-      console.error("Error updating user status:", error);
-      toast.error("Failed to update user status. Please try again.");
-    }
+    const newStatus = currentStatus === "active" ? "inactive" : "active";
+
+    await execute(() => apiService.activateDeactivateUser(userId, newStatus), {
+      showLoading: true,
+      showSuccess: true,
+      showError: true,
+      successMessage: `User ${
+        newStatus === "active" ? "activated" : "deactivated"
+      } successfully`,
+      onSuccess: () => {
+        setUsers(
+          users.map((user) =>
+            user.id === userId ? { ...user, status: newStatus } : user
+          )
+        );
+      },
+    });
   };
 
   const filteredUsers = users.filter((user) => {
@@ -86,7 +88,7 @@ export const Users = () => {
     return matchesSearch && matchesStatus;
   });
 
-  if (isLoading) {
+  if (loading) {
     return <InlineLoader text="Loading users..." />;
   }
 

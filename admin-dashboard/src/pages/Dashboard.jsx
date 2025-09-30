@@ -6,6 +6,7 @@ import { LineChartComponent } from '../components/charts/LineChart';
 import { BarChartComponent } from '../components/charts/BarChart';
 import { PieChartComponent } from '../components/charts/PieChart';
 import { FullScreenLoader } from '../components/ui/Loader';
+import { useApi } from '../hooks/useApi';
 import apiService from '../services/api';
 
 export const Dashboard = () => {
@@ -60,45 +61,47 @@ export const Dashboard = () => {
       { name: 'No Data', value: 0 },
     ],
   });
-  const [isLoading, setIsLoading] = useState(true);
+
+  const { execute, loading } = useApi();
 
   useEffect(() => {
     const fetchDashboardData = async () => {
-      try {
-        const data = await apiService.getDashboardData();
-        
-        setDashboardData(prev => ({
-          ...prev,
-          stats: [
-            {
-              ...prev.stats[0],
-              value: data.totalUsers?.toString() || '0'
-            },
-            {
-              ...prev.stats[1],
-              value: data.totalRankings?.toString() || '0'
-            },
-            {
-              ...prev.stats[2],
-              value: data.totalSchools?.toString() || '0'
-            },
-            {
-              ...prev.stats[3],
-              value: data.totalDegrees?.toString() || '0'
-            }
-          ]
-        }));
-      } catch (error) {
-        console.error('Error fetching dashboard data:', error);
-      } finally {
-        setIsLoading(false);
-      }
+      await execute(
+        () => apiService.getDashboardData(),
+        {
+          showLoading: false,
+          showError: true,
+          onSuccess: (data) => {
+            setDashboardData(prev => ({
+              ...prev,
+              stats: [
+                {
+                  ...prev.stats[0],
+                  value: data.totalUsers?.toString() || '0'
+                },
+                {
+                  ...prev.stats[1],
+                  value: data.totalRankings?.toString() || '0'
+                },
+                {
+                  ...prev.stats[2],
+                  value: data.totalSchools?.toString() || '0'
+                },
+                {
+                  ...prev.stats[3],
+                  value: data.totalDegrees?.toString() || '0'
+                }
+              ]
+            }));
+          },
+        }
+      );
     };
 
     fetchDashboardData();
-  }, []);
+  }, [execute]);
 
-  if (isLoading) {
+  if (loading) {
     return <FullScreenLoader text="Loading dashboard data..." />;
   }
 

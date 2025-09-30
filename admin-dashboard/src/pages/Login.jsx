@@ -1,53 +1,44 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Lock, Mail } from 'lucide-react';
-import { Button } from '../components/ui/Button';
-import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card';
-import { TextField } from '../components/ui/TextField';
-import { ButtonLoader } from '../components/ui/Loader';
-import { useToastContext } from '../contexts/ToastContext';
-import apiService from '../services/api';
+import React from "react";
+import { useNavigate } from "react-router-dom";
+import { Lock, Mail } from "lucide-react";
+import { Button } from "../components/ui/Button";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "../components/ui/Card";
+import { TextField } from "../components/ui/TextField";
+import { ButtonLoader } from "../components/ui/Loader";
+import { useAuth } from "../contexts/AuthContext";
+import { useForm } from "../hooks/useForm";
+import { useApi } from "../hooks/useApi";
+import { validationSchemas } from "../utils/validation";
 
 export const Login = () => {
-  const [formData, setFormData] = useState({
-    email: '',
-    password: ''
-  });
-  const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
-  const toast = useToastContext();
+  const { login } = useAuth();
+  const { execute, loading } = useApi();
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
-  };
+  const { values, errors, touched, handleChange, handleBlur, validateForm } =
+    useForm({ email: "", password: "" }, validationSchemas.login);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setIsLoading(true);
-    
-    try {
-      const response = await apiService.signin(formData.email, formData.password);
-      
-      if (response.success) {
-        // Store authentication token
-        localStorage.setItem('admin_token', response.token || 'admin_token');
-        localStorage.setItem('admin_user', JSON.stringify(response.user || {}));
-        toast.success('Login successful! Welcome back.');
-        setIsLoading(false);
-        navigate('/');
-      } else {
-        toast.error(response.message || 'Invalid credentials. Please try again.');
-        setIsLoading(false);
-      }
-    } catch (error) {
-      console.error('Login error:', error);
-      toast.error('Login failed. Please check your credentials and try again.');
-      setIsLoading(false);
+
+    if (!validateForm()) {
+      return;
     }
+
+    const result = await execute(() => login(values.email, values.password), {
+      showLoading: true,
+      showSuccess: true,
+      showError: true,
+      successMessage: "Login successful! Welcome back.",
+      onSuccess: () => {
+        navigate("/");
+      },
+    });
   };
 
   return (
@@ -55,14 +46,20 @@ export const Login = () => {
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8">
-          <img src="/logo.png" alt="PopyLi" className="w-24 h-24 mx-auto mb-4" />
+          <img
+            src="/logo.png"
+            alt="PopyLi"
+            className="w-24 h-24 mx-auto mb-4"
+          />
           <p className="text-gray-600 mt-2">Admin Dashboard</p>
         </div>
 
         {/* Login Form */}
         <Card>
           <CardHeader className="text-center">
-            <CardTitle className="text-2xl font-bold text-gray-900">Welcome Back</CardTitle>
+            <CardTitle className="text-2xl font-bold text-gray-900">
+              Welcome Back
+            </CardTitle>
             <p className="text-gray-600">Sign in to your admin account</p>
           </CardHeader>
           <CardContent>
@@ -74,10 +71,12 @@ export const Login = () => {
                 type="email"
                 label="Email Address"
                 required
-                value={formData.email}
-                onChange={handleInputChange}
+                value={values.email}
+                onChange={handleChange}
+                onBlur={handleBlur}
                 icon={Mail}
                 placeholder="Enter your email"
+                error={touched.email && errors.email}
               />
 
               {/* Password Field */}
@@ -87,27 +86,24 @@ export const Login = () => {
                 type="password"
                 label="Password"
                 required
-                value={formData.password}
-                onChange={handleInputChange}
+                value={values.password}
+                onChange={handleChange}
+                onBlur={handleBlur}
                 icon={Lock}
                 showPasswordToggle={true}
                 placeholder="Enter your password"
+                error={touched.password && errors.password}
               />
 
-
               {/* Submit Button */}
-              <Button
-                type="submit"
-                className="w-full"
-                disabled={isLoading}
-              >
-                {isLoading ? (
+              <Button type="submit" className="w-full" disabled={loading}>
+                {loading ? (
                   <div className="flex items-center justify-center">
                     <ButtonLoader size="sm" />
                     <span className="ml-2">Signing In...</span>
                   </div>
                 ) : (
-                  'Sign In'
+                  "Sign In"
                 )}
               </Button>
             </form>
