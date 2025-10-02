@@ -354,7 +354,7 @@ class ApiService {
     });
 
     return [
-      { name: "6 Stars", value: distribution[6], color: "#8b5cf6" },
+      { name: "6 Stars", value: distribution[6], color: "#5938CC" },
       { name: "5 Stars", value: distribution[5], color: "#10b981" },
       { name: "4 Stars", value: distribution[4], color: "#3b82f6" },
       { name: "3 Stars", value: distribution[3], color: "#f59e0b" },

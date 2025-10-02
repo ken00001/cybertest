@@ -9,7 +9,7 @@ import {
 } from "recharts";
 
 const COLORS = [
-  "#3b82f6",
+  "#5938CC",
   "#10b981",
   "#f59e0b",
   "#ef4444",

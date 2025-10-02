@@ -53,7 +53,7 @@ export const Dashboard = () => {
       completionRate: 0,
       recentRatings: [],
       ratingDistribution: [
-        { name: "6 Stars", value: 0, color: "#8b5cf6" },
+        { name: "6 Stars", value: 0, color: "#5938CC" },
         { name: "5 Stars", value: 0, color: "#10b981" },
         { name: "4 Stars", value: 0, color: "#3b82f6" },
         { name: "3 Stars", value: 0, color: "#f59e0b" },
@@ -234,7 +234,6 @@ export const Dashboard = () => {
             <LineChartComponent
               data={dashboardData.analytics.topSchools}
               dataKey="value"
-              color="#3b82f6"
               height={400}
             />
           </CardContent>
@@ -249,7 +248,6 @@ export const Dashboard = () => {
             <BarChartComponent
               data={dashboardData.analytics.ratingDistribution}
               dataKey="value"
-              color="#3b82f6"
               height={400}
             />
           </CardContent>

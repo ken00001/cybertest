@@ -4,7 +4,7 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 export const LineChartComponent = ({
   data,
   dataKey,
-  color = '#3b82f6',
+  color = '#5938CC',
   height = 300
 }) => {
   return (

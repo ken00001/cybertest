@@ -4,7 +4,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 export const BarChartComponent = ({
   data,
   dataKey,
-  color = '#3b82f6',
+  color = '#5938CC',
   height = 300
 }) => {
   return (
