@@ -1,6 +1,7 @@
 {
   "name": "admin-dashboard",
   "version": "0.1.0",
+  "homepage": "/admin",
   "private": true,
   "dependencies": {
     "clsx": "^1.2.0",
