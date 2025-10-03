@@ -1,146 +1,107 @@
- <!-- <Link   =   to={`${APP_PREFIX_PATH}/viewcustomer/${encode(user.user_id)}`} -->
+# PopyLi Admin Dashboard
 
+A modern, responsive admin dashboard built with React, TypeScript, Tailwind CSS, and Lucide React icons.
 
+## Features
 
+- 📊 **Analytics Dashboard** - Comprehensive overview with charts and metrics
+- 👥 **User Management** - View, search, and manage users
+- ⭐ **Rating System** - Monitor and analyze ratings
+- 🏫 **School Management** - Manage schools and degrees
+- 📈 **Advanced Analytics** - Detailed reports and insights
+- 🎨 **Modern UI** - Clean, responsive design with Tailwind CSS
+- 📱 **Mobile Responsive** - Works perfectly on all devices
 
+## Tech Stack
 
-# Gradient Able React Free Admin Template [![Tweet](https://img.shields.io/twitter/url/http/shields.io.svg?style=social)](https://twitter.com/intent/tweet?text=Download%20Gradient%20Able%20-%20The%20Professional%20Bootstrap%20Designed%20React%20Admin%20Dashboard%20Template%20&url=https://codedthemes.com/demos/admin-templates/gradient-able/react/default&via=codedthemes&hashtags=reactjs,webdev,developers,javascript)
-
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Price](https://img.shields.io/badge/price-FREE-0098f7.svg)](https://github.com/codedthemes/gradient-able-free-admin-template/blob/main/react/LICENSE)
-
-Gradient Able React Free Admin Template comes with variety of components like Button, Badges, Breadcrumb, & Authentication pages.
-
-The code structure is high flexible to use and modify.
-
-Its design adapt any screen size easily even if retina screens.
-
-It is modern concept dashboard design with eye catchy colors. Wish you happy to use our product in your project.
-
-:star: :star: :star: Support us by giving star (Top right of this page) if you like the theme :star: :star: :star:
-
-![Gradient Able React Free Admin Template Preview Image](https://org-public-assets.s3.us-west-2.amazonaws.com/Free-Version-Banners/GITHUB-FREE-REACT-REPO%20-%20Gradient%20Able.jpg)
-
-The [Pro version](https://codedthemes.com/item/gradient-able-reactjs-admin-dashboard/?utm_source=free_demo&utm_medium=codedthemes&utm_campaign=button_download_premium) of Gradient able react template includes features such as javascript, apps, authentication methods (i.e. JWT, Auth0, Firebase), advance components, form plugins, layouts, widgets, and more.
-
-| [Gradient Able Free](https://codedthemes.com/item/gradient-able-reactjs-free-admin-template) | [Gradient Able](https://codedthemes.com/item/gradient-able-reactjs-admin-dashboard/?utm_source=free_demo&utm_medium=codedthemes&utm_campaign=button_download_premium) |
-| -------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **7** Demo pages                                                                             | **85+** Demo pages                                                                                                                                                    |
-| -                                                                                            | ✓ Multi-Dashboard                                                                                                                                                     |
-| -                                                                                            | ✓ Dark/Light Mode 🌓                                                                                                                                                  |
-| -                                                                                            | ✓ Js version                                                                                                                                                          |
-| -                                                                                            | ✓ Multiple color options                                                                                                                                              |
-| -                                                                                            | ✓ RTL                                                                                                                                                                 |
-| -                                                                                            | ✓ JWT, Firebase, Auth0, AWS authentication                                                                                                                            |
-| ✓ MIT License                                                                                | ✓ [Pro License](https://codedthemes.com/item/gradient-able-reactjs-admin-dashboard/?utm_source=free_demo&utm_medium=codedthemes&utm_campaign=button_download_premium) |
-
-## Why Gradient Able?
-
-Gradient Able offers everything needed to build an advanced dashboard application. In the initial release, we included following high-end features,
-
-- Support React18.
-- Professional user interface.
-- Bootstrap React components.
-- Fully responsive, all modern browser supported.
-- Easy to use code structure
-- Flexible & high-Performance code
-- Simple documentation
-
-## Free Gradient Able React version
-
-#### Preview
-
-- [Demo](https://codedthemes.com/item/gradient-able-reactjs-free-admin-template)
-
-#### Download
-
-- [Download from GitHub](https://github.com/codedthemes/gradient-able-free-admin-template)
-
-## Gradient Able Pro version
-
-#### Preview
-
-- [Demo](https://codedthemes.com/demos/admin-templates/gradient-able/react/default)
-
-#### Purchase
-
-- [Buy now](https://codedthemes.com/item/gradient-able-reactjs-admin-dashboard/?utm_source=free_demo&utm_medium=codedthemes&utm_campaign=button_download_premium)
-
-## Table of contents
-
-- [Getting started](#getting-started)
-- [Documentation](#documentation)
-- [Technology stack](#technology-stack)
-- [Author](#author)
-- [Issues?](#issues)
-- [License](#license)
-- [More Free React Templates](#more-free-react-material-admin-dashboard-templates)
-- [More Pro React Templates](#more-premium-react-material-admin-dashboard-templates)
-- [Follow us](#follow-us)
+- **React 18** - Modern React with hooks
+- **TypeScript** - Type safety and better development experience
+- **Tailwind CSS** - Utility-first CSS framework
+- **Lucide React** - Beautiful, customizable icons
+- **Recharts** - Composable charting library
+- **React Router** - Client-side routing
 
 ## Getting Started
 
-1. Clone from Github
+### Prerequisites
+
+- Node.js 16+ 
+- npm or yarn
+
+### Installation
+
+1. Clone the repository
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+
+3. Start the development server:
+   ```bash
+   npm start
+   ```
+
+4. Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+
+## Project Structure
 
 ```
-git clone https://github.com/codedthemes/gradient-able-free-admin-template.git
-```
-2. Go into react folder
-
-3. Install packages
-
-```
-yarn
-```
-
-4. Run project
-
-```
-yarn start
+src/
+├── components/
+│   ├── ui/           # Reusable UI components
+│   ├── layout/       # Layout components (Sidebar, Header)
+│   ├── charts/       # Chart components
+│   └── dashboard/    # Dashboard-specific components
+├── pages/           # Page components
+├── types/           # TypeScript type definitions
+├── utils/           # Utility functions
+└── App.tsx          # Main app component
 ```
 
-## Documentation
+## Available Scripts
 
-[Gradient Able documentation](https://codedthemes.gitbook.io/gradient-able-react/) helps you out in all aspects from Installation to deployment.
+- `npm start` - Runs the app in development mode
+- `npm build` - Builds the app for production
+- `npm test` - Launches the test runner
+- `npm eject` - Ejects from Create React App
 
-## Technology stack
+## Features Overview
 
-- [Bootstrap V5](https://react-bootstrap.netlify.app/)
-- Built with React Hooks API.
-- Redux & React context API for state management.
-- Redux toolkit.
-- React Router for navigation routing.
-- Support for vite.
-- Code splitting.
-- CSS-in-JS.
+### Dashboard
+- Real-time statistics
+- User growth charts
+- Rating distribution
+- Top schools analytics
+- Recent activity feed
 
-## Author
+### User Management
+- User listing with search and filters
+- User status management
+- Detailed user profiles
+- Bulk actions
 
-Gradient Able is managed by team [CodedThemes](https://codedthemes.com).
+### Analytics
+- Interactive charts and graphs
+- Export capabilities
+- Custom date ranges
+- Performance metrics
 
-## Issues
+## Customization
 
-Please generate a [GitHub issue](https://github.com/codedthemes/gradient-able-free-admin-template/issues) if you found a bug in any version. We are try our best to resolve the issue.
+The dashboard is built with modularity in mind. You can easily:
+
+- Add new pages by creating components in `src/pages/`
+- Customize the sidebar navigation in `src/components/layout/Sidebar.tsx`
+- Modify the color scheme in `tailwind.config.js`
+- Add new chart types in `src/components/charts/`
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Submit a pull request
 
 ## License
 
-- Licensed under [MIT](https://github.com/codedthemes/gradient-able-free-admin-template/blob/main/react/LICENSE)
-
-## More Free React Material Admin Dashboard Templates
-
-- [Free Materially](https://codedthemes.com/item/materially-free-reactjs-admin-template/)
-- [Free Berry](https://mui.com/store/items/berry-react-material-admin-free/)
-
-## More premium React Material Admin Dashboard Templates
-
-- [Materially](https://codedthemes.com/item/materially-reactjs-admin-dashboard/?utm_source=free_demo&utm_medium=codedthemes&utm_campaign=button_download_premium)
-- [Berry](https://mui.com/store/items/berry-react-material-admin/)
-
-## Follow us
-
-- Website [https://codedthemes.com/demos/admin-templates/gradient-able/react/default](https://codedthemes.com/demos/admin-templates/gradient-able/react/default)
-- Blog [https://blog.codedthemes.com/](https://blog.codedthemes.com/)
-- CodedThemes [https://codedthemes.com](https://codedthemes.com)
-- Dribbble [https://dribbble.com/codedthemes](https://dribbble.com/codedthemes)
-- Facebook [https://www.facebook.com/codedthemes](https://www.facebook.com/codedthemes)
-- Twitter [https://twitter.com/codedthemes](https://twitter.com/codedthemes)
+This project is licensed under the MIT License.
