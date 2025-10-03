@@ -228,10 +228,7 @@ export const Profile = () => {
                     />
                   ) : profile?.image && profile.image !== "NA" ? (
                     <img
-                      src={`${
-                        process.env.REACT_APP_IMAGE_PATH ||
-                        "http://localhost:5001/webservice/Images"
-                      }/${profile.image}`}
+                      src={`${process.env.REACT_APP_API_URL}/images/${profile.image}`}
                       alt="Profile"
                       className="w-full h-full object-cover"
                     />
@@ -318,10 +315,7 @@ export const Profile = () => {
                         />
                       ) : profile?.image && profile.image !== "NA" ? (
                         <img
-                          src={`${
-                            process.env.REACT_APP_IMAGE_PATH ||
-                            "http://localhost:5001/webservice/Images"
-                          }/${profile.image}`}
+                          src={`${process.env.REACT_APP_API_URL}/images/${profile.image}`}
                           alt="Profile"
                           className="w-full h-full object-cover"
                         />

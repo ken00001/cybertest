@@ -66,7 +66,7 @@ export const Header = ({ onMenuToggle }) => {
             <div className="h-10 w-10 bg-primary bg-opacity-10 rounded-full flex items-center justify-center overflow-hidden">
               {user?.image ? (
                 <img
-                  src={user.image}
+                  src={`${process.env.REACT_APP_API_URL}/images/${user.image}`}
                   alt={user?.name || "User"}
                   className="h-full w-full object-cover rounded-full"
                 />
