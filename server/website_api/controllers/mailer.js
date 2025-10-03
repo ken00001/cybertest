@@ -19,7 +19,7 @@ async function mailer(email, app_name, message, Subject, title, app_logo, otp) {
     console.log('OTP:', otp);
     
     // Email configuration from environment variables
-    const mailFrom = process.env.SENDGRID_FROM_EMAIL || 'support@youngdecade.org';
+    const mailFrom = process.env.SENDGRID_FROM_EMAIL || 'ehud@popyli.com';
     const mailFromName = process.env.SENDGRID_FROM_NAME || app_name;
     
     // SendGrid message object
