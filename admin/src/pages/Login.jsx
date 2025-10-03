@@ -53,7 +53,7 @@ export const Login = () => {
         {/* Logo */}
         <div className="text-center mb-8">
           <img
-            src="/logo.png"
+            src={`${process.env.PUBLIC_URL}/logo.png`}
             alt="PopyLi"
             className="w-24 h-24 mx-auto mb-4"
           />

@@ -43,7 +43,11 @@ export const Sidebar = ({ isOpen, onToggle }) => {
         <div className="flex h-full flex-col">
           <div className="flex h-16 items-center justify-between px-6 border-b border-gray-300">
             <div className="flex items-center space-x-2">
-              <img src="/logo.png" className="w-12 h-12" alt="Popyli" />
+              <img
+                src={`${process.env.PUBLIC_URL}/logo.png`}
+                className="w-12 h-12"
+                alt="Popyli"
+              />
               <span className="text-2xl font-bold text-gray-900">PopyLi</span>
             </div>
             <Button
