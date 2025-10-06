@@ -326,12 +326,18 @@ const ranknow = async (request, response) => {
     const checkQuery = `
             SELECT COUNT(*) AS count
             FROM ranking_master
-            WHERE user_id = ? AND first_name = ? AND last_name = ? AND delete_flag = 0
+            WHERE user_id = ? 
+              AND school_id = ? 
+              AND degree_id = ? 
+              AND class_year = ? 
+              AND first_name = ? 
+              AND last_name = ? 
+              AND delete_flag = 0
         `;
 
     executeQuery(
       checkQuery,
-      [user_id, first_name, last_name],
+      [user_id, school_id, degree_id, class_year, first_name, last_name],
       (err, result) => {
         if (err) {
           return response.status(200).json({
@@ -349,13 +355,20 @@ const ranknow = async (request, response) => {
               same_school = ?, same_name = ?, critical_thinking_skill = ?, professional_skill = ?, 
               team_skill = ?, motivation_skill = ?, leadership_skill = ?, company_person = ?, 
               want_this_student = ?, check_minority_group = ?, updatetime = NOW()
-            WHERE user_id = ? AND first_name = ? AND last_name = ? AND delete_flag = 0
+            WHERE user_id = ? 
+              AND school_id = ? 
+              AND degree_id = ? 
+              AND class_year = ? 
+              AND first_name = ? 
+              AND last_name = ? 
+              AND delete_flag = 0
           `;
 
           const updateValues = [
             school_id, degree_id, degree_id, ranking_yourself, class_year,
             sameschool, samename, ratingOne, ratingTwo, ratingThree, ratingFour,
-            ratingFive, ratingSix, ratingSeven, minoritygroup, user_id, first_name, last_name
+            ratingFive, ratingSix, ratingSeven, minoritygroup,
+            user_id, school_id, degree_id, class_year, first_name, last_name
           ];
 
           executeQuery(updateQuery, updateValues, (updateErr, updateResult) => {
