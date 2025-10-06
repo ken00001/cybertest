@@ -24,6 +24,8 @@ export const RatingDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [rating, setRating] = useState(null);
+  const [allStudentRatings, setAllStudentRatings] = useState([]);
+  const [aggregatedRatings, setAggregatedRatings] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -35,9 +37,26 @@ export const RatingDetail = () => {
 
       setLoading(true);
       try {
+        // First get the specific rating to get student info
         const response = await apiService.getRankingUserData(id);
         if (response.success && response.data) {
           setRating(response.data);
+          
+          // Now fetch all ratings for this student to calculate averages
+          const allRatingsResponse = await apiService.getRankings();
+          if (allRatingsResponse.success && allRatingsResponse.data) {
+            console.log(allRatingsResponse.data, response.data);
+            const studentRatings = allRatingsResponse.data.filter(r => 
+              r.first_name === response.data.first_name &&
+              r.last_name === response.data.last_name &&
+              r.school_id === response.data.school_id &&
+              r.degree_id === response.data.degree_id &&
+              r.class_year === response.data.class_year
+            );
+
+            setAllStudentRatings(studentRatings);
+            calculateAggregatedRatings(studentRatings);
+          }
         } else {
           navigate("/ratings");
         }
@@ -51,6 +70,35 @@ export const RatingDetail = () => {
 
     fetchRatingDetail();
   }, [id, navigate]);
+
+  const calculateAggregatedRatings = (ratings) => {
+    if (!ratings || ratings.length === 0) return;
+
+    const raterCount = ratings.length;
+    
+    // Calculate average for each skill
+    const criticalThinkingAvg = ratings.reduce((sum, r) => sum + (r.critical_thinking_skill || 0), 0) / raterCount;
+    const professionalSkillAvg = ratings.reduce((sum, r) => sum + (r.professional_skill || 0), 0) / raterCount;
+    const teamSkillAvg = ratings.reduce((sum, r) => sum + (r.team_skill || 0), 0) / raterCount;
+    const motivationSkillAvg = ratings.reduce((sum, r) => sum + (r.motivation_skill || 0), 0) / raterCount;
+    const leadershipSkillAvg = ratings.reduce((sum, r) => sum + (r.leadership_skill || 0), 0) / raterCount;
+    const companyPersonAvg = ratings.reduce((sum, r) => sum + (r.company_person || 0), 0) / raterCount;
+
+    // Calculate overall average
+    const overallAvg = (criticalThinkingAvg + professionalSkillAvg + teamSkillAvg + 
+                       motivationSkillAvg + leadershipSkillAvg + companyPersonAvg) / 6;
+
+    setAggregatedRatings({
+      criticalThinking: criticalThinkingAvg,
+      professionalSkill: professionalSkillAvg,
+      teamSkill: teamSkillAvg,
+      motivationSkill: motivationSkillAvg,
+      leadershipSkill: leadershipSkillAvg,
+      companyPerson: companyPersonAvg,
+      overall: overallAvg,
+      raterCount
+    });
+  };
 
   const handleBack = () => {
     navigate("/ratings");
@@ -98,26 +146,18 @@ export const RatingDetail = () => {
         </div>
       </div>
 
-      {/* Rating Information */}
+      {/* Student Information */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Personal Information */}
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center">
               <User className="h-5 w-5 mr-2 text-primary" />
-              Personal Information
+              Student Information
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="text-sm font-medium text-gray-500">
-                  User ID
-                </label>
-                <p className="text-lg font-semibold text-gray-900">
-                  {rating.user_id || "N/A"}
-                </p>
-              </div>
               <div>
                 <label className="text-sm font-medium text-gray-500">
                   First Name
@@ -175,102 +215,177 @@ export const RatingDetail = () => {
         </Card>
       </div>
 
-      {/* Skill Ratings */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center">
-            <Star className="h-5 w-5 mr-2 text-primary" />
-            Skill Ratings
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div>
-              <label className="text-sm font-medium text-gray-500">
-                Critical Thinking Skill
-              </label>
-              <div className="mt-1">
-                <Stars
-                  value={rating.critical_thinking_skill || 0}
-                  max={6}
-                  size="lg"
-                />
+      {/* Overall Rating Summary */}
+      {aggregatedRatings && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center">
+              <Star className="h-5 w-5 mr-2 text-primary" />
+              Overall Rating Summary
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="bg-blue-50 p-6 rounded-lg">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-2xl font-bold text-blue-900">
+                    {aggregatedRatings.overall.toFixed(1)} / 6.0
+                  </h3>
+                  <p className="text-blue-700">
+                    Average rating from {aggregatedRatings.raterCount} {aggregatedRatings.raterCount === 1 ? 'rater' : 'raters'}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <Stars
+                    value={aggregatedRatings.overall}
+                    max={6}
+                    size="lg"
+                  />
+                </div>
               </div>
             </div>
+          </CardContent>
+        </Card>
+      )}
 
-            <div>
-              <label className="text-sm font-medium text-gray-500">
-                Leadership Skill
-              </label>
-              <div className="mt-1">
-                <Stars value={rating.leadership_skill || 0} max={6} size="lg" />
+      {/* Detailed Skill Ratings */}
+      {aggregatedRatings && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center">
+              <Star className="h-5 w-5 mr-2 text-primary" />
+              Detailed Skill Ratings (Averages)
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div>
+                <label className="text-sm font-medium text-gray-500">
+                  Critical Thinking Skill
+                </label>
+                <div className="mt-1">
+                  <Stars
+                    value={aggregatedRatings.criticalThinking}
+                    max={6}
+                    size="lg"
+                  />
+                  <p className="text-sm text-gray-600 mt-1">
+                    {aggregatedRatings.criticalThinking.toFixed(1)} / 6.0
+                  </p>
+                </div>
+              </div>
+
+              <div>
+                <label className="text-sm font-medium text-gray-500">
+                  Leadership Skill
+                </label>
+                <div className="mt-1">
+                  <Stars 
+                    value={aggregatedRatings.leadershipSkill} 
+                    max={6} 
+                    size="lg" 
+                  />
+                  <p className="text-sm text-gray-600 mt-1">
+                    {aggregatedRatings.leadershipSkill.toFixed(1)} / 6.0
+                  </p>
+                </div>
+              </div>
+
+              <div>
+                <label className="text-sm font-medium text-gray-500">
+                  Motivation Skill
+                </label>
+                <div className="mt-1">
+                  <Stars 
+                    value={aggregatedRatings.motivationSkill} 
+                    max={6} 
+                    size="lg" 
+                  />
+                  <p className="text-sm text-gray-600 mt-1">
+                    {aggregatedRatings.motivationSkill.toFixed(1)} / 6.0
+                  </p>
+                </div>
+              </div>
+
+              <div>
+                <label className="text-sm font-medium text-gray-500">
+                  Professional Skill
+                </label>
+                <div className="mt-1">
+                  <Stars
+                    value={aggregatedRatings.professionalSkill}
+                    max={6}
+                    size="lg"
+                  />
+                  <p className="text-sm text-gray-600 mt-1">
+                    {aggregatedRatings.professionalSkill.toFixed(1)} / 6.0
+                  </p>
+                </div>
+              </div>
+
+              <div>
+                <label className="text-sm font-medium text-gray-500">
+                  Team Skill
+                </label>
+                <div className="mt-1">
+                  <Stars 
+                    value={aggregatedRatings.teamSkill} 
+                    max={6} 
+                    size="lg" 
+                  />
+                  <p className="text-sm text-gray-600 mt-1">
+                    {aggregatedRatings.teamSkill.toFixed(1)} / 6.0
+                  </p>
+                </div>
+              </div>
+
+              <div>
+                <label className="text-sm font-medium text-gray-500">
+                  Company Person
+                </label>
+                <div className="mt-1">
+                  <Stars
+                    value={aggregatedRatings.companyPerson}
+                    max={6}
+                    size="lg"
+                  />
+                  <p className="text-sm text-gray-600 mt-1">
+                    {aggregatedRatings.companyPerson.toFixed(1)} / 6.0
+                  </p>
+                </div>
               </div>
             </div>
+          </CardContent>
+        </Card>
+      )}
 
-            <div>
-              <label className="text-sm font-medium text-gray-500">
-                Motivation Skill
-              </label>
-              <div className="mt-1">
-                <Stars value={rating.motivation_skill || 0} max={6} size="lg" />
-              </div>
-            </div>
-
-            <div>
-              <label className="text-sm font-medium text-gray-500">
-                Professional Skill
-              </label>
-              <div className="mt-1">
-                <Stars
-                  value={rating.professional_skill || 0}
-                  max={6}
-                  size="lg"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="text-sm font-medium text-gray-500">
-                Team Skill
-              </label>
-              <div className="mt-1">
-                <Stars value={rating.team_skill || 0} max={6} size="lg" />
-              </div>
-            </div>
-
-            <div>
-              <label className="text-sm font-medium text-gray-500">
-                Want This Student
-              </label>
-              <div className="mt-1">
-                <Stars
-                  value={rating.want_this_student || 0}
-                  max={6}
-                  size="lg"
-                />
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
+      {/* Additional Information */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center">
             <Users className="h-5 w-5 mr-2 text-primary" />
-            Company & Preferences
+            Additional Information
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div>
-              <label className="text-sm font-medium text-gray-500">
-                Company Person Rating
-              </label>
-              <div className="mt-1">
-                <Stars value={rating.company_person || 0} max={6} size="lg" />
+            {aggregatedRatings && (
+              <div>
+                <label className="text-sm font-medium text-gray-500">
+                  Company Person Rating (Average)
+                </label>
+                <div className="mt-1">
+                  <Stars 
+                    value={aggregatedRatings.companyPerson} 
+                    max={6} 
+                    size="lg" 
+                  />
+                  <p className="text-sm text-gray-600 mt-1">
+                    {aggregatedRatings.companyPerson.toFixed(1)} / 6.0
+                  </p>
+                </div>
               </div>
-            </div>
+            )}
             <div>
               <label className="text-sm font-medium text-gray-500">
                 Same School
@@ -297,6 +412,86 @@ export const RatingDetail = () => {
           </div>
         </CardContent>
       </Card>
+
+      {/* Individual Ratings Breakdown */}
+      {allStudentRatings.length > 1 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center">
+              <Users className="h-5 w-5 mr-2 text-primary" />
+              Individual Ratings Breakdown ({allStudentRatings.length} ratings)
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {allStudentRatings.map((individualRating, index) => (
+                <div key={index} className="border rounded-lg p-4 bg-gray-50">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div>
+                      <label className="text-sm font-medium text-gray-500">
+                        Critical Thinking
+                      </label>
+                      <div className="flex items-center space-x-2">
+                        <Stars value={individualRating.critical_thinking_skill || 0} max={6} size="sm" />
+                        <span className="text-sm">{individualRating.critical_thinking_skill || 0}</span>
+                      </div>
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium text-gray-500">
+                        Professional Skill
+                      </label>
+                      <div className="flex items-center space-x-2">
+                        <Stars value={individualRating.professional_skill || 0} max={6} size="sm" />
+                        <span className="text-sm">{individualRating.professional_skill || 0}</span>
+                      </div>
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium text-gray-500">
+                        Team Skill
+                      </label>
+                      <div className="flex items-center space-x-2">
+                        <Stars value={individualRating.team_skill || 0} max={6} size="sm" />
+                        <span className="text-sm">{individualRating.team_skill || 0}</span>
+                      </div>
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium text-gray-500">
+                        Motivation Skill
+                      </label>
+                      <div className="flex items-center space-x-2">
+                        <Stars value={individualRating.motivation_skill || 0} max={6} size="sm" />
+                        <span className="text-sm">{individualRating.motivation_skill || 0}</span>
+                      </div>
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium text-gray-500">
+                        Leadership Skill
+                      </label>
+                      <div className="flex items-center space-x-2">
+                        <Stars value={individualRating.leadership_skill || 0} max={6} size="sm" />
+                        <span className="text-sm">{individualRating.leadership_skill || 0}</span>
+                      </div>
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium text-gray-500">
+                        Company Person
+                      </label>
+                      <div className="flex items-center space-x-2">
+                        <Stars value={individualRating.company_person || 0} max={6} size="sm" />
+                        <span className="text-sm">{individualRating.company_person || 0}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="mt-2 text-xs text-gray-500">
+                    Rating ID: {individualRating.ranking_user_id} | 
+                    Created: {new Date(individualRating.createtime).toLocaleDateString()}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 };

@@ -274,12 +274,12 @@ class ApiService {
             name: `${rating.first_name} ${rating.last_name}`,
             time: this.getTimeAgo(rating.createtime),
             skills: {
-              technical: rating.technical_skill || 0,
-              soft: rating.soft_skill || 0,
-              motivation: rating.motivation_skill || 0,
+              criticalThinking: rating.critical_thinking_skill || 0,
               professional: rating.professional_skill || 0,
               team: rating.team_skill || 0,
-              wantStudent: rating.want_this_student || 0
+              motivation: rating.motivation_skill || 0,
+              leadership: rating.leadership_skill || 0,
+              companyPerson: rating.company_person || 0
             }
           };
         });

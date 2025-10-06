@@ -1300,6 +1300,8 @@ const getRankingUserData = async (req, res) => {
                 rm.want_this_student, 
                 rm.check_minority_group, 
                 rm.createtime, 
+                rm.school_id,
+                rm.degree_id,
                 sm.school_name,  -- From school_master
                 dm.degree_name    -- From degree_master
             FROM ranking_master rm

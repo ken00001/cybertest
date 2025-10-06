@@ -17,7 +17,12 @@ const COLORS = [
   "#06b6d4",
 ];
 
-export const PieChartComponent = ({ data, height = 300, showLegend = false, legendPosition = "bottom" }) => {
+export const PieChartComponent = ({
+  data,
+  height = 300,
+  showLegend = false,
+  legendPosition = "bottom",
+}) => {
   // Debug logging
   console.log("PieChart data:", data);
 
@@ -65,12 +70,27 @@ export const PieChartComponent = ({ data, height = 300, showLegend = false, lege
             borderRadius: "8px",
             boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
           }}
+          formatter={(value, name) => [value, "Users"]}
         />
         {showLegend && (
-          <Legend 
-            layout={legendPosition === "left" || legendPosition === "right" ? "vertical" : "horizontal"}
-            align={legendPosition === "left" ? "left" : legendPosition === "right" ? "right" : "center"}
-            verticalAlign={legendPosition === "left" || legendPosition === "right" ? "middle" : "bottom"}
+          <Legend
+            layout={
+              legendPosition === "left" || legendPosition === "right"
+                ? "vertical"
+                : "horizontal"
+            }
+            align={
+              legendPosition === "left"
+                ? "left"
+                : legendPosition === "right"
+                ? "right"
+                : "center"
+            }
+            verticalAlign={
+              legendPosition === "left" || legendPosition === "right"
+                ? "middle"
+                : "bottom"
+            }
           />
         )}
       </PieChart>

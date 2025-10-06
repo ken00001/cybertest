@@ -273,13 +273,7 @@ export const Dashboard = () => {
                         Time
                       </th>
                       <th className="text-center py-2 px-3 font-medium text-gray-600">
-                        Technical
-                      </th>
-                      <th className="text-center py-2 px-3 font-medium text-gray-600">
-                        Soft
-                      </th>
-                      <th className="text-center py-2 px-3 font-medium text-gray-600">
-                        Motivation
+                        Critical Thinking
                       </th>
                       <th className="text-center py-2 px-3 font-medium text-gray-600">
                         Professional
@@ -288,7 +282,13 @@ export const Dashboard = () => {
                         Team
                       </th>
                       <th className="text-center py-2 px-3 font-medium text-gray-600">
-                        Want Student
+                        Motivation
+                      </th>
+                      <th className="text-center py-2 px-3 font-medium text-gray-600">
+                        Leadership
+                      </th>
+                      <th className="text-center py-2 px-3 font-medium text-gray-600">
+                        Company Person
                       </th>
                     </tr>
                   </thead>
@@ -310,17 +310,7 @@ export const Dashboard = () => {
                           </td>
                           <td className="py-3 px-3 text-center">
                             <span className="font-medium">
-                              {activity.skills.technical}
-                            </span>
-                          </td>
-                          <td className="py-3 px-3 text-center">
-                            <span className="font-medium">
-                              {activity.skills.soft}
-                            </span>
-                          </td>
-                          <td className="py-3 px-3 text-center">
-                            <span className="font-medium">
-                              {activity.skills.motivation}
+                              {activity.skills.criticalThinking}
                             </span>
                           </td>
                           <td className="py-3 px-3 text-center">
@@ -335,7 +325,17 @@ export const Dashboard = () => {
                           </td>
                           <td className="py-3 px-3 text-center">
                             <span className="font-medium">
-                              {activity.skills.wantStudent}
+                              {activity.skills.motivation}
+                            </span>
+                          </td>
+                          <td className="py-3 px-3 text-center">
+                            <span className="font-medium">
+                              {activity.skills.leadership}
+                            </span>
+                          </td>
+                          <td className="py-3 px-3 text-center">
+                            <span className="font-medium">
+                              {activity.skills.companyPerson}
                             </span>
                           </td>
                         </tr>
