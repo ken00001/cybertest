@@ -9,6 +9,13 @@ export const Stars = ({
   className = "",
   color = "yellow", // New prop for color coding
 }) => {
+  // Helper function to format rating with max 2 decimal places
+  const formatRating = (rating) => {
+    const rounded = Math.round(rating * 100) / 100;
+    return rounded % 1 === 0
+      ? rounded.toString()
+      : rounded.toFixed(2).replace(/\.?0+$/, "");
+  };
   const sizeClasses = {
     sm: "h-3 w-3",
     md: "h-4 w-4",
@@ -54,7 +61,7 @@ export const Stars = ({
         <span
           className={`ml-2 font-semibold text-gray-900 ${textSizeClasses[size]}`}
         >
-          {value}/{max}
+          {formatRating(value)}/{max}
         </span>
       )}
     </div>
