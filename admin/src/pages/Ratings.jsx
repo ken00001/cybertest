@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { Star } from "lucide-react";
+import { Stars } from "../components/common/Stars";
 import {
   Card,
   CardContent,
@@ -42,35 +42,50 @@ export const Ratings = () => {
 
   const getRatingColor = (rating, totalRatings) => {
     if (totalRatings === 0) return "text-gray-500";
-    const percentile = (rating / totalRatings) * 100;
-    if (percentile <= 20) return "text-red-500";
-    if (percentile <= 80) return "text-yellow-500";
-    return "text-green-500";
+
+    // Calculate percentile based on ranking position
+    // Since ratings are sorted in descending order, lower rank = higher rating
+    const currentIndex = aggregatedRatings.findIndex(
+      (r) => r.rating === rating
+    );
+    if (currentIndex === -1) return "text-gray-500";
+
+    const percentile = ((currentIndex + 1) / totalRatings) * 100;
+
+    // Top 20% = green, middle 60% = orange, bottom 20% = red
+    if (percentile <= 20) return "text-green-500";
+    if (percentile <= 80) return "text-orange-500";
+    return "text-red-500";
   };
 
-  const renderStars = (rating) => {
-    const stars = [];
-    const fullStars = Math.floor(rating);
-    const hasHalfStar = rating % 1 !== 0;
+  const getRatingColorName = (rating, totalRatings) => {
+    if (totalRatings === 0) return "gray";
 
-    for (let i = 0; i < fullStars; i++) {
-      stars.push(
-        <Star key={i} className="h-4 w-4 fill-current text-yellow-400" />
-      );
-    }
-    if (hasHalfStar) {
-      stars.push(
-        <Star
-          key="half"
-          className="h-4 w-4 fill-current text-yellow-400 opacity-50"
-        />
-      );
-    }
-    const emptyStars = 5 - Math.ceil(rating);
-    for (let i = 0; i < emptyStars; i++) {
-      stars.push(<Star key={`empty-${i}`} className="h-4 w-4 text-gray-300" />);
-    }
-    return stars;
+    // Calculate percentile based on ranking position
+    const currentIndex = aggregatedRatings.findIndex(
+      (r) => r.rating === rating
+    );
+    if (currentIndex === -1) return "gray";
+
+    const percentile = ((currentIndex + 1) / totalRatings) * 100;
+
+    // Top 20% = green, middle 60% = orange, bottom 20% = red
+    if (percentile <= 20) return "green";
+    if (percentile <= 80) return "orange";
+    return "red";
+  };
+
+  const renderStars = (rating, totalRatings) => {
+    const colorName = getRatingColorName(rating, totalRatings);
+    return (
+      <Stars
+        value={rating}
+        max={6}
+        size="sm"
+        showValue={false}
+        color={colorName}
+      />
+    );
   };
 
   // Define table columns for aggregated view
@@ -94,7 +109,9 @@ export const Ratings = () => {
       header: "Rating",
       render: (value, row) => (
         <div className="flex items-center space-x-2">
-          <div className="flex">{renderStars(row.rating)}</div>
+          <div className="flex">
+            {renderStars(row.rating, aggregatedRatings.length)}
+          </div>
           <span
             className={`font-medium ${getRatingColor(
               row.rating,
