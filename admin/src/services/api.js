@@ -299,7 +299,10 @@ class ApiService {
         totalSchools,
         totalDegrees,
         totalRankings,
-        avgRating: avgRating.toFixed(1),
+        avgRating: (() => {
+          const rounded = Math.round(avgRating * 100) / 100;
+          return rounded % 1 === 0 ? rounded.toString() : rounded.toFixed(2).replace(/\.?0+$/, '');
+        })(),
         completionRate:
           totalUsers > 0 ? Math.round((totalRankings / totalUsers) * 100) : 0,
         recentRatings: recentRatingsData,

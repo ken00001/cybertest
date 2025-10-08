@@ -273,7 +273,7 @@ export const Dashboard = () => {
                         Time
                       </th>
                       <th className="text-center py-2 px-3 font-medium text-gray-600">
-                        Critical Thinking
+                        Analytical Thinking
                       </th>
                       <th className="text-center py-2 px-3 font-medium text-gray-600">
                         Professional
@@ -288,7 +288,7 @@ export const Dashboard = () => {
                         Leadership
                       </th>
                       <th className="text-center py-2 px-3 font-medium text-gray-600">
-                        Company Person
+                        Work Enviroment
                       </th>
                     </tr>
                   </thead>

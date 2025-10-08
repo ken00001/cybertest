@@ -75,6 +75,12 @@ export const Ratings = () => {
     return "red";
   };
 
+  // Helper function to format rating with max 2 decimal places
+  const formatRating = (rating) => {
+    const rounded = Math.round(rating * 100) / 100;
+    return rounded % 1 === 0 ? rounded.toString() : rounded.toFixed(2).replace(/\.?0+$/, '');
+  };
+
   const renderStars = (rating, totalRatings) => {
     const colorName = getRatingColorName(rating, totalRatings);
     return (
@@ -118,7 +124,7 @@ export const Ratings = () => {
               aggregatedRatings.length
             )}`}
           >
-            {row.rating.toFixed(1)}
+            {formatRating(row.rating)}
           </span>
         </div>
       ),
@@ -460,7 +466,7 @@ export const Ratings = () => {
     { value: "team_skill", label: "Team Skill" },
     { value: "motivation_skill", label: "Motivation Skill" },
     { value: "leadership_skill", label: "Leadership Skill" },
-    { value: "company_person", label: "Company Person" },
+    { value: "company_person", label: "Work Enviroment" },
   ];
 
   // School options

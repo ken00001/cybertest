@@ -1,13 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import {
-  ArrowLeft,
-  User,
-  School,
-  Star,
-  Users,
-  CheckCircle,
-} from "lucide-react";
+import { ArrowLeft, User, Users, School, Star } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -17,7 +10,6 @@ import {
 import { Button } from "../components/common/Button";
 import { InlineLoader } from "../components/common/Loader";
 import { Stars } from "../components/common/Stars";
-import { useApi } from "../hooks/useApi";
 import apiService from "../services/api";
 
 export const RatingDetail = () => {
@@ -27,6 +19,8 @@ export const RatingDetail = () => {
   const [allStudentRatings, setAllStudentRatings] = useState([]);
   const [aggregatedRatings, setAggregatedRatings] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
 
   useEffect(() => {
     const fetchRatingDetail = async () => {
@@ -41,17 +35,18 @@ export const RatingDetail = () => {
         const response = await apiService.getRankingUserData(id);
         if (response.success && response.data) {
           setRating(response.data);
-          
+
           // Now fetch all ratings for this student to calculate averages
           const allRatingsResponse = await apiService.getRankings();
           if (allRatingsResponse.success && allRatingsResponse.data) {
             console.log(allRatingsResponse.data, response.data);
-            const studentRatings = allRatingsResponse.data.filter(r => 
-              r.first_name === response.data.first_name &&
-              r.last_name === response.data.last_name &&
-              r.school_id === response.data.school_id &&
-              r.degree_id === response.data.degree_id &&
-              r.class_year === response.data.class_year
+            const studentRatings = allRatingsResponse.data.filter(
+              (r) =>
+                r.first_name === response.data.first_name &&
+                r.last_name === response.data.last_name &&
+                r.school_id === response.data.school_id &&
+                r.degree_id === response.data.degree_id &&
+                r.class_year === response.data.class_year
             );
 
             setAllStudentRatings(studentRatings);
@@ -75,18 +70,34 @@ export const RatingDetail = () => {
     if (!ratings || ratings.length === 0) return;
 
     const raterCount = ratings.length;
-    
+
     // Calculate average for each skill
-    const criticalThinkingAvg = ratings.reduce((sum, r) => sum + (r.critical_thinking_skill || 0), 0) / raterCount;
-    const professionalSkillAvg = ratings.reduce((sum, r) => sum + (r.professional_skill || 0), 0) / raterCount;
-    const teamSkillAvg = ratings.reduce((sum, r) => sum + (r.team_skill || 0), 0) / raterCount;
-    const motivationSkillAvg = ratings.reduce((sum, r) => sum + (r.motivation_skill || 0), 0) / raterCount;
-    const leadershipSkillAvg = ratings.reduce((sum, r) => sum + (r.leadership_skill || 0), 0) / raterCount;
-    const companyPersonAvg = ratings.reduce((sum, r) => sum + (r.company_person || 0), 0) / raterCount;
+    const criticalThinkingAvg =
+      ratings.reduce((sum, r) => sum + (r.critical_thinking_skill || 0), 0) /
+      raterCount;
+    const professionalSkillAvg =
+      ratings.reduce((sum, r) => sum + (r.professional_skill || 0), 0) /
+      raterCount;
+    const teamSkillAvg =
+      ratings.reduce((sum, r) => sum + (r.team_skill || 0), 0) / raterCount;
+    const motivationSkillAvg =
+      ratings.reduce((sum, r) => sum + (r.motivation_skill || 0), 0) /
+      raterCount;
+    const leadershipSkillAvg =
+      ratings.reduce((sum, r) => sum + (r.leadership_skill || 0), 0) /
+      raterCount;
+    const companyPersonAvg =
+      ratings.reduce((sum, r) => sum + (r.company_person || 0), 0) / raterCount;
 
     // Calculate overall average
-    const overallAvg = (criticalThinkingAvg + professionalSkillAvg + teamSkillAvg + 
-                       motivationSkillAvg + leadershipSkillAvg + companyPersonAvg) / 6;
+    const overallAvg =
+      (criticalThinkingAvg +
+        professionalSkillAvg +
+        teamSkillAvg +
+        motivationSkillAvg +
+        leadershipSkillAvg +
+        companyPersonAvg) /
+      6;
 
     setAggregatedRatings({
       criticalThinking: criticalThinkingAvg,
@@ -96,12 +107,20 @@ export const RatingDetail = () => {
       leadershipSkill: leadershipSkillAvg,
       companyPerson: companyPersonAvg,
       overall: overallAvg,
-      raterCount
+      raterCount,
     });
   };
 
   const handleBack = () => {
     navigate("/ratings");
+  };
+
+  // Helper function to format rating with max 2 decimal places
+  const formatRating = (rating) => {
+    const rounded = Math.round(rating * 100) / 100;
+    return rounded % 1 === 0
+      ? rounded.toString()
+      : rounded.toFixed(2).replace(/\.?0+$/, "");
   };
 
   if (loading) {
@@ -229,18 +248,15 @@ export const RatingDetail = () => {
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-2xl font-bold text-blue-900">
-                    {aggregatedRatings.overall.toFixed(1)} / 6.0
+                    {formatRating(aggregatedRatings.overall)} / 6.0
                   </h3>
                   <p className="text-blue-700">
-                    Average rating from {aggregatedRatings.raterCount} {aggregatedRatings.raterCount === 1 ? 'rater' : 'raters'}
+                    Average rating from {aggregatedRatings.raterCount}{" "}
+                    {aggregatedRatings.raterCount === 1 ? "rater" : "raters"}
                   </p>
                 </div>
                 <div className="text-right">
-                  <Stars
-                    value={aggregatedRatings.overall}
-                    max={6}
-                    size="lg"
-                  />
+                  <Stars value={aggregatedRatings.overall} max={6} size="lg" />
                 </div>
               </div>
             </div>
@@ -261,7 +277,7 @@ export const RatingDetail = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               <div>
                 <label className="text-sm font-medium text-gray-500">
-                  Critical Thinking Skill
+                  Analytical Thinking Skill
                 </label>
                 <div className="mt-1">
                   <Stars
@@ -270,7 +286,7 @@ export const RatingDetail = () => {
                     size="lg"
                   />
                   <p className="text-sm text-gray-600 mt-1">
-                    {aggregatedRatings.criticalThinking.toFixed(1)} / 6.0
+                    {formatRating(aggregatedRatings.criticalThinking)} / 6.0
                   </p>
                 </div>
               </div>
@@ -280,13 +296,13 @@ export const RatingDetail = () => {
                   Leadership Skill
                 </label>
                 <div className="mt-1">
-                  <Stars 
-                    value={aggregatedRatings.leadershipSkill} 
-                    max={6} 
-                    size="lg" 
+                  <Stars
+                    value={aggregatedRatings.leadershipSkill}
+                    max={6}
+                    size="lg"
                   />
                   <p className="text-sm text-gray-600 mt-1">
-                    {aggregatedRatings.leadershipSkill.toFixed(1)} / 6.0
+                    {formatRating(aggregatedRatings.leadershipSkill)} / 6.0
                   </p>
                 </div>
               </div>
@@ -296,13 +312,13 @@ export const RatingDetail = () => {
                   Motivation Skill
                 </label>
                 <div className="mt-1">
-                  <Stars 
-                    value={aggregatedRatings.motivationSkill} 
-                    max={6} 
-                    size="lg" 
+                  <Stars
+                    value={aggregatedRatings.motivationSkill}
+                    max={6}
+                    size="lg"
                   />
                   <p className="text-sm text-gray-600 mt-1">
-                    {aggregatedRatings.motivationSkill.toFixed(1)} / 6.0
+                    {formatRating(aggregatedRatings.motivationSkill)} / 6.0
                   </p>
                 </div>
               </div>
@@ -318,7 +334,7 @@ export const RatingDetail = () => {
                     size="lg"
                   />
                   <p className="text-sm text-gray-600 mt-1">
-                    {aggregatedRatings.professionalSkill.toFixed(1)} / 6.0
+                    {formatRating(aggregatedRatings.professionalSkill)} / 6.0
                   </p>
                 </div>
               </div>
@@ -328,20 +344,20 @@ export const RatingDetail = () => {
                   Team Skill
                 </label>
                 <div className="mt-1">
-                  <Stars 
-                    value={aggregatedRatings.teamSkill} 
-                    max={6} 
-                    size="lg" 
+                  <Stars
+                    value={aggregatedRatings.teamSkill}
+                    max={6}
+                    size="lg"
                   />
                   <p className="text-sm text-gray-600 mt-1">
-                    {aggregatedRatings.teamSkill.toFixed(1)} / 6.0
+                    {formatRating(aggregatedRatings.teamSkill)} / 6.0
                   </p>
                 </div>
               </div>
 
               <div>
                 <label className="text-sm font-medium text-gray-500">
-                  Company Person
+                  Work Enviroment
                 </label>
                 <div className="mt-1">
                   <Stars
@@ -350,7 +366,7 @@ export const RatingDetail = () => {
                     size="lg"
                   />
                   <p className="text-sm text-gray-600 mt-1">
-                    {aggregatedRatings.companyPerson.toFixed(1)} / 6.0
+                    {formatRating(aggregatedRatings.companyPerson)} / 6.0
                   </p>
                 </div>
               </div>
@@ -358,60 +374,6 @@ export const RatingDetail = () => {
           </CardContent>
         </Card>
       )}
-
-      {/* Additional Information */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center">
-            <Users className="h-5 w-5 mr-2 text-primary" />
-            Additional Information
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {aggregatedRatings && (
-              <div>
-                <label className="text-sm font-medium text-gray-500">
-                  Company Person Rating (Average)
-                </label>
-                <div className="mt-1">
-                  <Stars 
-                    value={aggregatedRatings.companyPerson} 
-                    max={6} 
-                    size="lg" 
-                  />
-                  <p className="text-sm text-gray-600 mt-1">
-                    {aggregatedRatings.companyPerson.toFixed(1)} / 6.0
-                  </p>
-                </div>
-              </div>
-            )}
-            <div>
-              <label className="text-sm font-medium text-gray-500">
-                Same School
-              </label>
-              <p className="text-lg font-semibold text-gray-900">
-                {rating.same_school === "yes" ? (
-                  <span className="flex items-center text-green-600">
-                    <CheckCircle className="h-5 w-5 mr-1" />
-                    Yes
-                  </span>
-                ) : (
-                  <span className="text-red-600">No</span>
-                )}
-              </p>
-            </div>
-            <div>
-              <label className="text-sm font-medium text-gray-500">
-                Minority Group
-              </label>
-              <p className="text-lg font-semibold text-gray-900">
-                {rating.check_minority_group || "Not specified"}
-              </p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
 
       {/* Individual Ratings Breakdown */}
       {allStudentRatings.length > 1 && (
@@ -429,11 +391,17 @@ export const RatingDetail = () => {
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     <div>
                       <label className="text-sm font-medium text-gray-500">
-                        Critical Thinking
+                        Analytical Thinking
                       </label>
                       <div className="flex items-center space-x-2">
-                        <Stars value={individualRating.critical_thinking_skill || 0} max={6} size="sm" />
-                        <span className="text-sm">{individualRating.critical_thinking_skill || 0}</span>
+                        <Stars
+                          value={individualRating.critical_thinking_skill || 0}
+                          max={6}
+                          size="sm"
+                        />
+                        <span className="text-sm">
+                          {individualRating.critical_thinking_skill || 0}
+                        </span>
                       </div>
                     </div>
                     <div>
@@ -441,8 +409,14 @@ export const RatingDetail = () => {
                         Professional Skill
                       </label>
                       <div className="flex items-center space-x-2">
-                        <Stars value={individualRating.professional_skill || 0} max={6} size="sm" />
-                        <span className="text-sm">{individualRating.professional_skill || 0}</span>
+                        <Stars
+                          value={individualRating.professional_skill || 0}
+                          max={6}
+                          size="sm"
+                        />
+                        <span className="text-sm">
+                          {individualRating.professional_skill || 0}
+                        </span>
                       </div>
                     </div>
                     <div>
@@ -450,8 +424,14 @@ export const RatingDetail = () => {
                         Team Skill
                       </label>
                       <div className="flex items-center space-x-2">
-                        <Stars value={individualRating.team_skill || 0} max={6} size="sm" />
-                        <span className="text-sm">{individualRating.team_skill || 0}</span>
+                        <Stars
+                          value={individualRating.team_skill || 0}
+                          max={6}
+                          size="sm"
+                        />
+                        <span className="text-sm">
+                          {individualRating.team_skill || 0}
+                        </span>
                       </div>
                     </div>
                     <div>
@@ -459,8 +439,14 @@ export const RatingDetail = () => {
                         Motivation Skill
                       </label>
                       <div className="flex items-center space-x-2">
-                        <Stars value={individualRating.motivation_skill || 0} max={6} size="sm" />
-                        <span className="text-sm">{individualRating.motivation_skill || 0}</span>
+                        <Stars
+                          value={individualRating.motivation_skill || 0}
+                          max={6}
+                          size="sm"
+                        />
+                        <span className="text-sm">
+                          {individualRating.motivation_skill || 0}
+                        </span>
                       </div>
                     </div>
                     <div>
@@ -468,23 +454,35 @@ export const RatingDetail = () => {
                         Leadership Skill
                       </label>
                       <div className="flex items-center space-x-2">
-                        <Stars value={individualRating.leadership_skill || 0} max={6} size="sm" />
-                        <span className="text-sm">{individualRating.leadership_skill || 0}</span>
+                        <Stars
+                          value={individualRating.leadership_skill || 0}
+                          max={6}
+                          size="sm"
+                        />
+                        <span className="text-sm">
+                          {individualRating.leadership_skill || 0}
+                        </span>
                       </div>
                     </div>
                     <div>
                       <label className="text-sm font-medium text-gray-500">
-                        Company Person
+                        Work Enviroment
                       </label>
                       <div className="flex items-center space-x-2">
-                        <Stars value={individualRating.company_person || 0} max={6} size="sm" />
-                        <span className="text-sm">{individualRating.company_person || 0}</span>
+                        <Stars
+                          value={individualRating.company_person || 0}
+                          max={6}
+                          size="sm"
+                        />
+                        <span className="text-sm">
+                          {individualRating.company_person || 0}
+                        </span>
                       </div>
                     </div>
                   </div>
                   <div className="mt-2 text-xs text-gray-500">
-                    Rating ID: {individualRating.ranking_user_id} | 
-                    Created: {new Date(individualRating.createtime).toLocaleDateString()}
+                    Rating ID: {individualRating.ranking_user_id} | Created:{" "}
+                    {new Date(individualRating.createtime).toLocaleDateString()}
                   </div>
                 </div>
               ))}
