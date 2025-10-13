@@ -385,7 +385,8 @@ export const RankUpdateOne: React.FC = () => {
           }}
           options={[
             { value: "no", label: "No" },
-            { value: "yes", label: "Yes" }
+            { value: "yes", label: "Yes" },
+            { value: "not_sure", label: "I'm not sure" }
           ]}
           error={errors.samename}
         />
@@ -507,7 +508,7 @@ export const RankUpdateOne: React.FC = () => {
 
     if (!firstname) newErrors.firstname = "Please enter first name";
     if (!lastname) newErrors.lastname = "Please enter last name";
-    if (!samename) newErrors.samename = "Please indicate if there's another person with the same name";
+    // samename is now optional - no validation required
     if (!school_id) newErrors.school_id = "Please select school";
     if (!selectedDegreeId) newErrors.degree_id = "Please select degree";
     if (!year) newErrors.year = "Please select class year";
@@ -520,7 +521,7 @@ export const RankUpdateOne: React.FC = () => {
 
     localStorage.setItem('f_name', firstname);
     localStorage.setItem('l_name', lastname);
-    localStorage.setItem('s_name', samename);
+    localStorage.setItem('s_name', samename || "N/A");
     localStorage.setItem('school_id', JSON.stringify(school_id));
     localStorage.setItem('degree_id', JSON.stringify(selectedDegreeId));
     localStorage.setItem('year', year);
