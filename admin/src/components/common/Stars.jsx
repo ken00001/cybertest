@@ -33,7 +33,7 @@ export const Stars = ({
   const colorClasses = {
     yellow: "text-yellow-400 fill-current",
     green: "text-green-500 fill-current",
-    orange: "text-orange-500 fill-current",
+    orange: "text-yellow-500 fill-current",
     red: "text-red-500 fill-current",
     gray: "text-gray-300",
   };

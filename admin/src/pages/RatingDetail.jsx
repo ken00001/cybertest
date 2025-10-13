@@ -109,7 +109,7 @@ export const RatingDetail = () => {
                 } else if (percentile <= 80) {
                   setStudentStatus({
                     label: "Average Student",
-                    color: "bg-orange-100 text-orange-700",
+                    color: "bg-yellow-100 text-yellow-800",
                   });
                 } else {
                   setStudentStatus({

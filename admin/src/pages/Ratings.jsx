@@ -52,9 +52,9 @@ export const Ratings = () => {
 
     const percentile = ((currentIndex + 1) / totalRatings) * 100;
 
-    // Top 20% = green, middle 60% = orange, bottom 20% = red
+    // Top 20% = green, middle 60% = yellow, bottom 20% = red
     if (percentile <= 20) return "text-green-500";
-    if (percentile <= 80) return "text-orange-500";
+    if (percentile <= 80) return "text-yellow-500";
     return "text-red-500";
   };
 
@@ -69,16 +69,18 @@ export const Ratings = () => {
 
     const percentile = ((currentIndex + 1) / totalRatings) * 100;
 
-    // Top 20% = green, middle 60% = orange, bottom 20% = red
+    // Top 20% = green, middle 60% = yellow, bottom 20% = red
     if (percentile <= 20) return "green";
-    if (percentile <= 80) return "orange";
+    if (percentile <= 80) return "yellow";
     return "red";
   };
 
   // Helper function to format rating with max 2 decimal places
   const formatRating = (rating) => {
     const rounded = Math.round(rating * 100) / 100;
-    return rounded % 1 === 0 ? rounded.toString() : rounded.toFixed(2).replace(/\.?0+$/, '');
+    return rounded % 1 === 0
+      ? rounded.toString()
+      : rounded.toFixed(2).replace(/\.?0+$/, "");
   };
 
   const renderStars = (rating, totalRatings) => {
