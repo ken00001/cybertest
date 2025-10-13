@@ -76,10 +76,7 @@ export const Header = ({ onMenuToggle }) => {
             </div>
             <div className="block text-left">
               <p className="text-base font-medium text-gray-900">
-                {user?.name || user?.f_name || "Admin User"}
-              </p>
-              <p className="text-sm text-gray-500">
-                {user?.email || "admin@popyl.com"}
+                {user?.name || user?.f_name || "Ehud"}
               </p>
             </div>
             <ChevronDown className="h-4 w-4 text-gray-400" />
