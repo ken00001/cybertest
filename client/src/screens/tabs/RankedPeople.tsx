@@ -161,7 +161,7 @@ export const RankedPeople: React.FC = () => {
                     title={`${person.first_name} ${person.last_name}`}
                     onClick={() => navigate(`/rankupdateOne/${person.ranking_user_id}`)}
                     size="sm"
-                    className='px-2'
+                    className='px-2 text-xs'
                     fullWidth
                   />
                 </Link>
