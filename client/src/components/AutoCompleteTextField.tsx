@@ -344,9 +344,6 @@ const AutoCompleteTextField = forwardRef<HTMLInputElement, AutoCompleteTextField
                       onClick={() => handleSuggestionClick(student)}
                     >
                       <div className="font-medium">{fullName}</div>
-                      <div className={`text-xs ${isHighlighted ? 'text-gray-200' : 'text-gray-500'}`}>
-                        Previously rated student
-                      </div>
                     </div>
                   );
                 })
