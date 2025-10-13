@@ -1,5 +1,5 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { hooks } from "../hooks";
 import Button from "./Button";
 
@@ -9,11 +9,24 @@ interface AppHeaderProps {
 
 export const AppHeader: React.FC<AppHeaderProps> = ({ showLogOff = true }) => {
   const navigate = hooks.useNavigate();
+  const location = useLocation();
 
   const handleLogOut = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("userid");
     navigate("/");
+  };
+
+  // Determine which button should be active based on current path
+  const isActive = (path: string) => {
+    if (path === "/rank-now") {
+      // Active for rank-now and all rating pages
+      return location.pathname === "/rank-now" || 
+             location.pathname === "/ranknow-two" ||
+             location.pathname.startsWith("/rankupdateOne/") ||
+             location.pathname.startsWith("/rankupdatefinal/");
+    }
+    return location.pathname === path;
   };
 
   return (
@@ -49,7 +62,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ showLogOff = true }) => {
         <div className="grid grid-cols-2 gap-2">
           <Button
             title="Rate Now"
-            variant="fill"
+            variant={isActive("/rank-now") ? "outline" : "fill"}
             onClick={() => navigate("/rank-now")}
             size="sm"
             fullWidth
@@ -58,21 +71,21 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ showLogOff = true }) => {
             title="People Rated"
             onClick={() => navigate("/ranked-people")}
             size="sm"
-            variant="fill"
+            variant={isActive("/ranked-people") ? "outline" : "fill"}
             fullWidth
           />
           <Button
             title="FAQ"
             onClick={() => navigate("/faq")}
             size="sm"
-            variant="fill"
+            variant={isActive("/faq") ? "outline" : "fill"}
             fullWidth
           />
           <Button
             title="My Rating"
             onClick={() => navigate("/my-rating")}
             size="sm"
-            variant="fill"
+            variant={isActive("/my-rating") ? "outline" : "fill"}
             fullWidth
           />
         </div>
