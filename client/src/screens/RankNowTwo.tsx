@@ -56,7 +56,6 @@ export const RankNowTwo: React.FC = () => {
   const [ratingFive, setRatingFive] = useState(3);
   const [ratingSix, setRatingSix] = useState(3);
   const [ratingSeven, setRatingSeven] = useState(3);
-  const [minoritygroup, setMinoritygroup] = useState<string>('');
 
   const first_name = localStorage.getItem('f_name');
   const last_name = localStorage.getItem('l_name');
@@ -68,11 +67,6 @@ export const RankNowTwo: React.FC = () => {
   const user_id = localStorage.getItem('userid');
 
   const handledata = async () => {
-    // Validate that minority group question is answered
-    if (!minoritygroup) {
-      alert('Please answer the question about minority group status before submitting your rating.');
-      return;
-    }
 
     const formData = {
       user_id,
@@ -90,7 +84,6 @@ export const RankNowTwo: React.FC = () => {
       ratingFive,
       ratingSix,
       ratingSeven,
-      minoritygroup,
     };
 
     try {
@@ -207,47 +200,17 @@ export const RankNowTwo: React.FC = () => {
           />
         </Card>
 
-        <Card padding='lg' className='mb-6'>
-          <div className='mb-4'>
-            <h2 className='font-league-spartan text-xl font-bold text-primary mb-2'>
-              Is this person part of a minority group?
-            </h2>
-            <p className='text-gray-600 text-sm leading-relaxed'>
-              Are they a person of color, foreign student, lgbtq+ or other minority? To understand more on why we ask this question please check our FAQ.
-            </p>
-          </div>
-          <div className='mb-4'>
-            <Select
-              placeholder="Select an option"
-              value={minoritygroup}
-              onChange={(value) => setMinoritygroup(String(value))}
-              options={[
-                { value: "no", label: "No" },
-                { value: "yes", label: "Yes" },
-                { value: "not_sure", label: "I'm not sure" }
-              ]}
-            />
-          </div>
-        </Card>
       </>
     );
   };
 
 
   const renderButton = (): JSX.Element => {
-    // Check if minority group question is answered
-    const isFormValid = minoritygroup && minoritygroup.trim() !== '';
-    
     return (
       <Button
         title='Rate Next'
         fullWidth
         onClick={() => handledata()}
-        disabled={!isFormValid}
-        style={{
-          opacity: isFormValid ? 1 : 0.5,
-          cursor: isFormValid ? 'pointer' : 'not-allowed'
-        }}
       />
     );
   };

@@ -69,12 +69,6 @@ export const FAQ: React.FC = () => {
               </p>
             </div>
 
-            <div>
-              <h3 className='text-lg font-semibold text-gray-800 mb-2'>6. Why do you ask about minority status, and will it affect my rating?</h3>
-              <p className='text-gray-700 leading-relaxed'>
-                Research shows peer ratings can sometimes contain bias against minority groups. We collect this information only to detect and correct for possible bias using statistical models. Being a minority (or not) does not automatically raise or lower your score.
-              </p>
-            </div>
           </div>
 
           <div className='mt-8 p-4 rounded-lg'>

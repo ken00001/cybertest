@@ -277,9 +277,6 @@ export const RankUpdateOne: React.FC = () => {
             if (student.want_this_student) {
               localStorage.setItem('ratingSeven', student.want_this_student.toString());
             }
-            if (student.check_minority_group) {
-              localStorage.setItem('minoritygroup', student.check_minority_group.toString());
-            }
             
             // Clear any existing errors for populated fields
             setErrors((prevErrors) => ({
@@ -353,9 +350,6 @@ export const RankUpdateOne: React.FC = () => {
             }
             if (student.want_this_student) {
               localStorage.setItem('ratingSeven', student.want_this_student.toString());
-            }
-            if (student.check_minority_group) {
-              localStorage.setItem('minoritygroup', student.check_minority_group.toString());
             }
             
             // Clear any existing errors for populated fields
