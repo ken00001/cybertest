@@ -1,17 +1,8 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  Menu,
-  Bell,
-  Search,
-  User,
-  ChevronDown,
-  Settings,
-  LogOut,
-} from "lucide-react";
+import { Menu, User, ChevronDown, Settings, LogOut } from "lucide-react";
 import { Button } from "../common/Button";
 import { useAuth } from "../../contexts/AuthContext";
-import { cn } from "../../utils/cn";
 
 export const Header = ({ onMenuToggle }) => {
   const navigate = useNavigate();
