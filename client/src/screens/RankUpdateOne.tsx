@@ -242,9 +242,8 @@ export const RankUpdateOne: React.FC = () => {
             setLastname(student.last_name);
             
             // Populate additional fields if available
-            if (student.same_school) {
-              setSameschool(student.same_school);
-            }
+            // Default to "No" for "do you know them" question for previously rated students
+            setSameschool("no");
             if (student.same_name) {
               setSamename(student.same_name);
             }
@@ -283,7 +282,7 @@ export const RankUpdateOne: React.FC = () => {
               ...prevErrors,
               firstname: '',
               lastname: '',
-              sameschool: student.same_school ? '' : prevErrors.sameschool,
+              sameschool: '',
               samename: student.same_name ? '' : prevErrors.samename,
               year: student.class_year ? '' : prevErrors.year,
               degree_id: student.degree_id ? '' : prevErrors.degree_id,
@@ -316,9 +315,8 @@ export const RankUpdateOne: React.FC = () => {
             setLastname(student.last_name);
             
             // Populate additional fields if available
-            if (student.same_school) {
-              setSameschool(student.same_school);
-            }
+            // Default to "No" for "do you know them" question for previously rated students
+            setSameschool("no");
             if (student.same_name) {
               setSamename(student.same_name);
             }
@@ -357,7 +355,7 @@ export const RankUpdateOne: React.FC = () => {
               ...prevErrors,
               firstname: '',
               lastname: '',
-              sameschool: student.same_school ? '' : prevErrors.sameschool,
+              sameschool: '',
               samename: student.same_name ? '' : prevErrors.samename,
               year: student.class_year ? '' : prevErrors.year,
               degree_id: student.degree_id ? '' : prevErrors.degree_id,
