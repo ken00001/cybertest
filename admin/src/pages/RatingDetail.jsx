@@ -1,6 +1,14 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { ArrowLeft, User, Users, School, Star, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  ArrowLeft,
+  User,
+  Users,
+  School,
+  Star,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 import {
   Card,
   CardContent,
@@ -21,6 +29,7 @@ export const RatingDetail = () => {
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [studentStatus, setStudentStatus] = useState(null);
 
   useEffect(() => {
     const fetchRatingDetail = async () => {
@@ -51,6 +60,67 @@ export const RatingDetail = () => {
 
             setAllStudentRatings(studentRatings);
             calculateAggregatedRatings(studentRatings);
+
+            // Compute student's status relative to all students (top/middle/bottom)
+            try {
+              const allRatings = allRatingsResponse.data || [];
+              // Group by student key as used in Ratings page
+              const groups = {};
+              allRatings.forEach((r) => {
+                const key = `${r.first_name}_${r.last_name}_${r.school_id}_${r.degree_id}_${r.class_year}`;
+                if (!groups[key]) {
+                  groups[key] = [];
+                }
+                groups[key].push(r);
+              });
+
+              const aggregated = Object.entries(groups).map(
+                ([key, ratings]) => {
+                  const raterCount = ratings.length;
+                  const totalSkills = ratings.reduce((sum, rr) => {
+                    const skills = [
+                      rr.critical_thinking_skill || 0,
+                      rr.professional_skill || 0,
+                      rr.team_skill || 0,
+                      rr.motivation_skill || 0,
+                      rr.leadership_skill || 0,
+                      rr.company_person || 0,
+                    ];
+                    return sum + skills.reduce((s, sk) => s + sk, 0);
+                  }, 0);
+                  const avgOverall =
+                    raterCount > 0 ? totalSkills / (raterCount * 6) : 0;
+                  return { key, avgOverall };
+                }
+              );
+
+              // Sort desc by average
+              aggregated.sort((a, b) => b.avgOverall - a.avgOverall);
+
+              const targetKey = `${response.data.first_name}_${response.data.last_name}_${response.data.school_id}_${response.data.degree_id}_${response.data.class_year}`;
+              const idx = aggregated.findIndex((s) => s.key === targetKey);
+              if (idx !== -1 && aggregated.length > 0) {
+                const percentile = ((idx + 1) / aggregated.length) * 100;
+                if (percentile <= 20) {
+                  setStudentStatus({
+                    label: "Top Student",
+                    color: "bg-green-100 text-green-700",
+                  });
+                } else if (percentile <= 80) {
+                  setStudentStatus({
+                    label: "Average Student",
+                    color: "bg-orange-100 text-orange-700",
+                  });
+                } else {
+                  setStudentStatus({
+                    label: "Low Ranking Student",
+                    color: "bg-red-100 text-red-700",
+                  });
+                }
+              }
+            } catch (e) {
+              console.error("Error computing student status:", e);
+            }
           }
         } else {
           navigate("/ratings");
@@ -204,9 +274,18 @@ export const RatingDetail = () => {
                 <label className="text-sm font-medium text-gray-500">
                   Last Name
                 </label>
-                <p className="text-lg font-semibold text-gray-900">
-                  {rating.last_name || "N/A"}
-                </p>
+                <div className="flex items-center space-x-3">
+                  <p className="text-lg font-semibold text-gray-900">
+                    {rating.last_name || "N/A"}
+                  </p>
+                  {studentStatus && (
+                    <span
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded text-xs font-medium ${studentStatus.color}`}
+                    >
+                      {studentStatus.label}
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
           </CardContent>
@@ -397,7 +476,8 @@ export const RatingDetail = () => {
             <CardTitle className="flex items-center justify-between">
               <div className="flex items-center">
                 <Users className="h-5 w-5 mr-2 text-primary" />
-                Individual Ratings Breakdown ({allStudentRatings.length} ratings)
+                Individual Ratings Breakdown ({allStudentRatings.length}{" "}
+                ratings)
               </div>
               <div className="flex items-center space-x-2">
                 <label className="text-sm font-medium text-gray-700">
@@ -405,16 +485,16 @@ export const RatingDetail = () => {
                 </label>
                 <select
                   value={itemsPerPage}
-                  onChange={(e) => handleItemsPerPageChange(Number(e.target.value))}
+                  onChange={(e) =>
+                    handleItemsPerPageChange(Number(e.target.value))
+                  }
                   className="border border-gray-300 rounded-md px-2 py-1 text-sm"
                 >
                   <option value={5}>5</option>
                   <option value={10}>10</option>
                   <option value={25}>25</option>
                 </select>
-                <span className="text-sm text-gray-500">
-                  per page
-                </span>
+                <span className="text-sm text-gray-500">per page</span>
               </div>
             </CardTitle>
           </CardHeader>
@@ -521,12 +601,14 @@ export const RatingDetail = () => {
                 </div>
               ))}
             </div>
-            
+
             {/* Pagination Controls */}
             {totalPages > 1 && (
               <div className="flex items-center justify-between mt-6 pt-4 border-t border-gray-200">
                 <div className="text-sm text-gray-700">
-                  Showing {startIndex + 1} to {Math.min(endIndex, allStudentRatings.length)} of {allStudentRatings.length} ratings
+                  Showing {startIndex + 1} to{" "}
+                  {Math.min(endIndex, allStudentRatings.length)} of{" "}
+                  {allStudentRatings.length} ratings
                 </div>
                 <div className="flex items-center space-x-2">
                   <button
@@ -537,23 +619,25 @@ export const RatingDetail = () => {
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
-                  
+
                   <div className="flex items-center space-x-1">
-                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                      <button
-                        key={page}
-                        onClick={() => handlePageChange(page)}
-                        className={`px-3 py-1 text-sm border rounded-md ${
-                          currentPage === page
-                            ? 'bg-primary text-white border-primary'
-                            : 'border-gray-300 hover:bg-gray-50'
-                        }`}
-                      >
-                        {page}
-                      </button>
-                    ))}
+                    {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                      (page) => (
+                        <button
+                          key={page}
+                          onClick={() => handlePageChange(page)}
+                          className={`px-3 py-1 text-sm border rounded-md ${
+                            currentPage === page
+                              ? "bg-primary text-white border-primary"
+                              : "border-gray-300 hover:bg-gray-50"
+                          }`}
+                        >
+                          {page}
+                        </button>
+                      )
+                    )}
                   </div>
-                  
+
                   <button
                     onClick={() => handlePageChange(currentPage + 1)}
                     disabled={currentPage === totalPages}
