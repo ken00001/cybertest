@@ -62,31 +62,35 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ showLogOff = true }) => {
         <div className="grid grid-cols-2 gap-2">
           <Button
             title="Rate Now"
-            variant={isActive("/rank-now") ? "outline" : "fill"}
+            variant="fill"
             onClick={() => navigate("/rank-now")}
             size="sm"
             fullWidth
+            style={{ opacity: isActive("/rank-now") ? 0.7 : 1 }}
           />
           <Button
             title="People Rated"
             onClick={() => navigate("/ranked-people")}
             size="sm"
-            variant={isActive("/ranked-people") ? "outline" : "fill"}
+            variant="fill"
             fullWidth
+            style={{ opacity: isActive("/ranked-people") ? 0.7 : 1 }}
           />
           <Button
             title="FAQ"
             onClick={() => navigate("/faq")}
             size="sm"
-            variant={isActive("/faq") ? "outline" : "fill"}
+            variant="fill"
             fullWidth
+            style={{ opacity: isActive("/faq") ? 0.7 : 1 }}
           />
           <Button
             title="My Rating"
             onClick={() => navigate("/my-rating")}
             size="sm"
-            variant={isActive("/my-rating") ? "outline" : "fill"}
+            variant="fill"
             fullWidth
+            style={{ opacity: isActive("/my-rating") ? 0.7 : 1 }}
           />
         </div>
       </div>
