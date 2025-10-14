@@ -413,7 +413,7 @@ const ranknow = async (request, response) => {
             ratingFive,
             ratingSix,
             ratingSeven,
-            minoritygroup,
+            minoritygroup || 'N/A', // Default to 'N/A' if minoritygroup is not provided
           ];
 
           executeQuery(query, values, async (err, result) => {
@@ -587,7 +587,7 @@ const updateRanking = async (request, response) => {
     ratingFive,
     ratingSix,
     ratingSeven,
-    minoritygroup,
+    minoritygroup || 'N/A', // Default to 'N/A' if minoritygroup is not provided
     user_id,
     ranking_user_id,
   ];
