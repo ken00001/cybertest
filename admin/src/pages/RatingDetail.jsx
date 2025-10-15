@@ -502,97 +502,111 @@ export const RatingDetail = () => {
             <div className="space-y-4">
               {paginatedRatings.map((individualRating, index) => (
                 <div key={index} className="border rounded-lg p-4 bg-gray-50">
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <div>
-                      <label className="text-sm font-medium text-gray-500">
-                        Analytical Thinking
-                      </label>
-                      <div className="flex items-center space-x-2">
-                        <Stars
-                          value={individualRating.critical_thinking_skill || 0}
-                          max={6}
-                          size="sm"
-                        />
-                        <span className="text-sm">
-                          {individualRating.critical_thinking_skill || 0}
-                        </span>
+                  <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    <div className="col-span-1 md:col-span-2 lg:col-span-3 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      <div>
+                        <label className="text-sm font-medium text-gray-500">
+                          Analytical Thinking
+                        </label>
+                        <div className="flex items-center space-x-2">
+                          <Stars
+                            value={
+                              individualRating.critical_thinking_skill || 0
+                            }
+                            max={6}
+                            size="sm"
+                          />
+                          <span className="text-sm">
+                            {individualRating.critical_thinking_skill || 0}
+                          </span>
+                        </div>
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium text-gray-500">
+                          Professional Skill
+                        </label>
+                        <div className="flex items-center space-x-2">
+                          <Stars
+                            value={individualRating.professional_skill || 0}
+                            max={6}
+                            size="sm"
+                          />
+                          <span className="text-sm">
+                            {individualRating.professional_skill || 0}
+                          </span>
+                        </div>
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium text-gray-500">
+                          Team Skill
+                        </label>
+                        <div className="flex items-center space-x-2">
+                          <Stars
+                            value={individualRating.team_skill || 0}
+                            max={6}
+                            size="sm"
+                          />
+                          <span className="text-sm">
+                            {individualRating.team_skill || 0}
+                          </span>
+                        </div>
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium text-gray-500">
+                          Motivation Skill
+                        </label>
+                        <div className="flex items-center space-x-2">
+                          <Stars
+                            value={individualRating.motivation_skill || 0}
+                            max={6}
+                            size="sm"
+                          />
+                          <span className="text-sm">
+                            {individualRating.motivation_skill || 0}
+                          </span>
+                        </div>
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium text-gray-500">
+                          Leadership Skill
+                        </label>
+                        <div className="flex items-center space-x-2">
+                          <Stars
+                            value={individualRating.leadership_skill || 0}
+                            max={6}
+                            size="sm"
+                          />
+                          <span className="text-sm">
+                            {individualRating.leadership_skill || 0}
+                          </span>
+                        </div>
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium text-gray-500">
+                          Work Enviroment
+                        </label>
+                        <div className="flex items-center space-x-2">
+                          <Stars
+                            value={individualRating.company_person || 0}
+                            max={6}
+                            size="sm"
+                          />
+                          <span className="text-sm">
+                            {individualRating.company_person || 0}
+                          </span>
+                        </div>
                       </div>
                     </div>
-                    <div>
-                      <label className="text-sm font-medium text-gray-500">
-                        Professional Skill
-                      </label>
-                      <div className="flex items-center space-x-2">
-                        <Stars
-                          value={individualRating.professional_skill || 0}
-                          max={6}
-                          size="sm"
-                        />
-                        <span className="text-sm">
-                          {individualRating.professional_skill || 0}
-                        </span>
+                    {individualRating.feedback && (
+                      <div>
+                        <label className="text-sm font-medium text-gray-500">
+                          Feedback
+                        </label>
+                        <p className="text-sm text-gray-800 italic break-words">
+                          {individualRating.feedback}
+                        </p>
                       </div>
-                    </div>
-                    <div>
-                      <label className="text-sm font-medium text-gray-500">
-                        Team Skill
-                      </label>
-                      <div className="flex items-center space-x-2">
-                        <Stars
-                          value={individualRating.team_skill || 0}
-                          max={6}
-                          size="sm"
-                        />
-                        <span className="text-sm">
-                          {individualRating.team_skill || 0}
-                        </span>
-                      </div>
-                    </div>
-                    <div>
-                      <label className="text-sm font-medium text-gray-500">
-                        Motivation Skill
-                      </label>
-                      <div className="flex items-center space-x-2">
-                        <Stars
-                          value={individualRating.motivation_skill || 0}
-                          max={6}
-                          size="sm"
-                        />
-                        <span className="text-sm">
-                          {individualRating.motivation_skill || 0}
-                        </span>
-                      </div>
-                    </div>
-                    <div>
-                      <label className="text-sm font-medium text-gray-500">
-                        Leadership Skill
-                      </label>
-                      <div className="flex items-center space-x-2">
-                        <Stars
-                          value={individualRating.leadership_skill || 0}
-                          max={6}
-                          size="sm"
-                        />
-                        <span className="text-sm">
-                          {individualRating.leadership_skill || 0}
-                        </span>
-                      </div>
-                    </div>
-                    <div>
-                      <label className="text-sm font-medium text-gray-500">
-                        Work Enviroment
-                      </label>
-                      <div className="flex items-center space-x-2">
-                        <Stars
-                          value={individualRating.company_person || 0}
-                          max={6}
-                          size="sm"
-                        />
-                        <span className="text-sm">
-                          {individualRating.company_person || 0}
-                        </span>
-                      </div>
-                    </div>
+                    )}
                   </div>
                   <div className="mt-2 text-xs text-gray-500">
                     Rating ID: {individualRating.ranking_user_id} | Created:{" "}
