@@ -320,6 +320,7 @@ const ranknow = async (request, response) => {
     ratingSix,
     ratingSeven,
     minoritygroup,
+    feedback,
   } = request.body;
 
   try {
@@ -391,8 +392,8 @@ const ranknow = async (request, response) => {
                     INSERT INTO ranking_master (
                         user_id, school_id, degree_id, degree, first_name, last_name, ranking_yourself, class_year, same_school, same_name,
                         critical_thinking_skill, professional_skill, team_skill, motivation_skill, leadership_skill, company_person,
-                        want_this_student, check_minority_group, delete_flag, createtime, updatetime
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, NOW(), NOW())
+                        want_this_student, check_minority_group, feedback, delete_flag, createtime, updatetime
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, NOW(), NOW())
                 `;
 
           const values = [
@@ -414,6 +415,7 @@ const ranknow = async (request, response) => {
             ratingSix,
             ratingSeven,
             minoritygroup || 'N/A', // Default to 'N/A' if minoritygroup is not provided
+            feedback || '', // Default to empty string if feedback is not provided
           ];
 
           executeQuery(query, values, async (err, result) => {
@@ -481,7 +483,8 @@ const getRankingDetails = async (request, response) => {
     rm.leadership_skill, 
     rm.company_person, 
     rm.want_this_student, 
-    rm.check_minority_group, 
+    rm.check_minority_group,
+    rm.feedback,
     sm.school_name,
     dm.degree_name
   FROM 
@@ -543,6 +546,7 @@ const updateRanking = async (request, response) => {
     ratingSix,
     ratingSeven,
     minoritygroup,
+    feedback,
   } = request.body;
 
   if (!ranking_user_id) {
@@ -568,6 +572,7 @@ const updateRanking = async (request, response) => {
       company_person = ?, 
       want_this_student = ?, 
       check_minority_group = ?, 
+      feedback = ?,
       delete_flag = 0, 
       updatetime = NOW()
   WHERE user_id = ? and ranking_user_id=?
@@ -588,6 +593,7 @@ const updateRanking = async (request, response) => {
     ratingSix,
     ratingSeven,
     minoritygroup || 'N/A', // Default to 'N/A' if minoritygroup is not provided
+    feedback || '', // Default to empty string if feedback is not provided
     user_id,
     ranking_user_id,
   ];

@@ -1,12 +1,12 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import useEmblaCarousel from 'embla-carousel-react';
-import { apiService } from '../../config/api';
+import React, { useState, useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
+import useEmblaCarousel from "embla-carousel-react";
+import { apiService } from "../../config/api";
 
-import { URLS } from '../../config';
-import Button from '../../components/Button';
-import { hooks } from '../../hooks';
-import { components } from '../../components';
+import { URLS } from "../../config";
+import Button from "../../components/Button";
+import { hooks } from "../../hooks";
+import { components } from "../../components";
 import "./RankedPeople.css";
 
 interface Person {
@@ -19,7 +19,7 @@ export const RankedPeople: React.FC = () => {
   const navigate = hooks.useNavigate();
   const { pathname } = useLocation();
 
-  const verifyToken = localStorage.getItem('token');
+  const verifyToken = localStorage.getItem("token");
   if (!verifyToken) {
     navigate("/");
   }
@@ -53,7 +53,7 @@ export const RankedPeople: React.FC = () => {
 
   useEffect(() => {
     if (emblaApi) {
-      emblaApi.on('select', handleSlideChange);
+      emblaApi.on("select", handleSlideChange);
     }
   }, [emblaApi]);
 
@@ -75,55 +75,55 @@ export const RankedPeople: React.FC = () => {
       const categoriesResponse = results[1];
       const bannersResponse = results[2];
 
-      if (coursesResponse.status === 'fulfilled') {
+      if (coursesResponse.status === "fulfilled") {
         setCoursesData(coursesResponse.value.data.courses);
       } else {
-        console.error('Error fetching courses:', coursesResponse.reason);
+        console.error("Error fetching courses:", coursesResponse.reason);
       }
 
-      if (categoriesResponse.status === 'fulfilled') {
+      if (categoriesResponse.status === "fulfilled") {
         setCategoriesData(categoriesResponse.value.data.categories);
       } else {
-        console.error('Error fetching categories:', categoriesResponse.reason);
+        console.error("Error fetching categories:", categoriesResponse.reason);
       }
 
-      if (bannersResponse.status === 'fulfilled') {
+      if (bannersResponse.status === "fulfilled") {
         setBannersData(bannersResponse.value.data.banners);
       } else {
-        console.error('Error fetching banners:', bannersResponse.reason);
+        console.error("Error fetching banners:", bannersResponse.reason);
       }
     } catch (error) {
-      console.error('Unexpected error:', error);
+      console.error("Unexpected error:", error);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    const user_id = localStorage.getItem('userid');
+    const user_id = localStorage.getItem("userid");
 
     const getPeople = async () => {
       if (!user_id) {
-        console.error('No user_id found in localStorage');
+        console.error("No user_id found in localStorage");
         setPeople([]);
         return;
       }
 
       setLoading(true);
       try {
-        console.log('Fetching people for user_id:', user_id);
+        console.log("Fetching people for user_id:", user_id);
         const response = await apiService.getPeople(user_id);
-        console.log('API Response:', response.data);
-        
+        console.log("API Response:", response.data);
+
         if (response.data.success) {
-          console.log('People data:', response.data.people);
+          console.log("People data:", response.data.people);
           setPeople(response.data.people || []);
         } else {
-          console.error('API returned success: false', response.data);
+          console.error("API returned success: false", response.data);
           setPeople([]);
         }
       } catch (error) {
-        console.error('Error fetching people:', error);
+        console.error("Error fetching people:", error);
         setPeople([]);
       } finally {
         setLoading(false);
@@ -135,18 +135,22 @@ export const RankedPeople: React.FC = () => {
 
   const renderTopBlock = (): JSX.Element => {
     return (
-      <div className='flex flex-col gap-6 px-5'>
+      <div className="flex flex-col gap-6 px-5">
         <components.AppHeader />
 
-        <div className='grid grid-cols-2 gap-2'>
+        <div className="grid grid-cols-2 gap-2">
           {loading ? (
             <div className="col-span-2 text-center py-4">
               <div className="text-gray-500">Loading rated people...</div>
             </div>
           ) : people.length === 0 ? (
             <div className="col-span-2 text-center py-4">
-              <div className="text-gray-500">No people have been rated yet.</div>
-              <div className="text-sm text-gray-400 mt-1">Start by rating someone using the "Rate Now" button above.</div>
+              <div className="text-gray-500">
+                No people have been rated yet.
+              </div>
+              <div className="text-sm text-gray-400 mt-1">
+                Start by rating someone using the "Rate Now" button above.
+              </div>
             </div>
           ) : (
             people
@@ -159,9 +163,11 @@ export const RankedPeople: React.FC = () => {
                 >
                   <Button
                     title={`${person.first_name} ${person.last_name}`}
-                    onClick={() => navigate(`/rankupdateOne/${person.ranking_user_id}`)}
+                    onClick={() =>
+                      navigate(`/rankupdateOne/${person.ranking_user_id}`)
+                    }
                     size="sm"
-                    className='px-2 text-xs'
+                    className="px-2 text-xs"
                     fullWidth
                   />
                 </Link>
@@ -173,16 +179,8 @@ export const RankedPeople: React.FC = () => {
   };
 
   const renderContent = (): JSX.Element => {
-    return (
-      <main>
-        {renderTopBlock()}
-      </main>
-    );
+    return <main>{renderTopBlock()}</main>;
   };
 
-  return (
-    <>
-      {renderContent()}
-    </>
-  );
+  return <>{renderContent()}</>;
 };
