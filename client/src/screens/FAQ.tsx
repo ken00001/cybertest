@@ -49,7 +49,7 @@ export const FAQ: React.FC = () => {
             </div>
 
             <div>
-              <h3 className='text-lg font-semibold text-gray-800 mb-2'>3. Can I just give all my friends high scores?</h3>
+              <h3 className='text-lg font-semibold text-gray-800 mb-2'>3. Can I give all my friends high scores?</h3>
               <p className='text-gray-700 leading-relaxed'>
                 No. Ratings must be balanced. If all your scores are too similar, our system may flag and exclude them.
               </p>

@@ -323,6 +323,10 @@ const ranknow = async (request, response) => {
     feedback,
   } = request.body;
 
+  // Normalize samename to prevent duplicates
+  // Treat "not_sure" and empty values as "no" for duplicate checking purposes
+  const normalizedSamename = samename === "not_sure" || !samename ? "no" : samename;
+
   try {
     const checkQuery = `
             SELECT COUNT(*) AS count
@@ -406,7 +410,7 @@ const ranknow = async (request, response) => {
             ranking_yourself,
             class_year,
             sameschool,
-            samename,
+            normalizedSamename,
             ratingOne,
             ratingTwo,
             ratingThree,
@@ -549,6 +553,10 @@ const updateRanking = async (request, response) => {
     feedback,
   } = request.body;
 
+  // Normalize samename to prevent duplicates
+  // Treat "not_sure" and empty values as "no" for duplicate checking purposes
+  const normalizedSamename = samename === "not_sure" || !samename ? "no" : samename;
+
   if (!ranking_user_id) {
     return response.status(200).json({
       success: false,
@@ -584,7 +592,7 @@ const updateRanking = async (request, response) => {
     ranking_yourself,
     class_year,
     sameschool,
-    samename,
+    normalizedSamename,
     ratingOne,
     ratingTwo,
     ratingThree,

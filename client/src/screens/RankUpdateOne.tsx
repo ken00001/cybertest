@@ -244,9 +244,7 @@ export const RankUpdateOne: React.FC = () => {
             // Populate additional fields if available
             // Default to "No" for "do you know them" question for previously rated students
             setSameschool("no");
-            if (student.same_name) {
-              setSamename(student.same_name);
-            }
+            // Don't auto-populate same_name - let each user decide for themselves
             if (student.class_year) {
               setYear(student.class_year);
             }
@@ -317,9 +315,7 @@ export const RankUpdateOne: React.FC = () => {
             // Populate additional fields if available
             // Default to "No" for "do you know them" question for previously rated students
             setSameschool("no");
-            if (student.same_name) {
-              setSamename(student.same_name);
-            }
+            // Don't auto-populate same_name - let each user decide for themselves
             if (student.class_year) {
               setYear(student.class_year);
             }

@@ -303,9 +303,7 @@ export const RankNow: React.FC = () => {
             // Populate additional fields if available
             // Default to "No" for "do you know them" question for previously rated students
             setSameschool("no");
-            if (student.same_name) {
-              setSamename(student.same_name);
-            }
+            // Don't auto-populate same_name - let each user decide for themselves
             if (student.class_year) {
               setYear(student.class_year);
             }
@@ -319,7 +317,6 @@ export const RankNow: React.FC = () => {
               firstname: "",
               lastname: "",
               sameschool: "",
-              samename: student.same_name ? "" : prevErrors.samename,
               year: student.class_year ? "" : prevErrors.year,
               degree_id: student.degree_id ? "" : prevErrors.degree_id,
             }));

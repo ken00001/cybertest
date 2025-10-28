@@ -209,19 +209,14 @@ export const RankNowTwo: React.FC = () => {
 
         <Card padding="lg" className="mb-6">
           <div className="mb-4">
-            <h2 className="font-league-spartan text-xl font-bold text-primary mb-2">
-              Leave one short piece of advice or feedback to {first_name} (max
-              20 words)
+            <h2 className="font-league-spartan text-lg font-bold text-primary mb-2">
+              You can leave anonymous constructive feedback for {first_name} here:
             </h2>
           </div>
           <textarea
             value={feedback}
             onChange={(e) => {
-              const words = e.target.value
-                .trim()
-                .split(/\s+/)
-                .filter((word) => word.length > 0);
-              if (words.length <= 20) {
+              if (e.target.value.length <= 120) {
                 setFeedback(e.target.value);
               }
             }}
@@ -235,16 +230,10 @@ export const RankNowTwo: React.FC = () => {
               read-only:bg-[#F2F2F2]
               transition-all duration-200 ease-in-out resize-none"
             rows={5}
-            maxLength={200}
+            maxLength={120}
           />
           <div className="text-sm text-gray-500 mt-2">
-            {
-              feedback
-                .trim()
-                .split(/\s+/)
-                .filter((word) => word.length > 0).length
-            }
-            /20 words
+            {feedback.length}/120 characters
           </div>
         </Card>
       </>
