@@ -108,7 +108,7 @@ export const AuthProvider = ({ children }) => {
               const completeUserData = profile.data.user_arr;
               setUser(completeUserData);
               setIsAuthenticated(true);
-              
+
               // Update localStorage with fresh data
               localStorage.setItem(
                 "admin_user",
@@ -195,15 +195,15 @@ export const AuthProvider = ({ children }) => {
 
           return { success: true, user: userData };
         } else {
-          // Handle failed login like the old admin panel
-          const errorMessage = response.message || "Login failed";
-          return { success: false, message: errorMessage, key: response.key };
+          // SECURITY FIX: Always return generic error message to prevent information leakage
+          return { success: false, message: "Email or password incorrect" };
         }
       } catch (error) {
         console.error("Login error:", error);
+        // SECURITY FIX: Always return generic error message even for network/server errors
         return {
           success: false,
-          message: error.message || "Login failed. Please try again.",
+          message: "Email or password incorrect",
         };
       }
     },

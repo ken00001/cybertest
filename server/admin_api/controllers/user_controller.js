@@ -155,7 +155,7 @@ const signin = async (request, response) => {
 
           key: "email",
 
-          message: "Email is not registered.",
+          message: "Email or password incorrect",
         });
       }
 
@@ -194,7 +194,7 @@ const signin = async (request, response) => {
 
           key: "password",
 
-          message: "Password is not correct",
+          message: "Email or password incorrect",
         });
       }
 
