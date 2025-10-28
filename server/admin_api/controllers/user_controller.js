@@ -257,6 +257,12 @@ const signin = async (request, response) => {
         // OTP is valid - generate JWT token
         const payload = { subject: email, user_id: user.user_id };
         const token = jwt.sign(payload, secretKey);
+        
+        console.log("Generated JWT token:", {
+          payload,
+          token: token.substring(0, 20) + '...',
+          secretKey: secretKey.substring(0, 10) + '...'
+        });
 
         // Clear OTP from database
         const clearOTPQuery = `UPDATE user_master SET otp = NULL WHERE user_id = ?`;
@@ -454,36 +460,60 @@ const getProfile = async (req, res) => {
     return res.json(record);
   }
 
-  const data = req.query;
+  // CRITICAL SECURITY FIX: Verify JWT token first
+  const authHeader = req.headers.authorization;
+  
+  console.log("getProfile auth attempt:", {
+    hasAuthHeader: !!authHeader,
+    authHeader: authHeader ? authHeader.substring(0, 20) + '...' : 'none',
+    path: req.path
+  });
+  
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    console.warn("No authorization header provided");
+    return res.status(401).json({
+      success: false,
+      msg: "Unauthorized access. Token required.",
+      key: "unauthorized",
+    });
+  }
 
-  console.log("data come" + data.user_id);
+  const token = authHeader.substring(7); // Remove 'Bearer ' prefix
+  
+  console.log("Token extracted:", token.substring(0, 20) + '...');
 
-  if (data === "" || !("user_id" in data) || data.user_id === "") {
-    const record = { success: false, msg: msg.msgAllFieldReqired, key: 1 };
+  try {
+    // Verify JWT token
+    const decoded = jwt.verify(token, secretKey);
+    console.log("Token verified for user:", decoded.user_id);
+
+    // Use the user_id from the verified token, not from query params
+    const user_id = decoded.user_id;
+
+    const user_details = await getUserDetails(user_id);
+
+    if (!user_details) {
+      return res.status(404).json({
+        success: false,
+        msg: "User not found",
+        key: "user_not_found",
+      });
+    }
+
+    const record = {
+      success: true,
+      msg: msg.msgDataFound,
+      data: { user_arr: user_details },
+    };
 
     return res.json(record);
-  } else {
-    try {
-      const user_id = data.user_id;
-
-      const user_details = await getUserDetails(user_id);
-
-      const record = {
-        success: true,
-
-        msg: msg.msgDataFound,
-
-        data: { user_arr: user_details },
-      };
-
-      return res.json(record);
-    } catch (error) {
-      // console.log("database error key 2",error);
-
-      const record = { success: false, msg: msg.msgServerError, key: 2 };
-
-      return res.json(record);
-    }
+  } catch (jwtError) {
+    console.warn("JWT verification failed:", jwtError.message);
+    return res.status(401).json({
+      success: false,
+      msg: "Invalid or expired token",
+      key: "invalid_token",
+    });
   }
 };
 

@@ -110,7 +110,7 @@ export const AuthProvider = ({ children }) => {
           // CRITICAL SECURITY FIX: Verify token with server FIRST before setting authenticated
           try {
             console.log("Verifying token with server...");
-            const profile = await apiService.getProfile(userId);
+            const profile = await apiService.getProfile();
             console.log("Profile response:", profile);
 
             if (profile.success && profile.data?.user_arr) {
@@ -261,16 +261,17 @@ export const AuthProvider = ({ children }) => {
     const storedUser = localStorage.getItem("admin_user");
     const userId = localStorage.getItem("userId");
 
-    console.log("Manual auth check:", {
-      token: !!token,
-      storedUser: !!storedUser,
-      userId,
-    });
+        console.log("Manual auth check:", {
+          token: !!token,
+          storedUser: !!storedUser,
+          userId,
+          tokenValue: token ? token.substring(0, 20) + '...' : 'none'
+        });
 
     if (token && storedUser) {
       try {
         console.log("Verifying token with server...");
-        const profile = await apiService.getProfile(userId);
+        const profile = await apiService.getProfile();
         console.log("Profile response:", profile);
 
         if (profile.success && profile.data?.user_arr) {

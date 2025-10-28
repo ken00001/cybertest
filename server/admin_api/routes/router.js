@@ -1,233 +1,230 @@
-const express = require('express');
+const express = require("express");
 
 const router = express.Router();
 
 const upload = require("../uplode/multer");
 
-const multer = require('multer');
+const multer = require("multer");
+
+// Import authentication middleware
+const { authenticateAdmin } = require("../middleware/auth");
 
 // const upload = multer();
 
-
-
-
-
 const {
+  uploadMiddleware,
 
-    uploadMiddleware,
+  signin,
 
-    signin,
+  forgotPasswordController,
 
-    forgotPasswordController,
+  getProfile,
 
-    getProfile,
+  editProfile,
 
-    editProfile,
+  changePassword,
 
-    changePassword,
+  showUserList,
 
-    showUserList,
+  ViewGetRankedUser,
 
-    ViewGetRankedUser,
+  deleteUser,
 
-    deleteUser,
+  showSchoolList,
 
-    showSchoolList,
+  addNewSchool,
 
-    addNewSchool,
+  deleteSchool,
 
-    deleteSchool,
+  editSchoolName,
 
-    editSchoolName,
+  addNewDegree,
 
-    addNewDegree,
+  getRankingUserData,
 
-    getRankingUserData,
+  showDegreeList,
 
-    showDegreeList,
+  editDegreeName,
 
-    editDegreeName,
+  showRankingList,
 
-    showRankingList,
+  getContent,
 
-    getContent,
+  updateContent,
 
-    updateContent,
+  deleteDegree,
 
-    deleteDegree,
+  deleteRankingUser,
 
-    deleteRankingUser,
+  activateDactivate,
 
-    activateDactivate,
+  getOnlyEmail,
 
-    getOnlyEmail,
+  ViewRankedPeople,
 
-    ViewRankedPeople,
+  getTotalUser,
 
-    getTotalUser,
+  getTotalSchool,
 
-    getTotalSchool,
+  getTotalDegree,
 
-    getTotalDegree,
+  getTotalRanking,
 
-    getTotalRanking,
+  resetPasswordController,
 
-    resetPasswordController,
+  getSchoolYearDegree,
 
-    getSchoolYearDegree,
+  getdegreeSchoolSearch,
+} = require("../controllers/user_controller");
 
-    getdegreeSchoolSearch,
-
-
-
-} = require('../controllers/user_controller');
-
-
-router.post("/admin/getdegreeSchoolSearch",upload.none(), getdegreeSchoolSearch);
-
+router.post(
+  "/admin/getdegreeSchoolSearch",
+  upload.none(),
+  getdegreeSchoolSearch
+);
 
 router.post("/admin/signin/", signin);
 
-
-
 router.post("/admin/getonlyemail/", getOnlyEmail);
-
-
 
 router.post("/admin/forgot_password", forgotPasswordController);
 
-
-
-router.get("/admin/get_admin_profile", getProfile);
-
-
-
-router.get("/admin/getrankinguserdata/:ranking_user_id", getRankingUserData);
-
-
-
-router.post("/admin/editprofile", uploadMiddleware.single("image"), editProfile);
-
-
-
-router.post("/admin/changepassword", upload.none(), changePassword);
-
-
-
-router.get("/admin/showuserlist/", showUserList)
-
-
-
-router.get("/admin/viewgetgankeduser/:user_id", ViewGetRankedUser)
-
-
-
-router.delete('/admin/deleteUser/:user_id', deleteUser);
-
-
-
-router.get("/admin/showschoollist/", showSchoolList)
-
-
-
-router.post("/admin/addnewschool/", addNewSchool)
-
-
-
-router.post("/admin/editschoolname/", editSchoolName)
-
-
-
-router.post("/admin/addnewdegree/", addNewDegree)
-
-
-
-router.delete('/admin/deleteSchool/:school_id', deleteSchool);
-
-
-
-router.get("/admin/showdegreelist/", showDegreeList)
-
-
-
-router.post("/admin/editdegreename/", editDegreeName)
-
-
-
-router.get("/admin/showrankinglist/", showRankingList)
-
-
-
-router.get("/admin/getcontent", getContent);
-
-
-
-router.post("/admin/updatecontent", upload.none(), updateContent);
-
-
-
-router.post("/admin/delete_degree", upload.none(), deleteDegree);
-
-
-
-router.post("/admin/delete_school", upload.none(), deleteSchool);
-
-
-
-router.post("/admin/delete_ranking_user", upload.none(), deleteRankingUser);
-
-
-
-router.post("/admin/delete_user", upload.none(), deleteUser);
-
-
-
-router.post("/admin/active_deactive", upload.none(), activateDactivate);
-
-
-
-router.get("/admin/viewrankedpeople/:user_id", ViewRankedPeople);
-
-
-
-router.get("/admin/getdashboarddata/user/", getTotalUser);
-
-
-
-router.get("/admin/getdashboarddata/school/", getTotalSchool);
-
-
-
-router.get("/admin/getdashboarddata/school/", getTotalSchool);
-
-
-
-router.get("/admin/getdashboarddata/degree/", getTotalDegree);
-
-
-
-router.get("/admin/getdashboarddata/ranking/", getTotalRanking);
-
-
-router.get("/admin/getschoolyeardegree", getSchoolYearDegree);
-
-
-
+// Protected admin routes - require authentication
+router.get("/admin/get_admin_profile", authenticateAdmin, getProfile);
+
+router.get(
+  "/admin/getrankinguserdata/:ranking_user_id",
+  authenticateAdmin,
+  getRankingUserData
+);
 
 router.post(
+  "/admin/editprofile",
+  authenticateAdmin,
+  uploadMiddleware.single("image"),
+  editProfile
+);
 
+router.post(
+  "/admin/changepassword",
+  authenticateAdmin,
+  upload.none(),
+  changePassword
+);
+
+router.get("/admin/showuserlist/", authenticateAdmin, showUserList);
+
+router.get(
+  "/admin/viewgetgankeduser/:user_id",
+  authenticateAdmin,
+  ViewGetRankedUser
+);
+
+router.delete("/admin/deleteUser/:user_id", authenticateAdmin, deleteUser);
+
+router.get("/admin/showschoollist/", authenticateAdmin, showSchoolList);
+
+router.post("/admin/addnewschool/", authenticateAdmin, addNewSchool);
+
+router.post("/admin/editschoolname/", authenticateAdmin, editSchoolName);
+
+router.post("/admin/addnewdegree/", authenticateAdmin, addNewDegree);
+
+router.delete(
+  "/admin/deleteSchool/:school_id",
+  authenticateAdmin,
+  deleteSchool
+);
+
+router.get("/admin/showdegreelist/", authenticateAdmin, showDegreeList);
+
+router.post("/admin/editdegreename/", authenticateAdmin, editDegreeName);
+
+router.get("/admin/showrankinglist/", authenticateAdmin, showRankingList);
+
+router.get("/admin/getcontent", authenticateAdmin, getContent);
+
+router.post(
+  "/admin/updatecontent",
+  authenticateAdmin,
+  upload.none(),
+  updateContent
+);
+
+router.post(
+  "/admin/delete_degree",
+  authenticateAdmin,
+  upload.none(),
+  deleteDegree
+);
+
+router.post(
+  "/admin/delete_school",
+  authenticateAdmin,
+  upload.none(),
+  deleteSchool
+);
+
+router.post(
+  "/admin/delete_ranking_user",
+  authenticateAdmin,
+  upload.none(),
+  deleteRankingUser
+);
+
+router.post("/admin/delete_user", authenticateAdmin, upload.none(), deleteUser);
+
+router.post(
+  "/admin/active_deactive",
+  authenticateAdmin,
+  upload.none(),
+  activateDactivate
+);
+
+router.get(
+  "/admin/viewrankedpeople/:user_id",
+  authenticateAdmin,
+  ViewRankedPeople
+);
+
+router.get("/admin/getdashboarddata/user/", authenticateAdmin, getTotalUser);
+
+router.get(
+  "/admin/getdashboarddata/school/",
+  authenticateAdmin,
+  getTotalSchool
+);
+
+router.get(
+  "/admin/getdashboarddata/school/",
+  authenticateAdmin,
+  getTotalSchool
+);
+
+router.get(
+  "/admin/getdashboarddata/degree/",
+  authenticateAdmin,
+  getTotalDegree
+);
+
+router.get(
+  "/admin/getdashboarddata/ranking/",
+  authenticateAdmin,
+  getTotalRanking
+);
+
+router.get(
+  "/admin/getschoolyeardegree",
+  authenticateAdmin,
+  getSchoolYearDegree
+);
+
+router.post(
   "/admin/reset_password",
 
   upload.none(),
 
   resetPasswordController
-
 );
-
-
-
-
-
-
 
 module.exports = router;

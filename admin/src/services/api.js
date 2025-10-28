@@ -186,9 +186,9 @@ class ApiService {
     });
   }
 
-  async getProfile(userId) {
-    const userIdToUse = userId || localStorage.getItem("userId");
-    return this.request(`${ENDPOINTS.AUTH.PROFILE}?user_id=${userIdToUse}`);
+  async getProfile() {
+    // No need to send user_id - it will be extracted from the JWT token
+    return this.request(ENDPOINTS.AUTH.PROFILE);
   }
 
   async editProfile(profileData) {

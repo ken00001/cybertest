@@ -103,6 +103,7 @@ export const Login = () => {
         localStorage.setItem("UserType", userData.user_type);
 
         console.log("Auth data stored, redirecting...");
+        console.log("Token in localStorage:", localStorage.getItem("admin_token"));
 
         toast.success("Login successful! Welcome back.");
 
