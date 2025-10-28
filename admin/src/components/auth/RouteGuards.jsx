@@ -1,7 +1,7 @@
 import React from 'react';
 import { Navigate } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
-import { FullScreenLoader } from '../components/common/Loader';
+import { useAuth } from '../../contexts/AuthContext';
+import { FullScreenLoader } from '../common/Loader';
 
 /**
  * ProtectedRoute component ensures only authenticated users can access admin routes

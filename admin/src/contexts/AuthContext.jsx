@@ -98,14 +98,28 @@ export const AuthProvider = ({ children }) => {
       try {
         const token = localStorage.getItem("admin_token");
         const storedUser = localStorage.getItem("admin_user");
+        const userId = localStorage.getItem("userId");
+
+        console.log("AuthContext checkAuthStatus:", {
+          token: !!token,
+          storedUser: !!storedUser,
+          userId,
+        });
 
         if (token && storedUser) {
           // CRITICAL SECURITY FIX: Verify token with server FIRST before setting authenticated
           try {
-            const profile = await apiService.getProfile();
+            console.log("Verifying token with server...");
+            const profile = await apiService.getProfile(userId);
+            console.log("Profile response:", profile);
+
             if (profile.success && profile.data?.user_arr) {
               // Token is valid - proceed with authentication
               const completeUserData = profile.data.user_arr;
+              console.log(
+                "Token valid, setting authenticated:",
+                completeUserData
+              );
               setUser(completeUserData);
               setIsAuthenticated(true);
 
@@ -137,6 +151,10 @@ export const AuthProvider = ({ children }) => {
             setIsAuthenticated(false);
             setUser(null);
           }
+        } else {
+          console.log("No token or user data found");
+          setIsAuthenticated(false);
+          setUser(null);
         }
       } catch (error) {
         console.error("Auth check failed:", error);
@@ -237,6 +255,48 @@ export const AuthProvider = ({ children }) => {
     }
   }, []);
 
+  // Function to manually trigger auth check (useful after login)
+  const checkAuth = useCallback(async () => {
+    const token = localStorage.getItem("admin_token");
+    const storedUser = localStorage.getItem("admin_user");
+    const userId = localStorage.getItem("userId");
+
+    console.log("Manual auth check:", {
+      token: !!token,
+      storedUser: !!storedUser,
+      userId,
+    });
+
+    if (token && storedUser) {
+      try {
+        console.log("Verifying token with server...");
+        const profile = await apiService.getProfile(userId);
+        console.log("Profile response:", profile);
+
+        if (profile.success && profile.data?.user_arr) {
+          const completeUserData = profile.data.user_arr;
+          console.log("Token valid, setting authenticated:", completeUserData);
+          setUser(completeUserData);
+          setIsAuthenticated(true);
+          return true;
+        } else {
+          console.warn("Invalid token detected");
+          logout();
+          return false;
+        }
+      } catch (profileError) {
+        console.warn("Token verification failed:", profileError);
+        logout();
+        return false;
+      }
+    } else {
+      console.log("No token or user data found");
+      setIsAuthenticated(false);
+      setUser(null);
+      return false;
+    }
+  }, [logout]);
+
   const value = {
     user,
     isAuthenticated,
@@ -245,6 +305,7 @@ export const AuthProvider = ({ children }) => {
     logout,
     updateProfile,
     changePassword,
+    checkAuth,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -118,117 +118,174 @@ const resetPasswordController = async (req, res) => {
   }
 };
 
+// Generate 4-digit OTP for admin
+const generateAdminOTP = () => {
+  return Math.floor(1000 + Math.random() * 9000).toString();
+};
+
+// Send OTP email to admin
+const sendAdminOTPEmail = async (email, otp) => {
+  try {
+    const app_name = "PopyLi Admin";
+    const message = `Your admin login verification code is: <strong>${otp}</strong><br><br>This code will expire in 10 minutes.<br><br>If you didn't request this code, please ignore this email.`;
+    const subject = "Admin Login Verification Code";
+    const title = "Admin 2FA Verification";
+    const app_logo =
+      "https://rate.popyli.com/static/media/EyeRL.be792b4ae97afe63a241.png";
+
+    const result = await mailer(
+      email,
+      app_name,
+      message,
+      subject,
+      title,
+      app_logo,
+      otp
+    );
+    return result.status === "yes";
+  } catch (error) {
+    console.error("Error sending admin OTP email:", error);
+    return false;
+  }
+};
+
 const signin = async (request, response) => {
-  const { email, password, user_type } = request.body;
+  const { email, password, user_type, otp } = request.body;
 
   // Validation
-
   if (!email || !password) {
     return response.status(200).json({
       success: false,
-
       key: "email_or_password",
-
-      message: languageMessages.msg_empty_param,
+      message: "Email or password incorrect",
     });
   }
 
   try {
     // Check if user exists
-
-    const sqlQuery = `SELECT user_id, email, password, user_type FROM user_master WHERE email = ? AND user_type = ? AND delete_flag = 0`;
+    const sqlQuery = `SELECT user_id, email, password, user_type, otp, updatetime FROM user_master WHERE email = ? AND user_type = ? AND delete_flag = 0`;
 
     executeQuery(sqlQuery, [email, user_type], async (err, results) => {
       if (err) {
         console.error("Error querying the database:", err);
-
         return response.status(200).json({
           success: false,
-
-          message: languageMessages.internalServerError,
+          message: "Email or password incorrect",
         });
       }
 
       if (results.length === 0) {
         return response.status(200).json({
           success: false,
-
           key: "email",
-
           message: "Email or password incorrect",
         });
       }
 
       const user = results[0];
-
-      console.log("Data Fetching :", user);
-
       const hashedPassword = await md5(password);
+
       // Check Password
-
-      // const isPasswordMatch = await bcrypt.compare(password, user.password);
-
-      // if (!isPasswordMatch) {
-
-      //   return response.status(200).json({
-
-      //     success: false,
-
-      //     key: 'password',
-
-      //     message: 'Password is incorrect.',
-
-      //   });
-
-      // }
-
-      // Generate JWT Token
-
-      let payload = { subject: email };
-
-      const token = jwt.sign(payload, secretKey);
-
       if (hashedPassword !== user.password) {
         return response.status(200).json({
           success: false,
-
           key: "password",
-
           message: "Email or password incorrect",
         });
       }
 
-      // Send Success Response
+      // Password is correct - now handle OTP flow
+      if (!otp) {
+        // Step 1: Password correct, send OTP
+        const newOTP = generateAdminOTP();
 
-      if (hashedPassword == user.password) {
-        response.status(200).json({
-          success: true,
+        // Store OTP in database
+        const updateOTPQuery = `UPDATE user_master SET otp = ?, updatetime = NOW() WHERE user_id = ?`;
 
-          data: {
-            user_arr: {
+        executeQuery(
+          updateOTPQuery,
+          [newOTP, user.user_id],
+          async (updateErr) => {
+            if (updateErr) {
+              console.error("Error storing OTP:", updateErr);
+              return response.status(200).json({
+                success: false,
+                message: "Email or password incorrect",
+              });
+            }
+
+            // Send OTP via email
+            const emailSent = await sendAdminOTPEmail(email, newOTP);
+
+            if (!emailSent) {
+              return response.status(200).json({
+                success: false,
+                message: "Email or password incorrect",
+              });
+            }
+
+            // Return success - OTP sent
+            return response.status(200).json({
+              success: false, // Keep as false to indicate OTP required
+              require_otp: true,
+              message: "Verification code sent to your email",
               user_id: user.user_id,
+            });
+          }
+        );
+      } else {
+        // Step 2: Verify OTP
+        if (!user.otp || user.otp !== otp) {
+          return response.status(200).json({
+            success: false,
+            message: "Invalid verification code",
+          });
+        }
 
-              user_type: user.user_type,
+        // Check if OTP has expired (10 minutes)
+        const otpTime = new Date(user.updatetime);
+        const currentTime = new Date();
+        const timeDifference = (currentTime - otpTime) / (1000 * 60); // difference in minutes
 
-              password: user.password,
+        if (timeDifference > 10) {
+          return response.status(200).json({
+            success: false,
+            message: "Verification code has expired. Please login again.",
+          });
+        }
 
-              // password1: hashedPassword,
+        // OTP is valid - generate JWT token
+        const payload = { subject: email, user_id: user.user_id };
+        const token = jwt.sign(payload, secretKey);
 
-              token: token,
+        // Clear OTP from database
+        const clearOTPQuery = `UPDATE user_master SET otp = NULL WHERE user_id = ?`;
+        executeQuery(clearOTPQuery, [user.user_id], (clearErr) => {
+          if (clearErr) {
+            console.error("Error clearing OTP:", clearErr);
+          }
+
+          // Return success with token
+          return response.status(200).json({
+            success: true,
+            message: "Login successful",
+            data: {
+              user_arr: {
+                user_id: user.user_id,
+                email: user.email,
+                user_type: user.user_type,
+                token: token,
+              },
             },
-          },
-
-          message: "Login successful.",
+          });
         });
       }
     });
   } catch (error) {
     console.error("Error during login:", error);
-
-    response.status(200).json({
+    return response.status(200).json({
       success: false,
-
-      message: languageMessages.internalServerError,
+      message: "Email or password incorrect",
     });
   }
 };

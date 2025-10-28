@@ -167,15 +167,22 @@ class ApiService {
   }
 
   // Authentication methods
-  async signin(email, password) {
+  async signin(email, password, otp = null) {
+    const body = {
+      action: "sign-in",
+      email,
+      password,
+      user_type: 0,
+    };
+    
+    // Add OTP if provided (for step 2)
+    if (otp) {
+      body.otp = otp;
+    }
+    
     return this.request(ENDPOINTS.AUTH.SIGNIN, {
       method: HTTP_METHODS.POST,
-      body: JSON.stringify({
-        action: "sign-in",
-        email,
-        password,
-        user_type: 0,
-      }),
+      body: JSON.stringify(body),
     });
   }
 
