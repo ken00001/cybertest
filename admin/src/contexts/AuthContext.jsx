@@ -14,6 +14,84 @@ export const AuthProvider = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
+  // Session timeout management
+  const SESSION_TIMEOUT = 15 * 60 * 1000; // 15 minutes in milliseconds
+  const [lastActivity, setLastActivity] = useState(Date.now());
+  const [timeoutId, setTimeoutId] = useState(null);
+
+  // Logout function
+  const logout = useCallback(() => {
+    localStorage.removeItem("admin_token");
+    localStorage.removeItem("admin_user");
+    localStorage.removeItem("userId");
+    localStorage.removeItem("UserType");
+    setUser(null);
+    setIsAuthenticated(false);
+  }, []);
+
+  // Function to reset the session timeout
+  const resetSessionTimeout = useCallback(() => {
+    if (timeoutId) {
+      clearTimeout(timeoutId);
+    }
+
+    if (isAuthenticated) {
+      const newTimeoutId = setTimeout(() => {
+        console.log("Session expired due to inactivity");
+        logout();
+        // Show a notification to the user
+        alert(
+          "Your session has expired due to inactivity. Please log in again."
+        );
+      }, SESSION_TIMEOUT);
+
+      setTimeoutId(newTimeoutId);
+    }
+  }, [isAuthenticated, SESSION_TIMEOUT, logout]);
+
+  // Function to update last activity time
+  const updateActivity = useCallback(() => {
+    setLastActivity(Date.now());
+    resetSessionTimeout();
+  }, [resetSessionTimeout]);
+
+  // Set up activity listeners when authenticated
+  useEffect(() => {
+    if (isAuthenticated) {
+      // Listen for user activity events
+      const events = [
+        "mousedown",
+        "mousemove",
+        "keypress",
+        "scroll",
+        "touchstart",
+        "click",
+      ];
+
+      const handleActivity = () => {
+        updateActivity();
+      };
+
+      // Add event listeners
+      events.forEach((event) => {
+        document.addEventListener(event, handleActivity, true);
+      });
+
+      // Initial timeout setup
+      resetSessionTimeout();
+
+      // Cleanup function
+      return () => {
+        events.forEach((event) => {
+          document.removeEventListener(event, handleActivity, true);
+        });
+        if (timeoutId) {
+          clearTimeout(timeoutId);
+        }
+      };
+    }
+  }, [isAuthenticated, updateActivity, resetSessionTimeout]);
+
   // Check authentication status on mount
   useEffect(() => {
     const checkAuthStatus = async () => {
@@ -81,63 +159,60 @@ export const AuthProvider = ({ children }) => {
     checkAuthStatus();
   }, []);
 
-  const login = useCallback(async (email, password) => {
-    try {
-      const response = await apiService.signin(email, password);
+  const login = useCallback(
+    async (email, password) => {
+      try {
+        const response = await apiService.signin(email, password);
 
-      if (response.success) {
-        // Handle successful login like the old admin panel
-        const token = response.data?.user_arr?.token || "admin_token";
-        const userData = response.data?.user_arr || {};
+        if (response.success) {
+          // Handle successful login like the old admin panel
+          const token = response.data?.user_arr?.token || "admin_token";
+          const userData = response.data?.user_arr || {};
 
-        localStorage.setItem("admin_token", token);
-        localStorage.setItem("admin_user", JSON.stringify(userData));
-        localStorage.setItem("userId", userData.user_id);
-        localStorage.setItem("UserType", userData.user_type);
+          localStorage.setItem("admin_token", token);
+          localStorage.setItem("admin_user", JSON.stringify(userData));
+          localStorage.setItem("userId", userData.user_id);
+          localStorage.setItem("UserType", userData.user_type);
 
-        // Fetch complete user profile data
-        try {
-          const profileResponse = await apiService.getProfile();
-          if (profileResponse.success && profileResponse.data?.user_arr) {
-            const completeUserData = profileResponse.data.user_arr;
-            setUser(completeUserData);
-            localStorage.setItem(
-              "admin_user",
-              JSON.stringify(completeUserData)
-            );
-          } else {
+          // Fetch complete user profile data
+          try {
+            const profileResponse = await apiService.getProfile();
+            if (profileResponse.success && profileResponse.data?.user_arr) {
+              const completeUserData = profileResponse.data.user_arr;
+              setUser(completeUserData);
+              localStorage.setItem(
+                "admin_user",
+                JSON.stringify(completeUserData)
+              );
+            } else {
+              setUser(userData);
+            }
+          } catch (profileError) {
+            console.warn("Could not fetch profile data:", profileError);
             setUser(userData);
           }
-        } catch (profileError) {
-          console.warn("Could not fetch profile data:", profileError);
-          setUser(userData);
+
+          setIsAuthenticated(true);
+
+          // Reset session timeout on successful login
+          updateActivity();
+
+          return { success: true, user: userData };
+        } else {
+          // Handle failed login like the old admin panel
+          const errorMessage = response.message || "Login failed";
+          return { success: false, message: errorMessage, key: response.key };
         }
-
-        setIsAuthenticated(true);
-
-        return { success: true, user: userData };
-      } else {
-        // Handle failed login like the old admin panel
-        const errorMessage = response.message || "Login failed";
-        return { success: false, message: errorMessage, key: response.key };
+      } catch (error) {
+        console.error("Login error:", error);
+        return {
+          success: false,
+          message: error.message || "Login failed. Please try again.",
+        };
       }
-    } catch (error) {
-      console.error("Login error:", error);
-      return {
-        success: false,
-        message: error.message || "Login failed. Please try again.",
-      };
-    }
-  }, []);
-
-  const logout = useCallback(() => {
-    localStorage.removeItem("admin_token");
-    localStorage.removeItem("admin_user");
-    localStorage.removeItem("userId");
-    localStorage.removeItem("UserType");
-    setUser(null);
-    setIsAuthenticated(false);
-  }, []);
+    },
+    [updateActivity]
+  );
 
   const updateProfile = useCallback(async (profileData) => {
     try {
