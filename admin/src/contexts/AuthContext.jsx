@@ -16,28 +16,37 @@ export const AuthProvider = ({ children }) => {
 
   // Session timeout management
   const SESSION_TIMEOUT = 15 * 60 * 1000; // 15 minutes in milliseconds
-  const [lastActivity, setLastActivity] = useState(Date.now());
   const [timeoutId, setTimeoutId] = useState(null);
 
   // Logout function
   const logout = useCallback(() => {
+    console.log("Logging out user due to session timeout");
     localStorage.removeItem("admin_token");
     localStorage.removeItem("admin_user");
     localStorage.removeItem("userId");
     localStorage.removeItem("UserType");
     setUser(null);
     setIsAuthenticated(false);
-  }, []);
+
+    // Clear any existing timeout
+    if (timeoutId) {
+      clearTimeout(timeoutId);
+      setTimeoutId(null);
+    }
+  }, [timeoutId]);
 
   // Function to reset the session timeout
   const resetSessionTimeout = useCallback(() => {
+    // Clear existing timeout
     if (timeoutId) {
       clearTimeout(timeoutId);
     }
 
+    // Set new timeout only if authenticated
     if (isAuthenticated) {
+      console.log("Setting session timeout for 15 minutes");
       const newTimeoutId = setTimeout(() => {
-        console.log("Session expired due to inactivity");
+        console.log("Session expired due to inactivity - logging out");
         logout();
         // Show a notification to the user
         alert(
@@ -51,13 +60,15 @@ export const AuthProvider = ({ children }) => {
 
   // Function to update last activity time
   const updateActivity = useCallback(() => {
-    setLastActivity(Date.now());
+    console.log("User activity detected - resetting session timeout");
     resetSessionTimeout();
   }, [resetSessionTimeout]);
 
   // Set up activity listeners when authenticated
   useEffect(() => {
     if (isAuthenticated) {
+      console.log("Setting up session timeout and activity listeners");
+
       // Listen for user activity events
       const events = [
         "mousedown",
@@ -82,15 +93,23 @@ export const AuthProvider = ({ children }) => {
 
       // Cleanup function
       return () => {
+        console.log("Cleaning up session timeout and activity listeners");
         events.forEach((event) => {
           document.removeEventListener(event, handleActivity, true);
         });
         if (timeoutId) {
           clearTimeout(timeoutId);
+          setTimeoutId(null);
         }
       };
+    } else {
+      // Clear timeout when not authenticated
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+        setTimeoutId(null);
+      }
     }
-  }, [isAuthenticated, updateActivity, resetSessionTimeout]);
+  }, [isAuthenticated]); // Remove updateActivity and resetSessionTimeout from dependencies to prevent infinite loops
 
   // Check authentication status on mount
   useEffect(() => {
@@ -172,6 +191,31 @@ export const AuthProvider = ({ children }) => {
 
     checkAuthStatus();
   }, []);
+
+  // Periodic token validation (every 5 minutes)
+  useEffect(() => {
+    if (isAuthenticated) {
+      const intervalId = setInterval(async () => {
+        try {
+          console.log("Performing periodic token validation");
+          const profile = await apiService.getProfile();
+          if (!profile.success || !profile.data?.user_arr) {
+            console.log("Token expired during periodic check - logging out");
+            logout();
+          }
+        } catch (error) {
+          console.log(
+            "Token validation failed during periodic check - logging out"
+          );
+          logout();
+        }
+      }, 5 * 60 * 1000); // Check every 5 minutes
+
+      return () => {
+        clearInterval(intervalId);
+      };
+    }
+  }, [isAuthenticated, logout]);
 
   const login = useCallback(
     async (email, password) => {
@@ -261,12 +305,12 @@ export const AuthProvider = ({ children }) => {
     const storedUser = localStorage.getItem("admin_user");
     const userId = localStorage.getItem("userId");
 
-        console.log("Manual auth check:", {
-          token: !!token,
-          storedUser: !!storedUser,
-          userId,
-          tokenValue: token ? token.substring(0, 20) + '...' : 'none'
-        });
+    console.log("Manual auth check:", {
+      token: !!token,
+      storedUser: !!storedUser,
+      userId,
+      tokenValue: token ? token.substring(0, 20) + "..." : "none",
+    });
 
     if (token && storedUser) {
       try {

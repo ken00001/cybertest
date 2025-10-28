@@ -254,14 +254,14 @@ const signin = async (request, response) => {
           });
         }
 
-        // OTP is valid - generate JWT token
+        // OTP is valid - generate JWT token with 15 minute expiration
         const payload = { subject: email, user_id: user.user_id };
-        const token = jwt.sign(payload, secretKey);
-        
+        const token = jwt.sign(payload, secretKey, { expiresIn: "15m" });
+
         console.log("Generated JWT token:", {
           payload,
-          token: token.substring(0, 20) + '...',
-          secretKey: secretKey.substring(0, 10) + '...'
+          token: token.substring(0, 20) + "...",
+          secretKey: secretKey.substring(0, 10) + "...",
         });
 
         // Clear OTP from database
@@ -462,13 +462,13 @@ const getProfile = async (req, res) => {
 
   // CRITICAL SECURITY FIX: Verify JWT token first
   const authHeader = req.headers.authorization;
-  
+
   console.log("getProfile auth attempt:", {
     hasAuthHeader: !!authHeader,
-    authHeader: authHeader ? authHeader.substring(0, 20) + '...' : 'none',
-    path: req.path
+    authHeader: authHeader ? authHeader.substring(0, 20) + "..." : "none",
+    path: req.path,
   });
-  
+
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
     console.warn("No authorization header provided");
     return res.status(401).json({
@@ -479,8 +479,8 @@ const getProfile = async (req, res) => {
   }
 
   const token = authHeader.substring(7); // Remove 'Bearer ' prefix
-  
-  console.log("Token extracted:", token.substring(0, 20) + '...');
+
+  console.log("Token extracted:", token.substring(0, 20) + "...");
 
   try {
     // Verify JWT token
