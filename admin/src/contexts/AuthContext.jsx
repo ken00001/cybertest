@@ -100,46 +100,42 @@ export const AuthProvider = ({ children }) => {
         const storedUser = localStorage.getItem("admin_user");
 
         if (token && storedUser) {
-          // First try to use stored user data
-          try {
-            const userData = JSON.parse(storedUser);
-            setUser(userData);
-            setIsAuthenticated(true);
-
-            // Ensure userId is set for API calls
-            if (userData.user_id) {
-              localStorage.setItem("userId", userData.user_id);
-            } else {
-              // Fallback: try to get userId from localStorage
-              const storedUserId = localStorage.getItem("userId");
-              if (!storedUserId) {
-                console.warn(
-                  "No userId found in stored user data or localStorage"
-                );
-              }
-            }
-          } catch (parseError) {
-            console.warn("Could not parse stored user data:", parseError);
-          }
-
-          // Then verify token with server in background
+          // CRITICAL SECURITY FIX: Verify token with server FIRST before setting authenticated
           try {
             const profile = await apiService.getProfile();
             if (profile.success && profile.data?.user_arr) {
+              // Token is valid - proceed with authentication
               const completeUserData = profile.data.user_arr;
               setUser(completeUserData);
+              setIsAuthenticated(true);
+              
+              // Update localStorage with fresh data
               localStorage.setItem(
                 "admin_user",
                 JSON.stringify(completeUserData)
               );
-              // Update userId if it changed
               if (completeUserData.user_id) {
                 localStorage.setItem("userId", completeUserData.user_id);
               }
+            } else {
+              // Token is invalid - clear everything
+              console.warn("Invalid token detected, clearing authentication");
+              localStorage.removeItem("admin_token");
+              localStorage.removeItem("admin_user");
+              localStorage.removeItem("userId");
+              localStorage.removeItem("UserType");
+              setIsAuthenticated(false);
+              setUser(null);
             }
           } catch (profileError) {
-            console.warn("Could not verify token with server:", profileError);
-            // Don't clear auth if we have valid stored data
+            // Server verification failed - clear authentication
+            console.warn("Token verification failed:", profileError);
+            localStorage.removeItem("admin_token");
+            localStorage.removeItem("admin_user");
+            localStorage.removeItem("userId");
+            localStorage.removeItem("UserType");
+            setIsAuthenticated(false);
+            setUser(null);
           }
         }
       } catch (error) {

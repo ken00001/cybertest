@@ -1,10 +1,5 @@
 import React, { useState } from "react";
-import {
-  BrowserRouter as Router,
-  Routes,
-  Route,
-  Navigate,
-} from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { Sidebar } from "./components/layout/Sidebar";
 import { Header } from "./components/layout/Header";
 import { Dashboard } from "./pages/Dashboard";
@@ -16,32 +11,31 @@ import { RatingDetail } from "./pages/RatingDetail";
 import { Profile } from "./pages/Profile";
 import { Login } from "./pages/Login";
 import { ToastProvider } from "./contexts/ToastContext";
-import { AuthProvider, useAuth } from "./contexts/AuthContext";
-import { FullScreenLoader } from "./components/common/Loader";
+import { AuthProvider } from "./contexts/AuthContext";
+import { ProtectedRoute, PublicRoute } from "./components/auth/RouteGuards";
 
 const AppContent = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { isAuthenticated, isLoading } = useAuth();
 
   const toggleSidebar = () => {
     setSidebarOpen(!sidebarOpen);
   };
-
-  if (isLoading) {
-    return <FullScreenLoader text="Initializing..." />;
-  }
 
   return (
     <Router basename="/admin">
       <Routes>
         <Route
           path="/login"
-          element={!isAuthenticated ? <Login /> : <Navigate to="/" replace />}
+          element={
+            <PublicRoute>
+              <Login />
+            </PublicRoute>
+          }
         />
         <Route
           path="/*"
           element={
-            isAuthenticated ? (
+            <ProtectedRoute>
               <div className="flex h-screen bg-gray-50">
                 {/* Sidebar */}
                 <Sidebar isOpen={sidebarOpen} onToggle={toggleSidebar} />
@@ -65,9 +59,7 @@ const AppContent = () => {
                   </main>
                 </div>
               </div>
-            ) : (
-              <Navigate to="/login" replace />
-            )
+            </ProtectedRoute>
           }
         />
       </Routes>
