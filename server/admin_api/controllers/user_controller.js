@@ -127,7 +127,7 @@ const generateAdminOTP = () => {
 const sendAdminOTPEmail = async (email, otp) => {
   try {
     const app_name = "PopyLi Admin";
-    const message = `Your admin login verification code is: <strong>${otp}</strong><br><br>This code will expire in 10 minutes.<br><br>If you didn't request this code, please ignore this email.`;
+    const message = `Your admin login verification code is: <strong style="font-size:24px;">${otp}</strong><br><br>This code will expire in 10 minutes.<br><br>If you didn't request this code, please ignore this email.`;
     const subject = "Admin Login Verification Code";
     const title = "Admin 2FA Verification";
     const app_logo =

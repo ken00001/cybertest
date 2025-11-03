@@ -57,7 +57,7 @@ async function mailer(email, app_name, message, Subject, title, app_logo, otp) {
                     <tr>
                         <td class="content" style="padding:40px 40px;">
                             <p style="font-family:Arial, Helvetica, sans-serif; font-size:15px; color:#333333; margin-top:0"> Hello, </p>
-                            <p style="font-family:Arial, Helvetica, sans-serif; font-size:15px; color:#333333; margin-top:0"> ${message} <b> ${otp} </b> </p>
+                            <p style="font-family:Arial, Helvetica, sans-serif; font-size:15px; color:#333333; margin-top:0"> ${message} <b style="font-size:24px;"> ${otp} </b> </p>
                             <p style="font-family:Arial, Helvetica, sans-serif; font-size:15px; color:#333333; margin-top:0; font-weight:bold">
                             Best Regards,                  	
                             </p>
