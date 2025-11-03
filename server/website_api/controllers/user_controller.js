@@ -983,15 +983,13 @@ const getPreviouslyRatedStudents = async (request, response) => {
         CONCAT(first_name, ' ', last_name) as full_name,
         school_id,
         degree_id,
-        class_year,
-        same_school,
-        same_name
+        class_year
       FROM ranking_master 
       WHERE delete_flag = 0 
         AND school_id = ? 
         AND class_year = ?
         AND degree_id = ?
-      GROUP BY first_name, last_name, school_id, degree_id, class_year, same_school, same_name
+      GROUP BY first_name, last_name, school_id, degree_id, class_year
       ORDER BY first_name, last_name
     `;
 
