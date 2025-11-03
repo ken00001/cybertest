@@ -213,10 +213,17 @@ const login = async (request, response) => {
 
         // Validate school/degree/class combination only if user has previously logged in
         const user = result[0];
-        if (user.otp_verify === 1 && user.school_id && user.degree_id && user.class_year) {
-          if (user.school_id != school_id || 
-              user.degree_id != degree_id || 
-              user.class_year != class_year) {
+        if (
+          user.otp_verify === 1 &&
+          user.school_id &&
+          user.degree_id &&
+          user.class_year
+        ) {
+          if (
+            user.school_id != school_id ||
+            user.degree_id != degree_id ||
+            user.class_year != class_year
+          ) {
             return response.status(200).json({
               success: false,
               msg: "This email is already connected to a different account. Please make sure you entered the information correctly.",
@@ -265,28 +272,32 @@ const login = async (request, response) => {
             const updateOtpSql =
               "UPDATE user_master SET otp_verify = 1, otp = NULL, school_id = ?, degree_id = ?, class_year = ?, updatetime = NOW() WHERE LOWER(email) = ?";
 
-            executeQuery(updateOtpSql, [school_id, degree_id, class_year, normalizedEmail], (error) => {
-              if (error) {
+            executeQuery(
+              updateOtpSql,
+              [school_id, degree_id, class_year, normalizedEmail],
+              (error) => {
+                if (error) {
+                  return response.status(200).json({
+                    success: false,
+                    msg: languageMessages.internalServerError,
+                    error: error.message,
+                    key: 8,
+                  });
+                }
+
+                const token = jwt.sign(
+                  { userId: result[0].user_id, userType: "user" },
+                  secretKey,
+                  { expiresIn: "1h" }
+                );
+
                 return response.status(200).json({
-                  success: false,
-                  msg: languageMessages.internalServerError,
-                  error: error.message,
-                  key: 8,
+                  success: true,
+                  msg: languageMessages.loginSuccessfully,
+                  token, // Send the token to the frontend
                 });
               }
-
-              const token = jwt.sign(
-                { userId: result[0].user_id, userType: "user" },
-                secretKey,
-                { expiresIn: "1h" }
-              );
-
-              return response.status(200).json({
-                success: true,
-                msg: languageMessages.loginSuccessfully,
-                token, // Send the token to the frontend
-              });
-            });
+            );
           }
         );
       });
@@ -325,20 +336,25 @@ const ranknow = async (request, response) => {
 
   // Normalize samename to prevent duplicates
   // Treat "not_sure" and empty values as "no" for duplicate checking purposes
-  const normalizedSamename = samename === "not_sure" || !samename ? "no" : samename;
+  const normalizedSamename =
+    samename === "not_sure" || !samename ? "no" : samename;
 
   try {
+    // IMPORTANT: Duplicate check does NOT include same_name field
+    // This ensures duplicates are NEVER created regardless of the same_name answer
+    // The check is based on: user_id, school_id, degree_id, class_year, first_name, last_name
+    // Using LOWER() for case-insensitive name matching to prevent duplicates from casing differences
     const checkQuery = `
-            SELECT COUNT(*) AS count
-            FROM ranking_master
-            WHERE user_id = ? 
-              AND school_id = ? 
-              AND degree_id = ? 
-              AND class_year = ? 
-              AND first_name = ? 
-              AND last_name = ? 
-              AND delete_flag = 0
-        `;
+      SELECT COUNT(*) AS count
+        FROM ranking_master
+      WHERE user_id = ? 
+        AND school_id = ? 
+        AND degree_id = ? 
+        AND class_year = ? 
+        AND LOWER(TRIM(first_name)) = LOWER(TRIM(?))
+        AND LOWER(TRIM(last_name)) = LOWER(TRIM(?))
+        AND delete_flag = 0
+    `;
 
     executeQuery(
       checkQuery,
@@ -364,16 +380,33 @@ const ranknow = async (request, response) => {
               AND school_id = ? 
               AND degree_id = ? 
               AND class_year = ? 
-              AND first_name = ? 
-              AND last_name = ? 
+              AND LOWER(TRIM(first_name)) = LOWER(TRIM(?))
+              AND LOWER(TRIM(last_name)) = LOWER(TRIM(?))
               AND delete_flag = 0
           `;
 
           const updateValues = [
-            school_id, degree_id, degree_id, ranking_yourself, class_year,
-            sameschool, samename, ratingOne, ratingTwo, ratingThree, ratingFour,
-            ratingFive, ratingSix, ratingSeven, minoritygroup,
-            user_id, school_id, degree_id, class_year, first_name, last_name
+            school_id,
+            degree_id,
+            degree_id,
+            ranking_yourself,
+            class_year,
+            sameschool,
+            normalizedSamename,
+            ratingOne,
+            ratingTwo,
+            ratingThree,
+            ratingFour,
+            ratingFive,
+            ratingSix,
+            ratingSeven,
+            minoritygroup,
+            user_id,
+            school_id,
+            degree_id,
+            class_year,
+            first_name,
+            last_name,
           ];
 
           executeQuery(updateQuery, updateValues, (updateErr, updateResult) => {
@@ -393,12 +426,12 @@ const ranknow = async (request, response) => {
           });
         } else {
           const query = `
-                    INSERT INTO ranking_master (
-                        user_id, school_id, degree_id, degree, first_name, last_name, ranking_yourself, class_year, same_school, same_name,
-                        critical_thinking_skill, professional_skill, team_skill, motivation_skill, leadership_skill, company_person,
-                        want_this_student, check_minority_group, feedback, delete_flag, createtime, updatetime
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, NOW(), NOW())
-                `;
+            INSERT INTO ranking_master (
+              user_id, school_id, degree_id, degree, first_name, last_name, ranking_yourself, class_year, same_school, same_name,
+              critical_thinking_skill, professional_skill, team_skill, motivation_skill, leadership_skill, company_person,
+              want_this_student, check_minority_group, feedback, delete_flag, createtime, updatetime
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, NOW(), NOW())
+          `;
 
           const values = [
             user_id,
@@ -418,8 +451,8 @@ const ranknow = async (request, response) => {
             ratingFive,
             ratingSix,
             ratingSeven,
-            minoritygroup || 'N/A', // Default to 'N/A' if minoritygroup is not provided
-            feedback || '', // Default to empty string if feedback is not provided
+            minoritygroup || "N/A", // Default to 'N/A' if minoritygroup is not provided
+            feedback || "", // Default to empty string if feedback is not provided
           ];
 
           executeQuery(query, values, async (err, result) => {
@@ -469,39 +502,39 @@ const getRankingDetails = async (request, response) => {
   }
 
   const sqlQuery = `
-  SELECT 
-    rm.user_id, 
-    rm.school_id, 
-    rm.degree_id,
-    rm.first_name, 
-    rm.last_name, 
-    rm.school_name, 
-    rm.degree, 
-    rm.class_year, 
-    rm.same_school, 
-    rm.same_name,
-    rm.critical_thinking_skill, 
-    rm.professional_skill, 
-    rm.team_skill, 
-    rm.motivation_skill, 
-    rm.leadership_skill, 
-    rm.company_person, 
-    rm.want_this_student, 
-    rm.check_minority_group,
-    rm.feedback,
-    sm.school_name,
-    dm.degree_name
-  FROM 
-    ranking_master rm 
-  JOIN 
-    school_master sm ON rm.school_id = sm.school_id
-  JOIN 
-    degree_master dm ON rm.degree_id = dm.degree_id
-  WHERE 
-    rm.ranking_user_id = ? 
-    AND sm.delete_flag = 0
-    AND rm.delete_flag = 0
-`;
+    SELECT 
+      rm.user_id, 
+      rm.school_id, 
+      rm.degree_id,
+      rm.first_name, 
+      rm.last_name, 
+      rm.school_name, 
+      rm.degree, 
+      rm.class_year, 
+      rm.same_school, 
+      rm.same_name,
+      rm.critical_thinking_skill, 
+      rm.professional_skill, 
+      rm.team_skill, 
+      rm.motivation_skill, 
+      rm.leadership_skill, 
+      rm.company_person, 
+      rm.want_this_student, 
+      rm.check_minority_group,
+      rm.feedback,
+      sm.school_name,
+      dm.degree_name
+    FROM 
+      ranking_master rm 
+    JOIN 
+      school_master sm ON rm.school_id = sm.school_id
+    JOIN 
+      degree_master dm ON rm.degree_id = dm.degree_id
+    WHERE 
+      rm.ranking_user_id = ? 
+      AND sm.delete_flag = 0
+      AND rm.delete_flag = 0
+  `;
 
   console.log("Executing SQL Query:", sqlQuery);
 
@@ -555,7 +588,8 @@ const updateRanking = async (request, response) => {
 
   // Normalize samename to prevent duplicates
   // Treat "not_sure" and empty values as "no" for duplicate checking purposes
-  const normalizedSamename = samename === "not_sure" || !samename ? "no" : samename;
+  const normalizedSamename =
+    samename === "not_sure" || !samename ? "no" : samename;
 
   if (!ranking_user_id) {
     return response.status(200).json({
@@ -600,8 +634,8 @@ const updateRanking = async (request, response) => {
     ratingFive,
     ratingSix,
     ratingSeven,
-    minoritygroup || 'N/A', // Default to 'N/A' if minoritygroup is not provided
-    feedback || '', // Default to empty string if feedback is not provided
+    minoritygroup || "N/A", // Default to 'N/A' if minoritygroup is not provided
+    feedback || "", // Default to empty string if feedback is not provided
     user_id,
     ranking_user_id,
   ];
@@ -636,7 +670,7 @@ const generateOTP = () => {
 
 const sendOtp = async (request, response) => {
   const { email, school_id, degree_id, class_year } = request.body;
-  
+
   if (!email) {
     return response.status(200).json({
       success: false,
@@ -670,12 +704,12 @@ const sendOtp = async (request, response) => {
   }
 
   const normalizedEmail = email.toLowerCase();
-  
+
   try {
     // First check if email exists and validate school/degree/class combination
     const query1 =
       "SELECT email, active_flag, school_id, degree_id, class_year FROM user_master WHERE delete_flag = 0 AND LOWER(email) = ?";
-    
+
     executeQuery(query1, [normalizedEmail], (checkError, checkSuccess) => {
       if (checkError) {
         return response.status(200).json({
@@ -697,11 +731,17 @@ const sendOtp = async (request, response) => {
 
         // Email exists and is active - validate school/degree/class combination
         const existingUser = checkSuccess[0];
-        if (existingUser.school_id && existingUser.degree_id && existingUser.class_year) {
+        if (
+          existingUser.school_id &&
+          existingUser.degree_id &&
+          existingUser.class_year
+        ) {
           // User has existing school/degree/class data - validate it matches
-          if (existingUser.school_id != school_id || 
-              existingUser.degree_id != degree_id || 
-              existingUser.class_year != class_year) {
+          if (
+            existingUser.school_id != school_id ||
+            existingUser.degree_id != degree_id ||
+            existingUser.class_year != class_year
+          ) {
             return response.status(200).json({
               success: false,
               msg: "This email is already connected to a different account. Please make sure you entered the information correctly.",
@@ -710,28 +750,38 @@ const sendOtp = async (request, response) => {
           }
         } else {
           // User exists but doesn't have school/degree/class data - update it
-          const updateUserDataQuery = 
+          const updateUserDataQuery =
             "UPDATE user_master SET school_id = ?, degree_id = ?, class_year = ?, updatetime = NOW() WHERE LOWER(email) = ? AND delete_flag = 0";
-          
-          executeQuery(updateUserDataQuery, [school_id, degree_id, class_year, normalizedEmail], (updateError) => {
-            if (updateError) {
-              return response.status(200).json({
-                success: false,
-                msg: languageMessages.internalServerError,
-                key: "3",
-              });
+
+          executeQuery(
+            updateUserDataQuery,
+            [school_id, degree_id, class_year, normalizedEmail],
+            (updateError) => {
+              if (updateError) {
+                return response.status(200).json({
+                  success: false,
+                  msg: languageMessages.internalServerError,
+                  key: "3",
+                });
+              }
+              // Continue with existing user flow
+              handleExistingUser(normalizedEmail, response);
             }
-            // Continue with existing user flow
-            handleExistingUser(normalizedEmail, response);
-          });
+          );
           return;
         }
-        
+
         // School/degree/class matches - proceed with existing user
         handleExistingUser(normalizedEmail, response);
       } else {
         // Email doesn't exist - create new user with school/degree/class data
-        handleNewUser(normalizedEmail, school_id, degree_id, class_year, response);
+        handleNewUser(
+          normalizedEmail,
+          school_id,
+          degree_id,
+          class_year,
+          response
+        );
       }
     });
   } catch (error) {
@@ -805,44 +855,48 @@ const handleNewUser = (email, school_id, degree_id, class_year, response) => {
   const insertQuery =
     "INSERT INTO user_master (email, otp, school_id, degree_id, class_year, createtime) VALUES (?, ?, ?, ?, ?, NOW())";
 
-  executeQuery(insertQuery, [email, otp, school_id, degree_id, class_year], (insertError) => {
-    if (insertError) {
-      console.error("Database error:", insertError);
+  executeQuery(
+    insertQuery,
+    [email, otp, school_id, degree_id, class_year],
+    (insertError) => {
+      if (insertError) {
+        console.error("Database error:", insertError);
 
-      return response.status(200).json({
-        success: false,
-
-        msg: languageMessages.otpsendUnSuccess,
-
-        key: "4",
-      });
-    }
-
-    const selectQuery =
-      "SELECT user_id FROM user_master WHERE LOWER(email) = ?";
-
-    executeQuery(selectQuery, [email], (selectError, selectResult) => {
-      if (selectError) {
         return response.status(200).json({
           success: false,
 
-          msg: languageMessages.internalServerError,
+          msg: languageMessages.otpsendUnSuccess,
 
-          key: "5",
+          key: "4",
         });
       }
 
-      return response.status(200).json({
-        success: true,
+      const selectQuery =
+        "SELECT user_id FROM user_master WHERE LOWER(email) = ?";
 
-        msg: languageMessages.createProfileSuccess,
+      executeQuery(selectQuery, [email], (selectError, selectResult) => {
+        if (selectError) {
+          return response.status(200).json({
+            success: false,
 
-        key: "7",
+            msg: languageMessages.internalServerError,
 
-        user_id: selectResult[0].user_id,
+            key: "5",
+          });
+        }
+
+        return response.status(200).json({
+          success: true,
+
+          msg: languageMessages.createProfileSuccess,
+
+          key: "7",
+
+          user_id: selectResult[0].user_id,
+        });
       });
-    });
-  });
+    }
+  );
 };
 
 const sendOtpEmail = async (email, otp) => {
@@ -941,21 +995,25 @@ const getPreviouslyRatedStudents = async (request, response) => {
       ORDER BY first_name, last_name
     `;
 
-    executeQuery(sqlQuery, [school_id, class_year, degree_id], (err, results) => {
-      if (err) {
-        console.error("Error fetching previously rated students:", err);
+    executeQuery(
+      sqlQuery,
+      [school_id, class_year, degree_id],
+      (err, results) => {
+        if (err) {
+          console.error("Error fetching previously rated students:", err);
+          return response.status(200).json({
+            success: false,
+            msg: languageMessages.internalServerError,
+            key: 2,
+          });
+        }
+
         return response.status(200).json({
-          success: false,
-          msg: languageMessages.internalServerError,
-          key: 2,
+          success: true,
+          students: results,
         });
       }
-
-      return response.status(200).json({
-        success: true,
-        students: results,
-      });
-    });
+    );
   } catch (err) {
     return response.status(200).json({
       success: false,
