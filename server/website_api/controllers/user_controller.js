@@ -496,6 +496,47 @@ const getRankingDetails = async (request, response) => {
     });
   }
 
+  // SECURITY FIX: Verify JWT token and extract user_id
+  const authHeader = request.headers.authorization;
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return response.status(401).json({
+      success: false,
+      msg: "Unauthorized access. Token required.",
+      key: "unauthorized",
+    });
+  }
+
+  const token = authHeader.substring(7); // Remove 'Bearer ' prefix
+
+  let authenticatedUserId;
+  try {
+    const decoded = jwt.verify(token, secretKey);
+    authenticatedUserId = decoded.userId; // Note: token uses 'userId' (camelCase)
+    console.log("Authenticated user_id:", authenticatedUserId);
+  } catch (jwtError) {
+    console.warn("JWT verification failed:", jwtError.message);
+    if (jwtError.name === "TokenExpiredError") {
+      return response.status(401).json({
+        success: false,
+        msg: "Token has expired. Please login again.",
+        key: "token_expired",
+      });
+    } else if (jwtError.name === "JsonWebTokenError") {
+      return response.status(401).json({
+        success: false,
+        msg: "Invalid token. Please login again.",
+        key: "invalid_token",
+      });
+    } else {
+      return response.status(401).json({
+        success: false,
+        msg: "Authentication failed.",
+        key: "auth_failed",
+      });
+    }
+  }
+
+  // SECURITY FIX: Add user_id check to ensure users can only access their own rankings
   const sqlQuery = `
     SELECT 
       rm.user_id, 
@@ -527,42 +568,86 @@ const getRankingDetails = async (request, response) => {
       degree_master dm ON rm.degree_id = dm.degree_id
     WHERE 
       rm.ranking_user_id = ? 
+      AND rm.user_id = ?
       AND sm.delete_flag = 0
       AND rm.delete_flag = 0
   `;
 
-  console.log("Executing SQL Query:", sqlQuery);
+  console.log("Executing SQL Query with user_id check:", sqlQuery);
 
-  executeQuery(sqlQuery, [ranking_user_id], (err, results) => {
-    if (err) {
-      console.error("Error fetching ranking details:", err);
+  executeQuery(
+    sqlQuery,
+    [ranking_user_id, authenticatedUserId],
+    (err, results) => {
+      if (err) {
+        console.error("Error fetching ranking details:", err);
+        return response.status(200).json({
+          success: false,
+          msg: "Internal Server Error",
+        });
+      }
+
+      if (results.length === 0) {
+        return response.status(200).json({
+          success: false,
+          msg: "No data found for the given ranking_user_id or you don't have access to this ranking",
+        });
+      }
+
+      console.log("Query Results:", results);
+
       return response.status(200).json({
-        success: false,
-        msg: "Internal Server Error",
+        success: true,
+        data: results[0],
       });
     }
-
-    if (results.length === 0) {
-      return response.status(200).json({
-        success: false,
-        msg: "No data found for the given ranking_user_id",
-      });
-    }
-
-    console.log("Query Results:", results);
-
-    return response.status(200).json({
-      success: true,
-      data: results[0],
-    });
-  });
+  );
 };
 
 const updateRanking = async (request, response) => {
   const { ranking_user_id } = request.params;
 
+  // SECURITY FIX: Verify JWT token and extract user_id from token, not from request body
+  const authHeader = request.headers.authorization;
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return response.status(401).json({
+      success: false,
+      msg: "Unauthorized access. Token required.",
+      key: "unauthorized",
+    });
+  }
+
+  const token = authHeader.substring(7); // Remove 'Bearer ' prefix
+
+  let authenticatedUserId;
+  try {
+    const decoded = jwt.verify(token, secretKey);
+    authenticatedUserId = decoded.userId; // Note: token uses 'userId' (camelCase)
+    console.log("Authenticated user_id for update:", authenticatedUserId);
+  } catch (jwtError) {
+    console.warn("JWT verification failed:", jwtError.message);
+    if (jwtError.name === "TokenExpiredError") {
+      return response.status(401).json({
+        success: false,
+        msg: "Token has expired. Please login again.",
+        key: "token_expired",
+      });
+    } else if (jwtError.name === "JsonWebTokenError") {
+      return response.status(401).json({
+        success: false,
+        msg: "Invalid token. Please login again.",
+        key: "invalid_token",
+      });
+    } else {
+      return response.status(401).json({
+        success: false,
+        msg: "Authentication failed.",
+        key: "auth_failed",
+      });
+    }
+  }
+
   const {
-    user_id,
     school_id,
     first_name,
     last_name,
@@ -588,6 +673,7 @@ const updateRanking = async (request, response) => {
     });
   }
 
+  // SECURITY FIX: Use authenticatedUserId from token, not from request body
   const sqlQuery = `
   UPDATE ranking_master SET 
       first_name = ?, 
@@ -626,7 +712,7 @@ const updateRanking = async (request, response) => {
     ratingSeven,
     minoritygroup || "N/A", // Default to 'N/A' if minoritygroup is not provided
     feedback || "", // Default to empty string if feedback is not provided
-    user_id,
+    authenticatedUserId, // SECURITY FIX: Use authenticated user_id from token
     ranking_user_id,
   ];
 

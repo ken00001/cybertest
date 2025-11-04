@@ -1,12 +1,12 @@
-import React, { useEffect, useState } from 'react';
-import { useLocation, useParams } from 'react-router-dom';
-import { apiService } from '../config/api';
-import { hooks } from '../hooks';
-import { components } from '../components';
-import TextField from '../components/TextField';
-import AutoCompleteTextField from '../components/AutoCompleteTextField';
-import Select from '../components/Select';
-import { svg } from '../assets/svg';
+import React, { useEffect, useState } from "react";
+import { useLocation, useParams } from "react-router-dom";
+import { apiService } from "../config/api";
+import { hooks } from "../hooks";
+import { components } from "../components";
+import TextField from "../components/TextField";
+import AutoCompleteTextField from "../components/AutoCompleteTextField";
+import Select from "../components/Select";
+import { svg } from "../assets/svg";
 
 interface School {
   school_name: string;
@@ -23,29 +23,33 @@ export const RankUpdateOne: React.FC = () => {
   const navigate = hooks.useNavigate();
   const { pathname } = useLocation();
 
-  const [firstname, setFirstname] = useState<string>('');
-  const [lastname, setLastname] = useState<string>('');
-  const [samename, setSamename] = useState<string>('');
+  const [firstname, setFirstname] = useState<string>("");
+  const [lastname, setLastname] = useState<string>("");
+  const [samename, setSamename] = useState<string>("");
   const [school_id, setSchoolId] = useState<number | null>(null);
   const [selectedDegreeId, setSelectedDegreeId] = useState<number | null>(null);
-  const [year, setYear] = useState('2026');
-  const [sameschool, setSameschool] = useState<string>('');
+  const [year, setYear] = useState("2026");
+  const [sameschool, setSameschool] = useState<string>("");
   const [schools, setSchools] = useState<School[]>([]);
   const [degrees, setDegrees] = useState<Dedree[]>([]);
-  const [previouslyRatedStudents, setPreviouslyRatedStudents] = useState<any[]>([]);
+  const [previouslyRatedStudents, setPreviouslyRatedStudents] = useState<any[]>(
+    []
+  );
   const [filteredSuggestions, setFilteredSuggestions] = useState<any[]>([]);
   const [isLoadingSuggestions, setIsLoadingSuggestions] = useState(false);
-  const [filteredLastnameSuggestions, setFilteredLastnameSuggestions] = useState<any[]>([]);
-  const [isLoadingLastnameSuggestions, setIsLoadingLastnameSuggestions] = useState(false);
+  const [filteredLastnameSuggestions, setFilteredLastnameSuggestions] =
+    useState<any[]>([]);
+  const [isLoadingLastnameSuggestions, setIsLoadingLastnameSuggestions] =
+    useState(false);
 
   const [errors, setErrors] = useState({
-    firstname: '',
-    lastname: '',
-    samename: '',
-    school_id: '',
-    degree_id: '',
-    year: '',
-    sameschool: '',
+    firstname: "",
+    lastname: "",
+    samename: "",
+    school_id: "",
+    degree_id: "",
+    year: "",
+    sameschool: "",
   });
 
   useEffect(() => {
@@ -63,12 +67,12 @@ export const RankUpdateOne: React.FC = () => {
       try {
         const response = await apiService.getSchools();
         setSchools(response.data.schools);
-        
+
         // Auto-select school, degree, and class year from localStorage if available
-        const storedSchoolId = localStorage.getItem('selected_school_id');
-        const storedDegreeId = localStorage.getItem('selected_degree_id');
-        const storedClassYear = localStorage.getItem('selected_class_year');
-        
+        const storedSchoolId = localStorage.getItem("selected_school_id");
+        const storedDegreeId = localStorage.getItem("selected_degree_id");
+        const storedClassYear = localStorage.getItem("selected_class_year");
+
         if (storedSchoolId) {
           setSchoolId(Number(storedSchoolId));
         }
@@ -78,16 +82,16 @@ export const RankUpdateOne: React.FC = () => {
         if (storedClassYear) {
           setYear(storedClassYear);
         }
-        
+
         setErrors((prevErrors) => ({
           ...prevErrors,
-          school_id: '',
+          school_id: "",
         }));
       } catch (error) {
-        console.error('Error fetching schools:', error);
+        console.error("Error fetching schools:", error);
         setErrors((prevErrors) => ({
           ...prevErrors,
-          school_id: 'Failed to fetch schools. Please try again later.',
+          school_id: "Failed to fetch schools. Please try again later.",
         }));
       }
     };
@@ -98,14 +102,14 @@ export const RankUpdateOne: React.FC = () => {
         setDegrees(response.data.degree);
         setErrors((prevErrors) => ({
           ...prevErrors,
-          degree_id: '',
+          degree_id: "",
         }));
       } catch (error) {
-        console.error('Error fetching degrees:', error);
+        console.error("Error fetching degrees:", error);
         setDegrees([]);
         setErrors((prevErrors) => ({
           ...prevErrors,
-          degree_id: 'Failed to fetch degrees. Please try again later.',
+          degree_id: "Failed to fetch degrees. Please try again later.",
         }));
       }
     };
@@ -126,13 +130,17 @@ export const RankUpdateOne: React.FC = () => {
       setPreviouslyRatedStudents([]);
       return;
     }
-    
+
     try {
       setIsLoadingSuggestions(true);
-      const response = await apiService.getPreviouslyRatedStudents(school_id, year, selectedDegreeId);
+      const response = await apiService.getPreviouslyRatedStudents(
+        school_id,
+        year,
+        selectedDegreeId
+      );
       setPreviouslyRatedStudents(response.data.students || []);
     } catch (error) {
-      console.error('Error fetching previously rated students:', error);
+      console.error("Error fetching previously rated students:", error);
       setPreviouslyRatedStudents([]);
     } finally {
       setIsLoadingSuggestions(false);
@@ -145,9 +153,9 @@ export const RankUpdateOne: React.FC = () => {
       return;
     }
 
-    const filtered = previouslyRatedStudents.filter(student => {
+    const filtered = previouslyRatedStudents.filter((student) => {
       const input = inputValue.toLowerCase();
-      
+
       // For first name field, only show students whose first name starts with the input
       return student.first_name.toLowerCase().startsWith(input);
     });
@@ -161,9 +169,9 @@ export const RankUpdateOne: React.FC = () => {
       return;
     }
 
-    const filtered = previouslyRatedStudents.filter(student => {
+    const filtered = previouslyRatedStudents.filter((student) => {
       const input = inputValue.toLowerCase();
-      
+
       // Filter by last name specifically - should start with the input
       return student.last_name.toLowerCase().startsWith(input);
     });
@@ -171,7 +179,7 @@ export const RankUpdateOne: React.FC = () => {
     setFilteredLastnameSuggestions(filtered);
   };
 
-  const verifyToken = localStorage.getItem('token');
+  const verifyToken = localStorage.getItem("token");
   if (!verifyToken) {
     navigate("/");
   }
@@ -180,6 +188,21 @@ export const RankUpdateOne: React.FC = () => {
     try {
       const response = await apiService.getUserDetails(ranking_user_id);
 
+      // Check if response indicates unauthorized access
+      if (!response.data.success) {
+        const errorMsg =
+          response.data.msg || "You do not have access to this ranking.";
+        if (
+          errorMsg.includes("don't have access") ||
+          errorMsg.includes("Unauthorized") ||
+          response.data.key === "unauthorized"
+        ) {
+          alert(errorMsg);
+          navigate("/ranked-people");
+          return;
+        }
+      }
+
       setFirstname(response.data.data.first_name);
       setLastname(response.data.data.last_name);
       setSamename(response.data.data.same_name);
@@ -187,24 +210,44 @@ export const RankUpdateOne: React.FC = () => {
       setSelectedDegreeId(response.data.data.degree_id);
       setSameschool(response.data.data.same_school);
       setYear(response.data.data.class_year);
-    } catch (error) {
-      console.error('Error fetching user data:', error);
+    } catch (error: any) {
+      console.error("Error fetching user data:", error);
+
+      // Check for unauthorized access errors
+      const errorMsg =
+        error?.response?.data?.msg ||
+        error?.message ||
+        "An error occurred while loading the ranking.";
+
+      if (
+        error?.response?.status === 401 ||
+        errorMsg.includes("don't have access") ||
+        errorMsg.includes("Unauthorized") ||
+        errorMsg.includes("token") ||
+        error?.response?.data?.key === "unauthorized"
+      ) {
+        alert(errorMsg);
+        navigate("/ranked-people");
+      } else {
+        alert(errorMsg);
+        navigate("/ranked-people");
+      }
     }
   };
 
   const renderLogo = (): JSX.Element => {
     return (
-      <div className='relative flex justify-center items-center mb-3'>
+      <div className="relative flex justify-center items-center mb-3">
         <button
           onClick={() => navigate("/ranked-people")}
-          className='absolute left-0 top-0 p-2 hover:bg-gray-100 rounded-full transition-colors duration-200'
+          className="absolute left-0 top-0 p-2 hover:bg-gray-100 rounded-full transition-colors duration-200"
         >
           <svg.GoBackSvg />
         </button>
         <img
-          src={require('../assets/other/EyeRL.png')}
-          alt='Logo'
-          className='w-24 h-24 rounded-xl cursor-pointer'
+          src={require("../assets/other/EyeRL.png")}
+          alt="Logo"
+          className="w-24 h-24 rounded-xl cursor-pointer"
         />
       </div>
     );
@@ -212,7 +255,7 @@ export const RankUpdateOne: React.FC = () => {
 
   const renderTitle = (): JSX.Element => {
     return (
-      <h1 className='font-league-spartan text-2xl font-bold text-center mb-4'>
+      <h1 className="font-league-spartan text-2xl font-bold text-center mb-4">
         Who are you Rating?
       </h1>
     );
@@ -220,7 +263,7 @@ export const RankUpdateOne: React.FC = () => {
 
   const renderInputFields = (): JSX.Element => {
     return (
-      <div className='flex flex-col gap-3'>
+      <div className="flex flex-col gap-3">
         <AutoCompleteTextField
           label="First Name"
           placeholder="Start typing to see suggestions..."
@@ -229,10 +272,10 @@ export const RankUpdateOne: React.FC = () => {
           onChange={(value) => {
             setFirstname(value);
             filterSuggestions(value);
-            if (value.trim() !== '') {
+            if (value.trim() !== "") {
               setErrors((prevErrors) => ({
                 ...prevErrors,
-                firstname: '',
+                firstname: "",
               }));
             }
           }}
@@ -240,7 +283,7 @@ export const RankUpdateOne: React.FC = () => {
             // When a student is selected, populate all available fields
             setFirstname(student.first_name);
             setLastname(student.last_name);
-            
+
             // Populate additional fields if available
             // Default to "No" for "do you know them" question for previously rated students
             setSameschool("no");
@@ -251,41 +294,62 @@ export const RankUpdateOne: React.FC = () => {
             if (student.degree_id) {
               setSelectedDegreeId(student.degree_id);
             }
-            
+
             // Save rating values to localStorage for the next page
             if (student.critical_thinking_skill) {
-              localStorage.setItem('ratingOne', student.critical_thinking_skill.toString());
+              localStorage.setItem(
+                "ratingOne",
+                student.critical_thinking_skill.toString()
+              );
             }
             if (student.professional_skill) {
-              localStorage.setItem('ratingTwo', student.professional_skill.toString());
+              localStorage.setItem(
+                "ratingTwo",
+                student.professional_skill.toString()
+              );
             }
             if (student.team_skill) {
-              localStorage.setItem('ratingThree', student.team_skill.toString());
+              localStorage.setItem(
+                "ratingThree",
+                student.team_skill.toString()
+              );
             }
             if (student.motivation_skill) {
-              localStorage.setItem('ratingFour', student.motivation_skill.toString());
+              localStorage.setItem(
+                "ratingFour",
+                student.motivation_skill.toString()
+              );
             }
             if (student.leadership_skill) {
-              localStorage.setItem('ratingFive', student.leadership_skill.toString());
+              localStorage.setItem(
+                "ratingFive",
+                student.leadership_skill.toString()
+              );
             }
             if (student.company_person) {
-              localStorage.setItem('ratingSix', student.company_person.toString());
+              localStorage.setItem(
+                "ratingSix",
+                student.company_person.toString()
+              );
             }
             if (student.want_this_student) {
-              localStorage.setItem('ratingSeven', student.want_this_student.toString());
+              localStorage.setItem(
+                "ratingSeven",
+                student.want_this_student.toString()
+              );
             }
-            
+
             // Clear any existing errors for populated fields
             setErrors((prevErrors) => ({
               ...prevErrors,
-              firstname: '',
-              lastname: '',
-              sameschool: '',
-              samename: student.same_name ? '' : prevErrors.samename,
-              year: student.class_year ? '' : prevErrors.year,
-              degree_id: student.degree_id ? '' : prevErrors.degree_id,
+              firstname: "",
+              lastname: "",
+              sameschool: "",
+              samename: student.same_name ? "" : prevErrors.samename,
+              year: student.class_year ? "" : prevErrors.year,
+              degree_id: student.degree_id ? "" : prevErrors.degree_id,
             }));
-            
+
             setFilteredSuggestions([]);
           }}
           suggestions={filteredSuggestions}
@@ -300,10 +364,10 @@ export const RankUpdateOne: React.FC = () => {
           onChange={(value) => {
             setLastname(value);
             filterLastnameSuggestions(value);
-            if (value.trim() !== '') {
+            if (value.trim() !== "") {
               setErrors((prevErrors) => ({
                 ...prevErrors,
-                lastname: '',
+                lastname: "",
               }));
             }
           }}
@@ -311,7 +375,7 @@ export const RankUpdateOne: React.FC = () => {
             // When a student is selected, populate all available fields
             setFirstname(student.first_name);
             setLastname(student.last_name);
-            
+
             // Populate additional fields if available
             // Default to "No" for "do you know them" question for previously rated students
             setSameschool("no");
@@ -322,48 +386,68 @@ export const RankUpdateOne: React.FC = () => {
             if (student.degree_id) {
               setSelectedDegreeId(student.degree_id);
             }
-            
+
             // Save rating values to localStorage for the next page
             if (student.critical_thinking_skill) {
-              localStorage.setItem('ratingOne', student.critical_thinking_skill.toString());
+              localStorage.setItem(
+                "ratingOne",
+                student.critical_thinking_skill.toString()
+              );
             }
             if (student.professional_skill) {
-              localStorage.setItem('ratingTwo', student.professional_skill.toString());
+              localStorage.setItem(
+                "ratingTwo",
+                student.professional_skill.toString()
+              );
             }
             if (student.team_skill) {
-              localStorage.setItem('ratingThree', student.team_skill.toString());
+              localStorage.setItem(
+                "ratingThree",
+                student.team_skill.toString()
+              );
             }
             if (student.motivation_skill) {
-              localStorage.setItem('ratingFour', student.motivation_skill.toString());
+              localStorage.setItem(
+                "ratingFour",
+                student.motivation_skill.toString()
+              );
             }
             if (student.leadership_skill) {
-              localStorage.setItem('ratingFive', student.leadership_skill.toString());
+              localStorage.setItem(
+                "ratingFive",
+                student.leadership_skill.toString()
+              );
             }
             if (student.company_person) {
-              localStorage.setItem('ratingSix', student.company_person.toString());
+              localStorage.setItem(
+                "ratingSix",
+                student.company_person.toString()
+              );
             }
             if (student.want_this_student) {
-              localStorage.setItem('ratingSeven', student.want_this_student.toString());
+              localStorage.setItem(
+                "ratingSeven",
+                student.want_this_student.toString()
+              );
             }
-            
+
             // Clear any existing errors for populated fields
             setErrors((prevErrors) => ({
               ...prevErrors,
-              firstname: '',
-              lastname: '',
-              sameschool: '',
-              samename: student.same_name ? '' : prevErrors.samename,
-              year: student.class_year ? '' : prevErrors.year,
-              degree_id: student.degree_id ? '' : prevErrors.degree_id,
+              firstname: "",
+              lastname: "",
+              sameschool: "",
+              samename: student.same_name ? "" : prevErrors.samename,
+              year: student.class_year ? "" : prevErrors.year,
+              degree_id: student.degree_id ? "" : prevErrors.degree_id,
             }));
-            
+
             setFilteredLastnameSuggestions([]);
           }}
           suggestions={filteredLastnameSuggestions}
           isLoading={isLoadingLastnameSuggestions}
           error={errors.lastname}
         />
-
 
         <Select
           label="Is there another person with the exact same name in this class?"
@@ -375,14 +459,14 @@ export const RankUpdateOne: React.FC = () => {
             if (sameNameValue) {
               setErrors((prevErrors) => ({
                 ...prevErrors,
-                samename: '',
+                samename: "",
               }));
             }
           }}
           options={[
             { value: "no", label: "No" },
             { value: "yes", label: "Yes" },
-            { value: "not_sure", label: "I'm not sure" }
+            { value: "not_sure", label: "I'm not sure" },
           ]}
           error={errors.samename}
         />
@@ -397,25 +481,30 @@ export const RankUpdateOne: React.FC = () => {
             if (schoolId) {
               setErrors((prevErrors) => ({
                 ...prevErrors,
-                school_id: '',
+                school_id: "",
               }));
-              
+
               // Save school selection to localStorage
               localStorage.setItem("selected_school_id", String(schoolId));
-              
+
               // Save school name for display purposes
-              const selectedSchool = schools.find(school => school.school_id === schoolId);
+              const selectedSchool = schools.find(
+                (school) => school.school_id === schoolId
+              );
               if (selectedSchool) {
-                localStorage.setItem("selected_school_name", selectedSchool.school_name);
+                localStorage.setItem(
+                  "selected_school_name",
+                  selectedSchool.school_name
+                );
               }
             }
           }}
           options={schools.map((data) => ({
             value: data.school_id,
-            label: data.school_name
+            label: data.school_name,
           }))}
           error={errors.school_id}
-          disabled={!!localStorage.getItem('selected_school_id')}
+          disabled={!!localStorage.getItem("selected_school_id")}
         />
 
         <Select
@@ -428,16 +517,16 @@ export const RankUpdateOne: React.FC = () => {
             if (degreeId) {
               setErrors((prevErrors) => ({
                 ...prevErrors,
-                degree_id: '',
+                degree_id: "",
               }));
             }
           }}
           options={degrees.map((data) => ({
             value: data.degree_id,
-            label: data.degree_name
+            label: data.degree_name,
           }))}
           error={errors.degree_id}
-          disabled={!!localStorage.getItem('selected_degree_id')}
+          disabled={!!localStorage.getItem("selected_degree_id")}
         />
 
         <Select
@@ -450,16 +539,18 @@ export const RankUpdateOne: React.FC = () => {
             if (yearValue) {
               setErrors((prevErrors) => ({
                 ...prevErrors,
-                year: '',
+                year: "",
               }));
             }
           }}
-          options={Array.from({ length: 101 }, (_, i) => 2000 + i).map(yearValue => ({
-            value: yearValue.toString(),
-            label: yearValue.toString()
-          }))}
+          options={Array.from({ length: 101 }, (_, i) => 2000 + i).map(
+            (yearValue) => ({
+              value: yearValue.toString(),
+              label: yearValue.toString(),
+            })
+          )}
           error={errors.year}
-          disabled={!!localStorage.getItem('selected_class_year')}
+          disabled={!!localStorage.getItem("selected_class_year")}
         />
 
         <Select
@@ -472,34 +563,43 @@ export const RankUpdateOne: React.FC = () => {
             if (sameSchoolValue) {
               setErrors((prevErrors) => ({
                 ...prevErrors,
-                sameschool: '',
+                sameschool: "",
               }));
             }
           }}
           options={[
             { value: "no", label: "No" },
-            { value: "yes", label: "Yes" }
+            { value: "yes", label: "Yes" },
           ]}
           error={errors.sameschool}
         />
 
-        <p className='text-xs text-gray-500 mb-5'>
-          <span className='font-medium text-danger'>Note : </span>
-          (you should only rate people who are in your school and you know personally)
+        <p className="text-xs text-gray-500 mb-5">
+          <span className="font-medium text-danger">Note : </span>
+          (you should only rate people who are in your school and you know
+          personally)
         </p>
       </div>
     );
   };
 
   const handleSubmit = () => {
-    const newErrors: { firstname: string, lastname: string, samename: string, school_id: string, degree_id: string, year: string, sameschool: string } = {
-      firstname: '',
-      lastname: '',
-      samename: '',
-      school_id: '',
-      degree_id: '',
-      year: '',
-      sameschool: '',
+    const newErrors: {
+      firstname: string;
+      lastname: string;
+      samename: string;
+      school_id: string;
+      degree_id: string;
+      year: string;
+      sameschool: string;
+    } = {
+      firstname: "",
+      lastname: "",
+      samename: "",
+      school_id: "",
+      degree_id: "",
+      year: "",
+      sameschool: "",
     };
 
     if (!firstname) newErrors.firstname = "Please enter first name";
@@ -508,37 +608,35 @@ export const RankUpdateOne: React.FC = () => {
     if (!school_id) newErrors.school_id = "Please select school";
     if (!selectedDegreeId) newErrors.degree_id = "Please select degree";
     if (!year) newErrors.year = "Please select class year";
-    if (!sameschool) newErrors.sameschool = "Please indicate if you're in the same school as this person";
+    if (!sameschool)
+      newErrors.sameschool =
+        "Please indicate if you're in the same school as this person";
 
-    if (Object.values(newErrors).some(error => error !== '')) {
+    if (Object.values(newErrors).some((error) => error !== "")) {
       setErrors(newErrors);
       return;
     }
 
-    localStorage.setItem('f_name', firstname);
-    localStorage.setItem('l_name', lastname);
-    localStorage.setItem('s_name', samename || "N/A");
-    localStorage.setItem('school_id', JSON.stringify(school_id));
-    localStorage.setItem('degree_id', JSON.stringify(selectedDegreeId));
-    localStorage.setItem('year', year);
-    localStorage.setItem('s_school', sameschool);
+    localStorage.setItem("f_name", firstname);
+    localStorage.setItem("l_name", lastname);
+    localStorage.setItem("s_name", samename || "N/A");
+    localStorage.setItem("school_id", JSON.stringify(school_id));
+    localStorage.setItem("degree_id", JSON.stringify(selectedDegreeId));
+    localStorage.setItem("year", year);
+    localStorage.setItem("s_school", sameschool);
 
     navigate(`/rankupdatefinal/${ranking_user_id}`);
   };
 
   const renderButton = (): JSX.Element => {
     return (
-      <components.Button
-        title='Next Page'
-        onClick={handleSubmit}
-        fullWidth
-      />
+      <components.Button title="Next Page" onClick={handleSubmit} fullWidth />
     );
   };
 
   const renderContent = (): JSX.Element => {
     return (
-      <main className='px-5'>
+      <main className="px-5">
         {renderLogo()}
         {renderTitle()}
         {renderInputFields()}
@@ -547,9 +645,5 @@ export const RankUpdateOne: React.FC = () => {
     );
   };
 
-  return (
-    <>
-      {renderContent()}
-    </>
-  );
+  return <>{renderContent()}</>;
 };

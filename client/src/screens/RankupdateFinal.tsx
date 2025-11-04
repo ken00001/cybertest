@@ -78,6 +78,21 @@ export const RankupdateFinal: React.FC = () => {
       console.log("API Response:", response.data);
       console.log("API Response Now:", response.data.data);
 
+      // Check if response indicates unauthorized access
+      if (!response.data.success) {
+        const errorMsg =
+          response.data.msg || "You do not have access to this ranking.";
+        if (
+          errorMsg.includes("don't have access") ||
+          errorMsg.includes("Unauthorized") ||
+          response.data.key === "unauthorized"
+        ) {
+          alert(errorMsg);
+          navigate(APP_PREFIX_PATH + "/ranked-people");
+          return;
+        }
+      }
+
       setRatingOne(response.data.data.critical_thinking_skill);
       setRatingTwo(response.data.data.professional_skill);
       setRatingThree(response.data.data.team_skill);
@@ -85,9 +100,29 @@ export const RankupdateFinal: React.FC = () => {
       setRatingFive(response.data.data.leadership_skill);
       setRatingSix(response.data.data.company_person);
       setRatingSeven(response.data.data.want_this_student);
-      setFeedback(response.data.data.feedback || '');
-    } catch (error) {
+      setFeedback(response.data.data.feedback || "");
+    } catch (error: any) {
       console.error("Error fetching user data:", error);
+
+      // Check for unauthorized access errors
+      const errorMsg =
+        error?.response?.data?.msg ||
+        error?.message ||
+        "An error occurred while loading the ranking.";
+
+      if (
+        error?.response?.status === 401 ||
+        errorMsg.includes("don't have access") ||
+        errorMsg.includes("Unauthorized") ||
+        errorMsg.includes("token") ||
+        error?.response?.data?.key === "unauthorized"
+      ) {
+        alert(errorMsg);
+        navigate(APP_PREFIX_PATH + "/ranked-people");
+      } else {
+        alert(errorMsg);
+        navigate(APP_PREFIX_PATH + "/ranked-people");
+      }
     }
   };
 
@@ -266,7 +301,8 @@ export const RankupdateFinal: React.FC = () => {
         <Card padding="lg" className="mb-6">
           <div className="mb-4">
             <h2 className="font-league-spartan text-lg font-bold text-primary mb-2">
-              You can leave anonymous constructive feedback for {first_name} here:
+              You can leave anonymous constructive feedback for {first_name}{" "}
+              here:
             </h2>
           </div>
           <textarea
