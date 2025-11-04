@@ -28,7 +28,7 @@ export const SessionManager: React.FC<SessionManagerProps> = ({ children }) => {
   };
 
   hooks.useSessionTimeout({
-    timeoutInMinutes: 30,
+    timeoutInMinutes: 10,
     onTimeout: handleTimeout,
   });
 

@@ -11,6 +11,28 @@ export const useSessionTimeout = (options: UseSessionTimeoutOptions = {}) => {
   const navigate = useNavigate();
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const lastActivityRef = useRef<number>(Date.now());
+  const onTimeoutRef = useRef(onTimeout);
+
+  // Keep onTimeout ref updated
+  useEffect(() => {
+    onTimeoutRef.current = onTimeout;
+  }, [onTimeout]);
+
+  const handleTimeout = useCallback(() => {
+    // Clear all stored data
+    localStorage.removeItem('token');
+    localStorage.removeItem('userid');
+    localStorage.removeItem('selected_school_id');
+    localStorage.removeItem('selected_school_name');
+    
+    // Call custom timeout handler if provided
+    if (onTimeoutRef.current) {
+      onTimeoutRef.current();
+    }
+    
+    // Redirect to login page
+    navigate('/');
+  }, [navigate]);
 
   const resetTimeout = useCallback(() => {
     lastActivityRef.current = Date.now();
@@ -32,23 +54,7 @@ export const useSessionTimeout = (options: UseSessionTimeoutOptions = {}) => {
         handleTimeout();
       }
     }, timeoutInMs);
-  }, [timeoutInMinutes]);
-
-  const handleTimeout = () => {
-    // Clear all stored data
-    localStorage.removeItem('token');
-    localStorage.removeItem('userid');
-    localStorage.removeItem('selected_school_id');
-    localStorage.removeItem('selected_school_name');
-    
-    // Call custom timeout handler if provided
-    if (onTimeout) {
-      onTimeout();
-    }
-    
-    // Redirect to login page
-    navigate('/');
-  };
+  }, [timeoutInMinutes, handleTimeout]);
 
   const updateActivity = () => {
     console.log('User activity detected, resetting timeout');
