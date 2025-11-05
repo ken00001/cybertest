@@ -99,6 +99,33 @@ export const FAQ: React.FC = () => {
                 Ratings close each summer at the end of the academic year.
               </p>
             </div>
+
+            <div>
+              <h3 className="text-lg font-semibold text-gray-800 mb-2">
+                6. How do you use the written critique?
+              </h3>
+              <p className="text-gray-700 leading-relaxed">
+                We use the written comments to gain deeper insight into each
+                person beyond the rating scale. Our psychologists review the
+                written feedback to identify potential group biases and to build
+                a fuller understanding of each individual’s behavior and
+                reputation within their peer group.
+              </p>
+            </div>
+
+            <div>
+              <h3 className="text-lg font-semibold text-gray-800 mb-2">
+                7. Can I write whatever I want in the critique?
+              </h3>
+              <p className="text-gray-700 leading-relaxed">
+                You’re free to share honest feedback- even strong or critical
+                opinions- as long as it remains respectful. Derogatory,
+                discriminatory, or foul language is not tolerated. Any user who
+                uses such language toward another individual will be permanently
+                banned from rating others (but will still be rated by their
+                peers).
+              </p>
+            </div>
           </div>
 
           <div className="mt-8 p-4 rounded-lg">
