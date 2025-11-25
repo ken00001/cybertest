@@ -1,0 +1,1 @@
+export default function Layout({children}){return <div class='flex'><div><Sidebar/></div><div>{children}</div></div>}
