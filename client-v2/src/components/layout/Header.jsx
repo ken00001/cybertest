@@ -1,1 +1,0 @@
-export default ()=> <header class='p-4 bg-slate-800 text-white'>Header</header>

@@ -1,3 +1,6 @@
+import { useAuthContext } from '../context/AuthContext';
 
-import useAuth from './useAuth';
-export default function useUser(){ const {user}=useAuth(); return user; }
+export default function useUser() {
+  const { user } = useAuthContext();
+  return user;
+}

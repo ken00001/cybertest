@@ -1,19 +1,6 @@
+import { useAuthContext } from '../context/AuthContext';
 
-import { useEffect, useState } from 'react';
-import { supabase } from '../services/supabase';
-
-export default function useAuth(){
-  const [user,setUser]=useState(null);
-
-  useEffect(()=>{
-    supabase.auth.getSession().then(({data})=>{
-      setUser(data?.session?.user ?? null);
-    });
-    const { data:listener } = supabase.auth.onAuthStateChange((_,session)=>{
-      setUser(session?.user ?? null);
-    });
-    return ()=>listener.subscription.unsubscribe();
-  },[]);
-
-  return { user };
+// Re-export the auth context hook for backwards compatibility
+export default function useAuth() {
+  return useAuthContext();
 }

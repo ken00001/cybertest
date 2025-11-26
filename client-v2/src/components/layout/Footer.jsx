@@ -1,1 +1,0 @@
-export default ()=> <footer class='p-4 bg-slate-200'>Footer</footer>

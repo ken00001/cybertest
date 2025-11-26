@@ -1,9 +1,68 @@
+import { createContext, useContext, useState, useEffect } from 'react';
+import { supabase } from '../services/supabase';
+import * as authService from '../services/auth.service';
 
-import { createContext, useContext } from 'react';
-import useAuth from '../hooks/useAuth';
-export const AuthContext = createContext();
-export function AuthProvider({children}){
-  const auth = useAuth();
-  return <AuthContext.Provider value={auth}>{children}</AuthContext.Provider>;
+const AuthContext = createContext(null);
+
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // Get initial session
+    supabase.auth.getSession().then(({ data }) => {
+      setUser(data?.session?.user ?? null);
+      setLoading(false);
+    });
+
+    // Listen for auth changes
+    const { data: listener } = supabase.auth.onAuthStateChange((_, session) => {
+      setUser(session?.user ?? null);
+      setLoading(false);
+    });
+
+    return () => listener.subscription.unsubscribe();
+  }, []);
+
+  const login = async (email, password) => {
+    const { data, error } = await authService.login(email, password);
+    if (error) throw error;
+    return data;
+  };
+
+  const signup = async (email, password) => {
+    const { data, error } = await authService.signup(email, password);
+    if (error) throw error;
+    return data;
+  };
+
+  const logout = async () => {
+    await authService.logout();
+    setUser(null);
+  };
+
+  const value = {
+    user,
+    loading,
+    login,
+    signup,
+    logout,
+    isAuthenticated: !!user,
+  };
+
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+    </AuthContext.Provider>
+  );
 }
-export const useAuthContext = ()=>useContext(AuthContext);
+
+export const useAuthContext = () => {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error('useAuthContext must be used within an AuthProvider');
+  }
+  return context;
+};
+
+export { AuthContext };

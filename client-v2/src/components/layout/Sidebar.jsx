@@ -1,1 +1,0 @@
-export default ()=> <aside class='p-4 w-48 bg-slate-100'>Sidebar</aside>
