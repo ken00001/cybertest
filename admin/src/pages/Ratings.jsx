@@ -1,20 +1,20 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { Stars } from "../components/common/Stars";
+import { Stars } from "../components/ui/Stars";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-} from "../components/common/Card";
-import { InlineLoader } from "../components/common/Loader";
-import { DataTable } from "../components/common/DataTable";
-import { TextField } from "../components/common/TextField";
-import { Button } from "../components/common/Button";
-import { Select } from "../components/common/Select";
-import { ConfirmModal } from "../components/common/ConfirmModal";
-import { useApi } from "../hooks/useApi";
-import apiService from "../services/api";
+} from "../components/ui/Card";
+import { InlineLoader } from "../components/ui/Loader";
+import { DataTable } from "../components/ui/DataTable";
+import { TextField } from "../components/ui/TextField";
+import { Button } from "../components/ui/Button";
+import { Select } from "../components/ui/Select";
+import { ConfirmModal } from "../components/ui/ConfirmModal";
+import { getAllRatings, getAllSchools, getAllDegrees, deleteRating } from "../services/api.service";
+import { useToastContext } from "../context/ToastContext";
 
 export const Ratings = () => {
   const navigate = useNavigate();
@@ -37,7 +37,9 @@ export const Ratings = () => {
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState(null);
-  const { execute, loading } = useApi();
+  const [loading, setLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
+  const toast = useToastContext();
   const filterButtonRef = useRef(null);
 
   const getRatingColor = (rating, totalRatings) => {
@@ -175,45 +177,97 @@ export const Ratings = () => {
     },
   ];
 
+  // Helper function to transform rating data from DB format to UI format
+  const transformRatingData = (ratingsData, schoolsData, degreesData) => {
+    // Create lookup maps
+    const schoolsMap = new Map(schoolsData.map(s => [s.id, s.name]));
+    const degreesMap = new Map(degreesData.map(d => [d.id, d.name]));
+
+    return ratingsData.map((rating) => {
+      const student = rating.students || {};
+      const schoolId = student.school_id;
+      const degreeId = student.degree_id;
+      
+      return {
+        id: rating.id,
+        email: rating.email,
+        user_id: rating.user_id,
+        ranking_user_id: rating.user_id, // For navigation
+        first_name: rating.first_name,
+        last_name: rating.last_name,
+        is_another: rating.is_another,
+        is_personally: rating.is_personally,
+        // Map rate1-6 to skill names
+        critical_thinking_skill: rating.rate1 || 0,
+        professional_skill: rating.rate2 || 0,
+        team_skill: rating.rate3 || 0,
+        motivation_skill: rating.rate4 || 0,
+        leadership_skill: rating.rate5 || 0,
+        company_person: rating.rate6 || 0,
+        feedback: rating.feedback,
+        created_at: rating.created_at,
+        updated_at: rating.updated_at,
+        createtime: rating.created_at,
+        // Student data
+        school_id: schoolId,
+        degree_id: degreeId,
+        class_year: student.class_year,
+        school_name: schoolId ? schoolsMap.get(schoolId) : null,
+        degree_name: degreeId ? degreesMap.get(degreeId) : null,
+      };
+    });
+  };
+
   useEffect(() => {
     const fetchData = async () => {
-      // Fetch ratings, schools, and degrees in parallel
-      await execute(
-        async () => {
-          const [ratingsResponse, schoolsResponse, degreesResponse] =
-            await Promise.all([
-              apiService.getRankings(),
-              apiService.getSchools(),
-              apiService.getDegrees(),
-            ]);
+      setInitialLoading(true);
+      try {
+        // Fetch ratings, schools, and degrees in parallel
+        const [ratingsResponse, schoolsResponse, degreesResponse] =
+          await Promise.all([
+            getAllRatings(),
+            getAllSchools(),
+            getAllDegrees(),
+          ]);
 
-          const ratingsData = Array.isArray(ratingsResponse.data)
-            ? ratingsResponse.data
-            : [];
-          const schoolsData = Array.isArray(schoolsResponse.data)
-            ? schoolsResponse.data
-            : [];
-          const degreesData = Array.isArray(degreesResponse.data)
-            ? degreesResponse.data
-            : [];
+        if (ratingsResponse.error) throw ratingsResponse.error;
+        if (schoolsResponse.error) throw schoolsResponse.error;
+        if (degreesResponse.error) throw degreesResponse.error;
 
-          setAllRatings(ratingsData);
-          setRatings(ratingsData);
-          setSchools(schoolsData);
-          setDegrees(degreesData);
+        const ratingsData = ratingsResponse.data || [];
+        const schoolsData = schoolsResponse.data || [];
+        const degreesData = degreesResponse.data || [];
 
-          // Calculate aggregated ratings
-          calculateAggregatedRatings(ratingsData);
-        },
-        {
-          showLoading: false,
-          showError: true,
-        }
-      );
+        // Transform ratings data
+        const transformedRatings = transformRatingData(ratingsData, schoolsData, degreesData);
+
+        setAllRatings(transformedRatings);
+        setRatings(transformedRatings);
+        setSchools(schoolsData.map(s => ({
+          school_id: s.id,
+          school_name: s.name,
+          id: s.id,
+          name: s.name,
+        })));
+        setDegrees(degreesData.map(d => ({
+          degree_id: d.id,
+          degree_name: d.name,
+          id: d.id,
+          name: d.name,
+        })));
+
+        // Calculate aggregated ratings
+        calculateAggregatedRatings(transformedRatings);
+      } catch (error) {
+        console.error("Error fetching data:", error);
+        toast.error(error.message || "Failed to fetch data");
+      } finally {
+        setInitialLoading(false);
+      }
     };
 
     fetchData();
-  }, [execute]);
+  }, [toast]);
 
   const calculateAggregatedRatings = (
     ratingsData,
@@ -336,22 +390,29 @@ export const Ratings = () => {
     if (!pendingAction) return;
 
     const { rating } = pendingAction;
+    setLoading(true);
 
-    await execute(() => apiService.deleteRankingUser(rating.ranking_user_id), {
-      showLoading: true,
-      showSuccess: true,
-      showError: true,
-      successMessage: "Rating deleted successfully",
-      onSuccess: () => {
-        const updatedRatings = ratings.filter(
-          (r) => r.ranking_user_id !== rating.ranking_user_id
-        );
-        setRatings(updatedRatings);
-        setAllRatings(updatedRatings);
-      },
-    });
-    setIsConfirmModalOpen(false);
-    setPendingAction(null);
+    try {
+      // Delete by rating id, not user_id
+      const ratingId = rating.id || rating.ranking_user_id;
+      const { error } = await deleteRating(ratingId);
+
+      if (error) throw error;
+
+      const updatedRatings = ratings.filter(
+        (r) => (r.id || r.ranking_user_id) !== ratingId
+      );
+      setRatings(updatedRatings);
+      setAllRatings(updatedRatings);
+      toast.success("Rating deleted successfully");
+      setIsConfirmModalOpen(false);
+      setPendingAction(null);
+    } catch (error) {
+      console.error("Error deleting rating:", error);
+      toast.error(error.message || "Failed to delete rating");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const applyFilters = async (filters) => {
@@ -369,13 +430,13 @@ export const Ratings = () => {
 
     if (filters.school) {
       filteredData = filteredData.filter((rating) => {
-        return rating.school_id === parseInt(filters.school);
+        return rating.school_id === filters.school || rating.school_id?.toString() === filters.school;
       });
     }
 
     if (filters.degree) {
       filteredData = filteredData.filter((rating) => {
-        return rating.degree_id === parseInt(filters.degree);
+        return rating.degree_id === filters.degree || rating.degree_id?.toString() === filters.degree;
       });
     }
 
@@ -456,7 +517,7 @@ export const Ratings = () => {
       })
     : [];
 
-  if (loading) {
+  if (initialLoading) {
     return <InlineLoader text="Loading ratings..." />;
   }
 
@@ -473,14 +534,14 @@ export const Ratings = () => {
 
   // School options
   const schoolOptions = schools.map((school) => ({
-    value: school.school_id,
-    label: school.school_name,
+    value: school.school_id || school.id,
+    label: school.school_name || school.name,
   }));
 
   // Degree options
   const degreeOptions = degrees.map((degree) => ({
-    value: degree.degree_id,
-    label: degree.degree_name,
+    value: degree.degree_id || degree.id,
+    label: degree.degree_name || degree.name,
   }));
 
   return (
@@ -649,7 +710,7 @@ export const Ratings = () => {
                 ? personSearchColumns
                 : aggregatedColumns
             }
-            loading={loading && aggregatedRatings.length === 0}
+            loading={initialLoading}
             onView={handleViewRating}
             pagination={true}
             pageSize={10}

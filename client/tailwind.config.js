@@ -1,14 +1,16 @@
 /** @type {import('tailwindcss').Config} */
-module.exports = {
+export default {
   content: [
-    "./src/**/*.{js,jsx,ts,tsx}",
-    "./public/index.html"
+    "./index.html",
+    "./src/**/*.{js,jsx}"
   ],
+  darkMode: 'class',
   theme: {
     extend: {
       fontFamily: {
         rubik: ['Rubik', 'sans-serif'],
         'league-spartan': ['League Spartan', 'sans-serif'],
+        'league-spartan-bold': ['LeagueSpartan-Bold', 'sans-serif'],
       },
       colors: {
         primary: '#5938CC',
@@ -16,6 +18,9 @@ module.exports = {
         light: '#f2f2f2',
         gray: "#656565"
       },
+      animation: {
+        'spin-slow': 'spin 3s linear infinite',
+      }
     },
   },
   plugins: [],

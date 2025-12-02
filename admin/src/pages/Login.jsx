@@ -1,148 +1,107 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Lock, Mail, Shield } from "lucide-react";
-import { Button } from "../components/common/Button";
+import { Button } from "../components/ui/Button";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-} from "../components/common/Card";
-import { TextField } from "../components/common/TextField";
-import { ButtonLoader } from "../components/common/Loader";
+} from "../components/ui/Card";
+import { TextField } from "../components/ui/TextField";
+import { ButtonLoader } from "../components/ui/Loader";
 import { useForm } from "../hooks/useForm";
-import { useApi } from "../hooks/useApi";
-import { useToastContext } from "../contexts/ToastContext";
-import { useAuth } from "../contexts/AuthContext";
+import { useToastContext } from "../context/ToastContext";
 import { validationSchemas } from "../utils/validation";
-import apiService from "../services/api";
+import { useAuthContext } from "../context/AuthContext";
 
 export const Login = () => {
   const navigate = useNavigate();
-  const { execute, loading } = useApi();
   const toast = useToastContext();
-  const { checkAuth } = useAuth();
-
+  const { verifyPassword, sendOtp, verifyOtp } = useAuthContext();
   const [step, setStep] = useState(1);
-  const [userData, setUserData] = useState(null);
-  const [otpSent, setOtpSent] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  const { values, errors, touched, handleChange, handleBlur, validateForm } =
-    useForm({ email: "", password: "", otp: "" }, validationSchemas.login);
+  // Use different validation schemas based on step
+  const step1Form = useForm({ email: "", password: "" }, validationSchemas.loginStep1);
+  const step2Form = useForm({ otp: "" }, validationSchemas.loginStep2);
 
-  // Step 1: Email and Password
   const handleStep1Submit = async (e) => {
     e.preventDefault();
-
-    if (!validateForm()) {
+    if (!step1Form.validateForm()) {
       return;
     }
-
     try {
       setIsLoading(true);
-      const response = await apiService.signin(values.email, values.password);
-
-      if (response.require_otp) {
-        // OTP required - move to step 2
-        setUserData({ user_id: response.user_id, email: values.email });
-        setStep(2);
-        setOtpSent(true);
-        toast.success("Verification code sent to your email");
-      } else if (response.success) {
-        // Direct login success (shouldn't happen with 2FA)
-        const token = response.data.user_arr.token;
-        const userData = response.data.user_arr;
-
-        localStorage.setItem("admin_token", token);
-        localStorage.setItem("admin_user", JSON.stringify(userData));
-        localStorage.setItem("userId", userData.user_id);
-        localStorage.setItem("UserType", userData.user_type);
-
-        toast.success("Login successful! Welcome back.");
-        navigate("/");
-      } else {
-        // Login failed
-        toast.error(response.message || "Email or password incorrect");
-      }
+      // Step 1: Verify email and password (without creating session)
+      await verifyPassword(step1Form.values.email, step1Form.values.password);
+      
+      // If password is correct, send OTP and move to step 2
+      await sendOtp(step1Form.values.email);
+      toast?.success?.("Verification code sent to your email");
+      setStep(2);
     } catch (error) {
-      console.error("Login error:", error);
-      toast.error("Email or password incorrect");
+      console.error(error);
+      // Provide user-friendly error messages
+      let errorMessage = "Login failed. Please check your credentials.";
+      if (error.message) {
+        if (error.message.includes("Invalid login credentials") || error.message.includes("invalid_credentials")) {
+          errorMessage = "Email or password incorrect";
+        } else {
+          errorMessage = error.message;
+        }
+      }
+      toast?.error?.(errorMessage);
     } finally {
       setIsLoading(false);
     }
   };
 
-  // Step 2: OTP Verification
   const handleStep2Submit = async (e) => {
     e.preventDefault();
-
-    if (!values.otp || values.otp.length !== 4) {
-      toast.error("Please enter a valid 4-digit verification code");
+    if (!step2Form.validateForm()) {
       return;
     }
-
     try {
       setIsLoading(true);
-      const response = await apiService.signin(
-        values.email,
-        values.password,
-        values.otp
-      );
-
-      if (response.success) {
-        // Store authentication data
-        const token = response.data.user_arr.token;
-        const userData = response.data.user_arr;
-
-        console.log("Storing auth data:", { token, userData });
-
-        localStorage.setItem("admin_token", token);
-        localStorage.setItem("admin_user", JSON.stringify(userData));
-        localStorage.setItem("userId", userData.user_id);
-        localStorage.setItem("UserType", userData.user_type);
-
-        console.log("Auth data stored, redirecting...");
-        console.log("Token in localStorage:", localStorage.getItem("admin_token"));
-
-        toast.success("Login successful! Welcome back.");
-
-        // Trigger auth check to update AuthContext state
-        const authSuccess = await checkAuth();
-        if (authSuccess) {
-          navigate("/");
-        } else {
-          toast.error("Authentication failed. Please try again.");
-        }
-      } else {
-        // OTP verification failed
-        toast.error(response.message || "Invalid verification code");
-      }
+      // Step 2: Verify OTP - this will create the session if successful
+      await verifyOtp(step1Form.values.email, step2Form.values.otp);
+      
+      // AuthContext will automatically update user state via onAuthStateChange
+      // Navigate to dashboard on successful OTP verification
+      navigate("/");
     } catch (error) {
-      console.error("OTP verification error:", error);
-      toast.error("Invalid verification code");
+      console.error(error);
+      // Provide user-friendly error messages
+      let errorMessage = "Invalid verification code. Please try again.";
+      if (error.message) {
+        if (error.message.includes("token") || error.message.includes("OTP") || error.message.includes("code")) {
+          errorMessage = "Invalid verification code. Please try again.";
+        } else {
+          errorMessage = error.message;
+        }
+      }
+      toast?.error?.(errorMessage);
+      // Clear OTP field on error
+      step2Form.setFieldValue("otp", "");
     } finally {
       setIsLoading(false);
     }
   };
 
-  // Resend OTP
   const handleResendOTP = async () => {
-    if (!userData) return;
-
-    const result = await execute(
-      () => apiService.signin(values.email, values.password),
-      {
-        showLoading: true,
-        showSuccess: false,
-        showError: true,
-        onSuccess: (response) => {
-          if (response.require_otp) {
-            toast.success("Verification code resent to your email");
-          }
-        },
-      }
-    );
+    try {
+      setIsLoading(true);
+      await sendOtp(step1Form.values.email);
+      toast?.success?.("Verification code resent to your email");
+      // Clear OTP field
+      step2Form.setFieldValue("otp", "");
+    } catch (error) {
+      console.error(error);
+      toast?.error?.(error.message || "Failed to resend code. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -151,7 +110,7 @@ export const Login = () => {
         {/* Logo */}
         <div className="text-center mb-8">
           <img
-            src={`${process.env.PUBLIC_URL}/logo.png`}
+            src="/EyeRL.png"
             alt="PopyLi"
             className="w-24 h-24 mx-auto mb-4"
           />
@@ -180,12 +139,12 @@ export const Login = () => {
                   type="email"
                   label="Email Address"
                   required
-                  value={values.email}
-                  onChange={handleChange}
-                  onBlur={handleBlur}
+                  value={step1Form.values.email}
+                  onChange={step1Form.handleChange}
+                  onBlur={step1Form.handleBlur}
                   icon={Mail}
                   placeholder="Enter your email"
-                  error={touched.email && errors.email}
+                  error={step1Form.touched.email && step1Form.errors.email}
                 />
 
                 <TextField
@@ -194,20 +153,20 @@ export const Login = () => {
                   type="password"
                   label="Password"
                   required
-                  value={values.password}
-                  onChange={handleChange}
-                  onBlur={handleBlur}
+                  value={step1Form.values.password}
+                  onChange={step1Form.handleChange}
+                  onBlur={step1Form.handleBlur}
                   icon={Lock}
                   showPasswordToggle={true}
                   placeholder="Enter your password"
-                  error={touched.password && errors.password}
+                  error={step1Form.touched.password && step1Form.errors.password}
                 />
 
                 <Button type="submit" className="w-full" disabled={isLoading}>
                   {isLoading ? (
                     <div className="flex items-center justify-center">
                       <ButtonLoader size="sm" />
-                      <span className="ml-2">Signing In...</span>
+                      <span className="ml-2">Verifying with email and password...</span>
                     </div>
                   ) : (
                     "Continue"
@@ -222,9 +181,9 @@ export const Login = () => {
                     <Shield className="w-8 h-8 text-blue-600" />
                   </div>
                   <p className="text-sm text-gray-600">
-                    We sent a 4-digit verification code to:
+                    We sent a 6-digit verification code to:
                   </p>
-                  <p className="font-medium text-gray-900">{values.email}</p>
+                  <p className="font-medium text-gray-900">{step1Form.values.email}</p>
                 </div>
 
                 <TextField
@@ -233,31 +192,31 @@ export const Login = () => {
                   type="text"
                   label="Verification Code"
                   required
-                  value={values.otp}
+                  value={step2Form.values.otp}
                   onChange={(e) => {
                     // Only allow digits and limit to 4 characters
                     const numericValue = e.target.value
                       .replace(/\D/g, "")
-                      .slice(0, 4);
-                    handleChange({
+                      .slice(0, 6);
+                    step2Form.handleChange({
                       target: { name: "otp", value: numericValue },
                     });
                   }}
-                  onBlur={handleBlur}
-                  placeholder="Enter 4-digit code"
-                  error={touched.otp && errors.otp}
-                  maxLength={4}
+                  onBlur={step2Form.handleBlur}
+                  placeholder="Enter 6-digit code"
+                  error={step2Form.touched.otp && step2Form.errors.otp}
+                  maxLength={6}
                 />
 
                 <Button
                   type="submit"
                   className="w-full"
-                  disabled={isLoading || values.otp.length !== 4}
+                  disabled={isLoading || step2Form.values.otp.length !== 6}
                 >
                   {isLoading ? (
                     <div className="flex items-center justify-center">
                       <ButtonLoader size="sm" />
-                      <span className="ml-2">Verifying...</span>
+                      <span className="ml-2">Verifying with OTP...</span>
                     </div>
                   ) : (
                     "Verify & Login"
@@ -268,7 +227,6 @@ export const Login = () => {
                   <button
                     type="button"
                     onClick={handleResendOTP}
-                    disabled={loading}
                     className="text-sm text-primary hover:text-primary-dark disabled:opacity-50"
                   >
                     Didn't receive the code? Resend
@@ -278,7 +236,11 @@ export const Login = () => {
                 <div className="text-center">
                   <button
                     type="button"
-                    onClick={() => setStep(1)}
+                    onClick={() => {
+                      setStep(1);
+                      // Clear OTP when going back
+                      step2Form.setFieldValue("otp", "");
+                    }}
                     className="text-sm text-gray-500 hover:text-gray-700"
                   >
                     ← Back to login

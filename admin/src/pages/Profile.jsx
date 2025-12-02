@@ -1,23 +1,21 @@
 import React, { useState, useEffect } from "react";
 import { User, Mail, Eye, EyeOff, Upload } from "lucide-react";
-import { Card, CardContent } from "../components/common/Card";
-import { Button } from "../components/common/Button";
-import { TextField } from "../components/common/TextField";
-import { InlineLoader } from "../components/common/Loader";
-import { useApi } from "../hooks/useApi";
-import { useAuth } from "../contexts/AuthContext";
-import { useToastContext } from "../contexts/ToastContext";
-import apiService from "../services/api";
+import { Card, CardContent } from "../components/ui/Card";
+import { Button } from "../components/ui/Button";
+import { TextField } from "../components/ui/TextField";
+import { InlineLoader } from "../components/ui/Loader";
+import { useAuthContext } from "../context/AuthContext";
+import { useToastContext } from "../context/ToastContext";
+import { supabase } from "../services/supabase";
 
 export const Profile = () => {
-  const { user, setUser } = useAuth();
+  const { user } = useAuthContext();
   const toast = useToastContext();
   const [profile, setProfile] = useState(null);
   const [activeTab, setActiveTab] = useState("edit");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [showPasswords, setShowPasswords] = useState({
-    old: false,
     new: false,
     confirm: false,
   });
@@ -27,36 +25,52 @@ export const Profile = () => {
     profileImage: null,
   });
   const [passwordData, setPasswordData] = useState({
-    oldPassword: "",
     newPassword: "",
     confirmPassword: "",
   });
-  const { execute } = useApi();
 
   const fetchProfile = async () => {
     setLoading(true);
     try {
-      // Get user_id from AuthContext or localStorage (like old admin panel)
-      const userId = user?.user_id || localStorage.getItem("userId");
-      if (!userId) {
-        console.error("No user ID found");
+      if (!user) {
+        console.error("No user found");
         setLoading(false);
         return;
       }
 
-      // Add user_id as query parameter (like old admin panel)
-      const response = await apiService.getProfile(userId);
-      if (response.success && response.data) {
-        const userData = response.data.user_arr || response.data;
+      // Get user data from Supabase auth
+      const { data: { user: authUser }, error: userError } = await supabase.auth.getUser();
+      
+      if (userError) throw userError;
+
+      if (authUser) {
+        // Get user metadata (name, image stored in user_metadata)
+        // Check for image in multiple possible fields
+        const imageValue = authUser.user_metadata?.image || 
+                          authUser.user_metadata?.avatar_url || 
+                          authUser.user_metadata?.picture || 
+                          null;
+        
+        const userData = {
+          id: authUser.id,
+          email: authUser.email,
+          name: authUser.user_metadata?.name || authUser.user_metadata?.full_name || "",
+          image: imageValue,
+        };
+
+        console.log("Profile fetched - user metadata:", authUser.user_metadata);
+        console.log("Profile fetched - image value:", imageValue);
+
         setProfile(userData);
         setFormData({
-          name: userData.name || userData.first_name || "",
+          name: userData.name || "",
           email: userData.email || "",
-          profileImage: userData.image || null,
+          profileImage: imageValue || null,
         });
       }
     } catch (error) {
       console.error("Error fetching profile:", error);
+      toast.error(error.message || "Failed to fetch profile");
     } finally {
       setLoading(false);
     }
@@ -112,6 +126,33 @@ export const Profile = () => {
     }));
   };
 
+  // Helper function to get the correct image URL using getPublicUrl
+  const getImageUrl = (imagePath) => {
+    // Return null for empty/invalid paths
+    if (!imagePath || imagePath === "NA" || typeof imagePath !== 'string' || imagePath.trim() === '') {
+      return null;
+    }
+    
+    // Extract filename from URL if it's a full URL
+    let fileName = imagePath;
+    if (imagePath.includes('/')) {
+      // Extract just the filename from the URL
+      fileName = imagePath.split('/').pop() || '';
+    }
+    
+    // If filename is empty after extraction, return null
+    if (!fileName || fileName.trim() === '') {
+      return null;
+    }
+    
+    // Always use getPublicUrl to ensure correct URL format
+    const { data: { publicUrl } } = supabase.storage
+      .from('avatars')
+      .getPublicUrl(fileName);
+    
+    return publicUrl;
+  };
+
   const handleSaveProfile = async () => {
     // Basic validation
     if (!formData.name || !formData.email) {
@@ -119,47 +160,100 @@ export const Profile = () => {
       return;
     }
 
+    if (!user) {
+      toast.error("User not found. Please log in again.");
+      return;
+    }
+
     setSaving(true);
     try {
-      // Create FormData for image upload (like old admin panel)
-      const formDataToSend = new FormData();
-      formDataToSend.append("name", formData.name);
-      formDataToSend.append("email", formData.email);
-      formDataToSend.append(
-        "user_id",
-        user?.user_id || localStorage.getItem("userId")
-      );
+      let imageUrl = profile?.image || null;
 
-      if (formData.profileImage) {
-        formDataToSend.append("image", formData.profileImage);
+      // If profileImage is a File, upload it to Supabase Storage
+      if (formData.profileImage instanceof File) {
+        try {
+          const fileExt = formData.profileImage.name.split('.').pop();
+          const fileName = `${user.id}-${Math.random()}.${fileExt}`;
+          const filePath = fileName;
+
+          console.log("Uploading image:", { fileName, filePath, fileSize: formData.profileImage.size });
+
+          // Upload image to Supabase Storage (avatars bucket)
+          const { data: uploadData, error: uploadError } = await supabase.storage
+            .from('avatars')
+            .upload(filePath, formData.profileImage, {
+              cacheControl: '3600',
+              upsert: true
+            });
+
+          console.log("Upload result:", { uploadData, uploadError });
+
+          if (uploadError) {
+            // Check if it's an RLS policy error
+            if (uploadError.message?.includes('row-level security') || uploadError.message?.includes('policy')) {
+              toast.error("Storage permission denied. Please check bucket policies.");
+              console.error("Storage RLS policy error:", uploadError);
+            } else {
+              // Other storage errors
+              console.error("Storage upload failed:", uploadError);
+              toast.warning("Image upload failed, but profile will be saved without image.");
+            }
+          } else {
+            // Get public URL
+            const { data: { publicUrl } } = supabase.storage
+              .from('avatars')
+              .getPublicUrl(filePath);
+            
+            console.log("Image uploaded successfully, public URL:", publicUrl);
+            imageUrl = publicUrl;
+          }
+        } catch (storageError) {
+          // If storage is not available, continue without image
+          console.error("Storage not available, skipping image upload:", storageError);
+        }
       }
 
-      const response = await execute(
-        () => apiService.editProfile(formDataToSend),
-        {
-          showLoading: true,
-          showSuccess: true,
-          showError: true,
-          successMessage: "Profile updated successfully",
-          onSuccess: (apiResponse) => {
-            const updatedUserData = apiResponse.data.user_arr;
-            setProfile(updatedUserData);
+      // Update user metadata in Supabase auth
+      // Store image in multiple fields for compatibility
+      const metadataUpdate = {
+        name: formData.name,
+        full_name: formData.name,
+        image: imageUrl,
+        avatar_url: imageUrl,  // Some OAuth providers use this
+        picture: imageUrl,     // Google OAuth uses this
+      };
+      
+      console.log("Updating user metadata:", metadataUpdate);
+      
+      const { data, error } = await supabase.auth.updateUser({
+        email: formData.email,
+        data: metadataUpdate
+      });
 
-            if (typeof setUser === "function") {
-              setUser(updatedUserData);
-            } else {
-              console.error("AuthContext's setUser is not a function!");
-            }
+      console.log("Update result:", { data, error });
 
-            fetchProfile();
-          },
-        onError: (error) => {
-          console.error("Profile update failed:", error);
-        },
-        }
-      );
+      if (error) throw error;
+
+      toast.success("Profile updated successfully");
+      
+      // Update local state immediately with the new image
+      const updatedUserData = {
+        id: data.user.id,
+        email: data.user.email,
+        name: formData.name,
+        image: imageUrl,
+      };
+      setProfile(updatedUserData);
+      setFormData(prev => ({
+        ...prev,
+        profileImage: imageUrl, // Store the URL string, not the File
+      }));
+      
+      // Force refresh to get the latest data
+      await fetchProfile();
     } catch (error) {
       console.error("Error updating profile:", error);
+      toast.error(error.message || "Failed to update profile");
     } finally {
       setSaving(false);
     }
@@ -171,37 +265,30 @@ export const Profile = () => {
       return;
     }
 
+    if (passwordData.newPassword.length < 6) {
+      toast.error("Password must be at least 6 characters");
+      return;
+    }
+
     setSaving(true);
     try {
-      // Use the same format as old admin panel
-      const passwordDataToSend = {
-        user_id: user?.user_id || localStorage.getItem("userId"),
-        old_password: passwordData.oldPassword,
-        new_password: passwordData.newPassword,
-      };
+      // Update password using Supabase auth
+      const { error } = await supabase.auth.updateUser({
+        password: passwordData.newPassword
+      });
 
-      const response = await execute(
-        () => apiService.changePassword(passwordDataToSend),
-        {
-          showLoading: true,
-          showSuccess: true,
-          showError: true,
-          successMessage: "Password changed successfully",
-          onSuccess: (apiResponse) => {
-            // Clear password fields after successful change
-            setPasswordData({
-              oldPassword: "",
-              newPassword: "",
-              confirmPassword: "",
-            });
-          },
-          onError: (error) => {
-            console.error("Password change failed:", error);
-          },
-        }
-      );
+      if (error) throw error;
+
+      toast.success("Password changed successfully");
+      
+      // Clear password fields after successful change
+      setPasswordData({
+        newPassword: "",
+        confirmPassword: "",
+      });
     } catch (error) {
       console.error("Error changing password:", error);
+      toast.error(error.message || "Failed to change password");
     } finally {
       setSaving(false);
     }
@@ -219,22 +306,30 @@ export const Profile = () => {
             <div className="text-center">
               <div className="relative inline-block mb-4">
                 <div className="w-32 h-32 rounded-full overflow-hidden bg-gray-200 flex items-center justify-center">
-                  {formData.profileImage &&
-                  formData.profileImage instanceof File ? (
+                  {formData.profileImage instanceof File ? (
                     <img
                       src={URL.createObjectURL(formData.profileImage)}
                       alt="Profile"
                       className="w-full h-full object-cover"
                     />
-                  ) : profile?.image && profile.image !== "NA" ? (
-                    <img
-                      src={`${process.env.REACT_APP_API_URL}/images/${profile.image}`}
-                      alt="Profile"
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <User className="w-16 h-16 text-gray-400" />
-                  )}
+                  ) : (() => {
+                      const imagePath = profile?.image || formData.profileImage;
+                      const imageUrl = getImageUrl(imagePath);
+                      console.log("Rendering image - path:", imagePath, "url:", imageUrl);
+                      return imageUrl ? (
+                        <img
+                          src={imageUrl}
+                          alt="Profile"
+                          className="w-full h-full object-cover"
+                          onError={(e) => {
+                            console.log("Image failed to load:", imageUrl);
+                            e.target.style.display = 'none';
+                          }}
+                        />
+                      ) : (
+                        <User className="w-16 h-16 text-gray-400" />
+                      );
+                    })()}
                 </div>
               </div>
 
@@ -306,22 +401,27 @@ export const Profile = () => {
                   </label>
                   <div className="flex items-center space-x-4">
                     <div className="w-16 h-16 shrink-0 rounded-full overflow-hidden bg-gray-200 flex items-center justify-center">
-                      {formData.profileImage &&
-                      formData.profileImage instanceof File ? (
+                      {formData.profileImage instanceof File ? (
                         <img
                           src={URL.createObjectURL(formData.profileImage)}
                           alt="Profile"
                           className="w-full h-full object-cover"
                         />
-                      ) : profile?.image && profile.image !== "NA" ? (
-                        <img
-                          src={`${process.env.REACT_APP_API_URL}/images/${profile.image}`}
-                          alt="Profile"
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <User className="w-8 h-8 text-gray-400" />
-                      )}
+                      ) : (() => {
+                          const imageUrl = getImageUrl(profile?.image || formData.profileImage);
+                          return imageUrl ? (
+                            <img
+                              src={imageUrl}
+                              alt="Profile"
+                              className="w-full h-full object-cover"
+                              onError={(e) => {
+                                e.target.style.display = 'none';
+                              }}
+                            />
+                          ) : (
+                            <User className="w-8 h-8 text-gray-400" />
+                          );
+                        })()}
                     </div>
                     <div className="flex-1">
                       <input
@@ -360,32 +460,6 @@ export const Profile = () => {
 
             {activeTab === "password" && (
               <div className="space-y-6">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Old Password
-                  </label>
-                  <div className="relative">
-                    <TextField
-                      name="oldPassword"
-                      type={showPasswords.old ? "text" : "password"}
-                      value={passwordData.oldPassword}
-                      onChange={handlePasswordChange}
-                      placeholder="Enter Old Password"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => togglePasswordVisibility("old")}
-                      className="absolute right-3 top-1/2 transform -translate-y-1/2"
-                    >
-                      {showPasswords.old ? (
-                        <EyeOff className="w-4 h-4 text-gray-400" />
-                      ) : (
-                        <Eye className="w-4 h-4 text-gray-400" />
-                      )}
-                    </button>
-                  </div>
-                </div>
-
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     New Password

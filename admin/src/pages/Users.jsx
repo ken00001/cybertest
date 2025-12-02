@@ -5,16 +5,16 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-} from "../components/common/Card";
-import { InlineLoader } from "../components/common/Loader";
-import { DataTable } from "../components/common/DataTable";
-import { Badge } from "../components/common/Badge";
-import { Select } from "../components/common/Select";
-import { TextField } from "../components/common/TextField";
-import { ConfirmModal } from "../components/common/ConfirmModal";
-import { UserDetailsModal } from "./UserDetailsModal";
-import { useApi } from "../hooks/useApi";
-import apiService from "../services/api";
+} from "../components/ui/Card";
+import { InlineLoader } from "../components/ui/Loader";
+import { DataTable } from "../components/ui/DataTable";
+import { Badge } from "../components/ui/Badge";
+import { Select } from "../components/ui/Select";
+import { TextField } from "../components/ui/TextField";
+import { ConfirmModal } from "../components/ui/ConfirmModal";
+import { UserDetailsModal } from "../components/modal/UserDetailsModal";
+import { getStudents, updateStudentStatus } from "../services/api.service";
+import { useToastContext } from "../context/ToastContext";
 
 export const Users = () => {
   const [users, setUsers] = useState([]);
@@ -24,7 +24,9 @@ export const Users = () => {
   const [isUserDetailsModalOpen, setIsUserDetailsModalOpen] = useState(false);
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState(null);
-  const { execute, loading } = useApi();
+  const [loading, setLoading] = useState(false);
+  const [toggleLoading, setToggleLoading] = useState(false);
+  const toast = useToastContext();
 
   // Define table columns
   const columns = [
@@ -37,13 +39,16 @@ export const Users = () => {
       header: "Email",
     },
     {
-      key: "active_flag",
+      key: "status",
       header: "Status",
-      render: (value) => (
-        <Badge variant={value === 1 ? "success" : "secondary"}>
-          {value === 1 ? "Active" : "Inactive"}
-        </Badge>
-      ),
+      render: (value) => {
+        const isActive = value === "active" || value === "Active";
+        return (
+          <Badge variant={isActive ? "success" : "secondary"}>
+            {isActive ? "Active" : value || "Inactive"}
+          </Badge>
+        );
+      },
     },
     {
       key: "createtime",
@@ -67,18 +72,38 @@ export const Users = () => {
 
   useEffect(() => {
     const fetchUsers = async () => {
-      await execute(() => apiService.getUsers(), {
-        showLoading: false,
-        showError: true,
-        onSuccess: (response) => {
-          // Use the raw API response data
-          setUsers(response.data || []);
-        },
-      });
+      setLoading(true);
+      try {
+        const { data, error } = await getStudents();
+
+        if (error) throw error;
+
+        // Transform data to match UI expectations
+        const transformedData = (data || []).map((student) => ({
+          user_id: student.id,
+          id: student.id,
+          email: student.email,
+          status: student.status || "inactive", // Default to "inactive" if not set
+          createtime: student.created_at,
+          created_at: student.created_at,
+          update_at: student.update_at,
+          school_id: student.school_id,
+          degree_id: student.degree_id,
+          class_year: student.class_year,
+          role: student.role,
+        }));
+
+        setUsers(transformedData);
+      } catch (error) {
+        console.error("Error fetching users:", error);
+        toast.error(error.message || "Failed to fetch users");
+      } finally {
+        setLoading(false);
+      }
     };
 
     fetchUsers();
-  }, [execute]);
+  }, [toast]);
 
   const handleToggleStatus = (user, newStatus) => {
     setPendingAction({ user, newStatus });
@@ -89,25 +114,36 @@ export const Users = () => {
     if (!pendingAction) return;
 
     const { user, newStatus } = pendingAction;
+    setToggleLoading(true);
 
-    await execute(
-      () => apiService.activateDeactivateUser(user.user_id, newStatus),
-      {
-        showLoading: true,
-        showSuccess: true,
-        showError: true,
-        successMessage: `User ${
-          newStatus === 1 ? "activated" : "deactivated"
-        } successfully`,
-        onSuccess: () => {
-          setUsers(
-            users.map((u) =>
-              u.user_id === user.user_id ? { ...u, active_flag: newStatus } : u
-            )
-          );
-        },
-      }
-    );
+    try {
+      const { data, error } = await updateStudentStatus(
+        user.user_id || user.id,
+        newStatus
+      );
+
+      if (error) throw error;
+
+      // Update local state
+      setUsers(
+        users.map((u) =>
+          u.user_id === user.user_id || u.id === user.id
+            ? { ...u, status: newStatus }
+            : u
+        )
+      );
+
+      toast.success(
+        `User ${newStatus === "active" ? "activated" : "deactivated"} successfully`
+      );
+      setIsConfirmModalOpen(false);
+      setPendingAction(null);
+    } catch (error) {
+      console.error("Error updating user status:", error);
+      toast.error(error.message || "Failed to update user status");
+    } finally {
+      setToggleLoading(false);
+    }
   };
 
   const handleViewUser = (user) => {
@@ -116,13 +152,14 @@ export const Users = () => {
   };
 
   const filteredUsers = users.filter((user) => {
+    const userId = user.user_id || user.id || "";
     const matchesSearch =
-      (user.user_id || "").toString().includes(searchTerm) ||
+      userId.toString().includes(searchTerm) ||
       (user.email || "").toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus =
       filterStatus === "all" ||
-      (filterStatus === "active" && user.active_flag === 1) ||
-      (filterStatus === "inactive" && user.active_flag === 0);
+      (filterStatus === "active" && (user.status === "active" || user.status === "Active")) ||
+      (filterStatus === "inactive" && (user.status === "inactive" || user.status === "Inactive" || !user.status));
     return matchesSearch && matchesStatus;
   });
 
@@ -213,7 +250,7 @@ export const Users = () => {
         onConfirm={handleConfirmToggle}
         title={
           pendingAction
-            ? pendingAction.newStatus === 1
+            ? pendingAction.newStatus === "active"
               ? "Activate User"
               : "Deactivate User"
             : "Confirm Action"
@@ -221,21 +258,21 @@ export const Users = () => {
         message={
           pendingAction
             ? `Are you sure you want to ${
-                pendingAction.newStatus === 1 ? "activate" : "deactivate"
+                pendingAction.newStatus === "active" ? "activate" : "deactivate"
               } user ${pendingAction.user.email}?`
             : "Are you sure you want to perform this action?"
         }
         confirmText={
           pendingAction
-            ? pendingAction.newStatus === 1
+            ? pendingAction.newStatus === "active"
               ? "Activate"
               : "Deactivate"
             : "Confirm"
         }
         type={
-          pendingAction && pendingAction.newStatus === 0 ? "warning" : "success"
+          pendingAction && pendingAction.newStatus === "inactive" ? "warning" : "success"
         }
-        loading={loading}
+        loading={toggleLoading}
       />
     </div>
   );

@@ -5,16 +5,16 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-} from "../components/common/Card";
-import { InlineLoader } from "../components/common/Loader";
-import { DataTable } from "../components/common/DataTable";
-import { TextField } from "../components/common/TextField";
-import { Button } from "../components/common/Button";
-import { ConfirmModal } from "../components/common/ConfirmModal";
-import { EditDegreeModal } from "./EditDegreeModal";
-import { AddDegreeModal } from "./AddDegreeModal";
-import { useApi } from "../hooks/useApi";
-import apiService from "../services/api";
+} from "../components/ui/Card";
+import { InlineLoader } from "../components/ui/Loader";
+import { DataTable } from "../components/ui/DataTable";
+import { TextField } from "../components/ui/TextField";
+import { Button } from "../components/ui/Button";
+import { ConfirmModal } from "../components/ui/ConfirmModal";
+import { EditDegreeModal } from "../components/modal/EditDegreeModal";
+import { AddDegreeModal } from "../components/modal/AddDegreeModal";
+import { getAllDegrees, deleteDegree } from "../services/api.service";
+import { useToastContext } from "../context/ToastContext";
 
 export const Degrees = () => {
   const [degrees, setDegrees] = useState([]);
@@ -24,7 +24,9 @@ export const Degrees = () => {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState(null);
-  const { execute, loading } = useApi();
+  const [loading, setLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
+  const toast = useToastContext();
 
   // Define table columns
   const columns = [
@@ -58,17 +60,36 @@ export const Degrees = () => {
 
   useEffect(() => {
     const fetchDegrees = async () => {
-      await execute(() => apiService.getDegrees(), {
-        showLoading: false,
-        showError: true,
-        onSuccess: (response) => {
-          setDegrees(response.data || []);
-        },
-      });
+      setInitialLoading(true);
+      try {
+        const { data, error } = await getAllDegrees();
+
+        if (error) throw error;
+
+        // Transform data to match UI expectations
+        const transformedData = (data || []).map((degree) => ({
+          degree_id: degree.id,
+          id: degree.id,
+          degree_name: degree.name,
+          name: degree.name,
+          createtime: degree.created_at,
+          created_at: degree.created_at,
+          updated_at: degree.updated_at,
+          sort: degree.sort,
+          status: degree.status,
+        }));
+
+        setDegrees(transformedData);
+      } catch (error) {
+        console.error("Error fetching degrees:", error);
+        toast.error(error.message || "Failed to fetch degrees");
+      } finally {
+        setInitialLoading(false);
+      }
     };
 
     fetchDegrees();
-  }, [execute]);
+  }, [toast]);
 
   const handleAddDegree = () => {
     setIsAddModalOpen(true);
@@ -88,30 +109,36 @@ export const Degrees = () => {
     if (!pendingAction) return;
 
     const { degree } = pendingAction;
+    setLoading(true);
 
-    await execute(() => apiService.deleteDegree(degree.degree_id), {
-      showLoading: true,
-      showSuccess: true,
-      showError: true,
-      successMessage: "Degree deleted successfully",
-      onSuccess: () => {
-        setDegrees(degrees.filter((d) => d.degree_id !== degree.degree_id));
-      },
-    });
-    setIsConfirmModalOpen(false);
-    setPendingAction(null);
+    try {
+      const degreeId = degree.degree_id || degree.id;
+      const { error } = await deleteDegree(degreeId);
+
+      if (error) throw error;
+
+      setDegrees(degrees.filter((d) => (d.degree_id || d.id) !== degreeId));
+      toast.success("Degree deleted successfully");
+      setIsConfirmModalOpen(false);
+      setPendingAction(null);
+    } catch (error) {
+      console.error("Error deleting degree:", error);
+      toast.error(error.message || "Failed to delete degree");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const filteredDegrees = degrees.filter((degree) => {
+    const degreeId = degree.degree_id || degree.id || "";
+    const degreeName = degree.degree_name || degree.name || "";
     const matchesSearch =
-      (degree.degree_id || "").toString().includes(searchTerm) ||
-      (degree.degree_name || "")
-        .toLowerCase()
-        .includes(searchTerm.toLowerCase());
+      degreeId.toString().includes(searchTerm) ||
+      degreeName.toLowerCase().includes(searchTerm.toLowerCase());
     return matchesSearch;
   });
 
-  if (loading) {
+  if (initialLoading) {
     return <InlineLoader text="Loading degrees..." />;
   }
 
@@ -157,7 +184,7 @@ export const Degrees = () => {
           <DataTable
             data={filteredDegrees}
             columns={columns}
-            loading={loading && degrees.length === 0}
+            loading={initialLoading}
             onEdit={handleEditDegree}
             onDelete={handleDeleteDegree}
             pagination={true}
@@ -174,7 +201,19 @@ export const Degrees = () => {
           setIsAddModalOpen(false);
         }}
         onSave={(newDegree) => {
-          setDegrees([...degrees, newDegree]);
+          // Transform the new degree to match UI format
+          const transformedDegree = {
+            degree_id: newDegree.id,
+            id: newDegree.id,
+            degree_name: newDegree.name,
+            name: newDegree.name,
+            createtime: newDegree.created_at,
+            created_at: newDegree.created_at,
+            updated_at: newDegree.updated_at,
+            sort: newDegree.sort,
+            status: newDegree.status,
+          };
+          setDegrees([...degrees, transformedDegree]);
         }}
       />
 
@@ -187,9 +226,23 @@ export const Degrees = () => {
         }}
         degree={selectedDegree}
         onSave={(updatedDegree) => {
+          // Transform the updated degree to match UI format
+          const transformedDegree = {
+            degree_id: updatedDegree.id || updatedDegree.degree_id,
+            id: updatedDegree.id || updatedDegree.degree_id,
+            degree_name: updatedDegree.name || updatedDegree.degree_name,
+            name: updatedDegree.name || updatedDegree.degree_name,
+            createtime: updatedDegree.created_at,
+            created_at: updatedDegree.created_at,
+            updated_at: updatedDegree.updated_at,
+            sort: updatedDegree.sort,
+            status: updatedDegree.status,
+          };
           setDegrees(
             degrees.map((d) =>
-              d.degree_id === updatedDegree.degree_id ? updatedDegree : d
+              (d.degree_id || d.id) === (transformedDegree.degree_id || transformedDegree.id)
+                ? transformedDegree
+                : d
             )
           );
         }}
@@ -204,7 +257,7 @@ export const Degrees = () => {
         }}
         onConfirm={handleConfirmDelete}
         title="Delete Degree"
-        message={`Are you sure you want to delete degree "${pendingAction?.degree?.degree_name}"? This action cannot be undone.`}
+        message={`Are you sure you want to delete degree "${pendingAction?.degree?.degree_name || pendingAction?.degree?.name}"? This action cannot be undone.`}
         confirmText="Delete"
         type="danger"
         loading={loading}

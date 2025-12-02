@@ -1,5 +1,5 @@
 import React from 'react';
-import { Card, CardContent } from '../common/Card';
+import { Card, CardContent } from '../ui/Card';
 import { cn } from '../../utils/cn';
 
 export const StatsCard = ({

@@ -5,16 +5,16 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-} from "../components/common/Card";
-import { InlineLoader } from "../components/common/Loader";
-import { DataTable } from "../components/common/DataTable";
-import { TextField } from "../components/common/TextField";
-import { Button } from "../components/common/Button";
-import { ConfirmModal } from "../components/common/ConfirmModal";
-import { EditSchoolModal } from "./EditSchoolModal";
-import { AddSchoolModal } from "./AddSchoolModal";
-import { useApi } from "../hooks/useApi";
-import apiService from "../services/api";
+} from "../components/ui/Card";
+import { InlineLoader } from "../components/ui/Loader";
+import { DataTable } from "../components/ui/DataTable";
+import { TextField } from "../components/ui/TextField";
+import { Button } from "../components/ui/Button";
+import { ConfirmModal } from "../components/ui/ConfirmModal";
+import { EditSchoolModal } from "../components/modal/EditSchoolModal";
+import { AddSchoolModal } from "../components/modal/AddSchoolModal";
+import { getAllSchools, deleteSchool } from "../services/api.service";
+import { useToastContext } from "../context/ToastContext";
 
 export const Schools = () => {
   const [schools, setSchools] = useState([]);
@@ -24,7 +24,9 @@ export const Schools = () => {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState(null);
-  const { execute, loading } = useApi();
+  const [loading, setLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
+  const toast = useToastContext();
 
   // Define table columns
   const columns = [
@@ -58,18 +60,36 @@ export const Schools = () => {
 
   useEffect(() => {
     const fetchSchools = async () => {
-      await execute(() => apiService.getSchools(), {
-        showLoading: false,
-        showError: true,
-        onSuccess: (response) => {
-          // Use the raw API response data
-          setSchools(response.data || []);
-        },
-      });
+      setInitialLoading(true);
+      try {
+        const { data, error } = await getAllSchools();
+
+        if (error) throw error;
+
+        // Transform data to match UI expectations
+        const transformedData = (data || []).map((school) => ({
+          school_id: school.id,
+          id: school.id,
+          school_name: school.name,
+          name: school.name,
+          create_time: school.created_at,
+          created_at: school.created_at,
+          updated_at: school.updated_at,
+          sort: school.sort,
+          status: school.status,
+        }));
+
+        setSchools(transformedData);
+      } catch (error) {
+        console.error("Error fetching schools:", error);
+        toast.error(error.message || "Failed to fetch schools");
+      } finally {
+        setInitialLoading(false);
+      }
     };
 
     fetchSchools();
-  }, [execute]);
+  }, [toast]);
 
   const handleAddSchool = () => {
     setIsAddModalOpen(true);
@@ -89,28 +109,36 @@ export const Schools = () => {
     if (!pendingAction) return;
 
     const { school } = pendingAction;
+    setLoading(true);
 
-    await execute(() => apiService.deleteSchool(school.school_id), {
-      showLoading: true,
-      showSuccess: true,
-      showError: true,
-      successMessage: "School deleted successfully",
-      onSuccess: () => {
-        setSchools(schools.filter((s) => s.school_id !== school.school_id));
-      },
-    });
+    try {
+      const schoolId = school.school_id || school.id;
+      const { error } = await deleteSchool(schoolId);
+
+      if (error) throw error;
+
+      setSchools(schools.filter((s) => (s.school_id || s.id) !== schoolId));
+      toast.success("School deleted successfully");
+      setIsConfirmModalOpen(false);
+      setPendingAction(null);
+    } catch (error) {
+      console.error("Error deleting school:", error);
+      toast.error(error.message || "Failed to delete school");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const filteredSchools = schools.filter((school) => {
+    const schoolId = school.school_id || school.id || "";
+    const schoolName = school.school_name || school.name || "";
     const matchesSearch =
-      (school.school_id || "").toString().includes(searchTerm) ||
-      (school.school_name || "")
-        .toLowerCase()
-        .includes(searchTerm.toLowerCase());
+      schoolId.toString().includes(searchTerm) ||
+      schoolName.toLowerCase().includes(searchTerm.toLowerCase());
     return matchesSearch;
   });
 
-  if (loading) {
+  if (initialLoading) {
     return <InlineLoader text="Loading schools..." />;
   }
 
@@ -156,7 +184,7 @@ export const Schools = () => {
           <DataTable
             data={filteredSchools}
             columns={columns}
-            loading={loading && schools.length === 0}
+            loading={initialLoading}
             onEdit={handleEditSchool}
             onDelete={handleDeleteSchool}
             pagination={true}
@@ -173,7 +201,19 @@ export const Schools = () => {
           setIsAddModalOpen(false);
         }}
         onSave={(newSchool) => {
-          setSchools([...schools, newSchool]);
+          // Transform the new school to match UI format
+          const transformedSchool = {
+            school_id: newSchool.id,
+            id: newSchool.id,
+            school_name: newSchool.name,
+            name: newSchool.name,
+            create_time: newSchool.created_at,
+            created_at: newSchool.created_at,
+            updated_at: newSchool.updated_at,
+            sort: newSchool.sort,
+            status: newSchool.status,
+          };
+          setSchools([...schools, transformedSchool]);
         }}
       />
 
@@ -186,9 +226,23 @@ export const Schools = () => {
         }}
         school={selectedSchool}
         onSave={(updatedSchool) => {
+          // Transform the updated school to match UI format
+          const transformedSchool = {
+            school_id: updatedSchool.id || updatedSchool.school_id,
+            id: updatedSchool.id || updatedSchool.school_id,
+            school_name: updatedSchool.name || updatedSchool.school_name,
+            name: updatedSchool.name || updatedSchool.school_name,
+            create_time: updatedSchool.created_at,
+            created_at: updatedSchool.created_at,
+            updated_at: updatedSchool.updated_at,
+            sort: updatedSchool.sort,
+            status: updatedSchool.status,
+          };
           setSchools(
             schools.map((s) =>
-              s.school_id === updatedSchool.school_id ? updatedSchool : s
+              (s.school_id || s.id) === (transformedSchool.school_id || transformedSchool.id)
+                ? transformedSchool
+                : s
             )
           );
         }}
@@ -203,7 +257,7 @@ export const Schools = () => {
         }}
         onConfirm={handleConfirmDelete}
         title="Delete School"
-        message={`Are you sure you want to delete school "${pendingAction?.school?.school_name}"? This action cannot be undone.`}
+        message={`Are you sure you want to delete school "${pendingAction?.school?.school_name || pendingAction?.school?.name}"? This action cannot be undone.`}
         confirmText="Delete"
         type="danger"
         loading={loading}

@@ -6,14 +6,14 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-} from "../components/common/Card";
+} from "../components/ui/Card";
 import { StatsCard } from "../components/dashboard/StatsCard";
 import { LineChartComponent } from "../components/charts/LineChart";
 import { BarChartComponent } from "../components/charts/BarChart";
 import { PieChartComponent } from "../components/charts/PieChart";
-import { FullScreenLoader } from "../components/common/Loader";
-import { useApi } from "../hooks/useApi";
-import apiService from "../services/api";
+import { FullScreenLoader } from "../components/ui/Loader";
+import { getAllRatings, getAllSchools, getAllDegrees, getStudents } from "../services/api.service";
+import { useToastContext } from "../context/ToastContext";
 
 export const Dashboard = () => {
   const navigate = useNavigate();
@@ -64,49 +64,171 @@ export const Dashboard = () => {
     },
   });
 
-  const { execute, loading } = useApi();
+  const [loading, setLoading] = useState(true);
+  const toast = useToastContext();
 
   useEffect(() => {
     const fetchDashboardData = async () => {
-      await execute(() => apiService.getAnalyticsData(), {
-        showLoading: false,
-        showError: true,
-        onSuccess: (data) => {
-          setDashboardData((prev) => ({
-            ...prev,
-            stats: [
-              {
-                ...prev.stats[0],
-                value: data.totalUsers?.toString() || "0",
+      setLoading(true);
+      try {
+        // Fetch all data in parallel
+        const [ratingsResponse, schoolsResponse, degreesResponse, studentsResponse] =
+          await Promise.all([
+            getAllRatings(),
+            getAllSchools(),
+            getAllDegrees(),
+            getStudents(),
+          ]);
+
+        if (ratingsResponse.error) throw ratingsResponse.error;
+        if (schoolsResponse.error) throw schoolsResponse.error;
+        if (degreesResponse.error) throw degreesResponse.error;
+        if (studentsResponse.error) throw studentsResponse.error;
+
+        const ratings = ratingsResponse.data || [];
+        const schools = schoolsResponse.data || [];
+        const degrees = degreesResponse.data || [];
+        const students = studentsResponse.data || [];
+
+        // Calculate statistics
+        const totalUsers = students.length;
+        const totalRatings = ratings.length;
+        const totalSchools = schools.length;
+        const totalDegrees = degrees.length;
+
+        // Calculate average rating
+        let avgRating = 0;
+        if (ratings.length > 0) {
+          const totalRatingSum = ratings.reduce((sum, r) => {
+            const skills = [
+              r.rate1 || 0,
+              r.rate2 || 0,
+              r.rate3 || 0,
+              r.rate4 || 0,
+              r.rate5 || 0,
+              r.rate6 || 0,
+            ];
+            return sum + skills.reduce((s, skill) => s + skill, 0);
+          }, 0);
+          avgRating = totalRatingSum / (ratings.length * 6);
+        }
+
+        // Calculate rating distribution
+        const distribution = [0, 0, 0, 0, 0, 0]; // 1-6 stars
+        ratings.forEach((r) => {
+          const skills = [
+            r.rate1 || 0,
+            r.rate2 || 0,
+            r.rate3 || 0,
+            r.rate4 || 0,
+            r.rate5 || 0,
+            r.rate6 || 0,
+          ];
+          const avg = skills.reduce((s, skill) => s + skill, 0) / 6;
+          const rounded = Math.round(avg);
+          if (rounded >= 1 && rounded <= 6) {
+            distribution[rounded - 1]++;
+          }
+        });
+
+        const ratingDistribution = [
+          { name: "6 Stars", value: distribution[5], color: "#5938CC" },
+          { name: "5 Stars", value: distribution[4], color: "#10b981" },
+          { name: "4 Stars", value: distribution[3], color: "#3b82f6" },
+          { name: "3 Stars", value: distribution[2], color: "#f59e0b" },
+          { name: "2 Stars", value: distribution[1], color: "#f97316" },
+          { name: "1 Star", value: distribution[0], color: "#ef4444" },
+        ];
+
+        // Calculate top schools by user count
+        const schoolUserCount = new Map();
+        students.forEach((student) => {
+          if (student.school_id) {
+            const count = schoolUserCount.get(student.school_id) || 0;
+            schoolUserCount.set(student.school_id, count + 1);
+          }
+        });
+
+        const topSchools = Array.from(schoolUserCount.entries())
+          .map(([schoolId, count]) => {
+            const school = schools.find((s) => s.id === schoolId);
+            return {
+              name: school?.name || "Unknown",
+              value: count,
+            };
+          })
+          .sort((a, b) => b.value - a.value)
+          .slice(0, 10);
+
+        // Get recent ratings (last 10)
+        const recentRatings = ratings
+          .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+          .slice(0, 10)
+          .map((rating) => {
+            const student = rating.students || {};
+            const school = schools.find((s) => s.id === student.school_id);
+            const degree = degrees.find((d) => d.id === student.degree_id);
+            
+            return {
+              id: rating.user_id, // For navigation
+              name: `${rating.first_name || ""} ${rating.last_name || ""}`.trim() || "Unknown",
+              time: new Date(rating.created_at).toLocaleString(),
+              skills: {
+                criticalThinking: rating.rate1 || 0,
+                professional: rating.rate2 || 0,
+                team: rating.rate3 || 0,
+                motivation: rating.rate4 || 0,
+                leadership: rating.rate5 || 0,
+                companyPerson: rating.rate6 || 0,
               },
-              {
-                ...prev.stats[1],
-                value: data.totalRankings?.toString() || "0",
-              },
-              {
-                ...prev.stats[2],
-                value: data.totalSchools?.toString() || "0",
-              },
-              {
-                ...prev.stats[3],
-                value: data.totalDegrees?.toString() || "0",
-              },
-            ],
-            analytics: {
-              avgRating: data.avgRating || "0.0",
-              completionRate: data.completionRate || 0,
-              recentRatings: data.recentRatings || [],
-              ratingDistribution:
-                data.ratingDistribution || prev.analytics.ratingDistribution,
-              topSchools: data.topSchools || [],
+            };
+          });
+
+        // Calculate completion rate (students with at least one rating)
+        const studentsWithRatings = new Set(ratings.map((r) => r.user_id).filter(Boolean));
+        const completionRate = totalUsers > 0
+          ? Math.round((studentsWithRatings.size / totalUsers) * 100)
+          : 0;
+
+        // Update dashboard data
+        setDashboardData((prev) => ({
+          ...prev,
+          stats: [
+            {
+              ...prev.stats[0],
+              value: totalUsers.toString(),
             },
-          }));
-        },
-      });
+            {
+              ...prev.stats[1],
+              value: totalRatings.toString(),
+            },
+            {
+              ...prev.stats[2],
+              value: totalSchools.toString(),
+            },
+            {
+              ...prev.stats[3],
+              value: totalDegrees.toString(),
+            },
+          ],
+          analytics: {
+            avgRating: avgRating.toFixed(1),
+            completionRate,
+            recentRatings,
+            ratingDistribution,
+            topSchools,
+          },
+        }));
+      } catch (error) {
+        console.error("Error fetching dashboard data:", error);
+        toast.error(error.message || "Failed to fetch dashboard data");
+      } finally {
+        setLoading(false);
+      }
     };
 
     fetchDashboardData();
-  }, [execute]);
+  }, [toast]);
 
   if (loading) {
     return <FullScreenLoader text="Loading dashboard data..." />;

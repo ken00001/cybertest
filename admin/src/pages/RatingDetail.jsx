@@ -14,11 +14,12 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-} from "../components/common/Card";
-import { Button } from "../components/common/Button";
-import { InlineLoader } from "../components/common/Loader";
-import { Stars } from "../components/common/Stars";
-import apiService from "../services/api";
+} from "../components/ui/Card";
+import { Button } from "../components/ui/Button";
+import { InlineLoader } from "../components/ui/Loader";
+import { Stars } from "../components/ui/Stars";
+import { getRatingsByUserId, getAllRatings, getAllSchools, getAllDegrees } from "../services/api.service";
+import { useToastContext } from "../context/ToastContext";
 
 export const RatingDetail = () => {
   const { id } = useParams();
@@ -30,6 +31,42 @@ export const RatingDetail = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [studentStatus, setStudentStatus] = useState(null);
+  const toast = useToastContext();
+
+  // Helper function to transform rating data
+  const transformRatingData = (ratingData, schoolsData, degreesData) => {
+    const schoolsMap = new Map(schoolsData.map(s => [s.id, s.name]));
+    const degreesMap = new Map(degreesData.map(d => [d.id, d.name]));
+    const student = ratingData.students || {};
+    const schoolId = student.school_id;
+    const degreeId = student.degree_id;
+
+    return {
+      id: ratingData.id,
+      email: ratingData.email,
+      user_id: ratingData.user_id,
+      ranking_user_id: ratingData.user_id,
+      first_name: ratingData.first_name,
+      last_name: ratingData.last_name,
+      is_another: ratingData.is_another,
+      is_personally: ratingData.is_personally,
+      critical_thinking_skill: ratingData.rate1 || 0,
+      professional_skill: ratingData.rate2 || 0,
+      team_skill: ratingData.rate3 || 0,
+      motivation_skill: ratingData.rate4 || 0,
+      leadership_skill: ratingData.rate5 || 0,
+      company_person: ratingData.rate6 || 0,
+      feedback: ratingData.feedback,
+      created_at: ratingData.created_at,
+      updated_at: ratingData.updated_at,
+      createtime: ratingData.created_at,
+      school_id: schoolId,
+      degree_id: degreeId,
+      class_year: student.class_year,
+      school_name: schoolId ? schoolsMap.get(schoolId) : null,
+      degree_name: degreeId ? degreesMap.get(degreeId) : null,
+    };
+  };
 
   useEffect(() => {
     const fetchRatingDetail = async () => {
@@ -40,93 +77,118 @@ export const RatingDetail = () => {
 
       setLoading(true);
       try {
-        // First get the specific rating to get student info
-        const response = await apiService.getRankingUserData(id);
-        if (response.success && response.data) {
-          setRating(response.data);
+        // Fetch ratings by user_id, all ratings, schools, and degrees
+        const [ratingsByUserResponse, allRatingsResponse, schoolsResponse, degreesResponse] =
+          await Promise.all([
+            getRatingsByUserId(id),
+            getAllRatings(),
+            getAllSchools(),
+            getAllDegrees(),
+          ]);
 
-          // Now fetch all ratings for this student to calculate averages
-          const allRatingsResponse = await apiService.getRankings();
-          if (allRatingsResponse.success && allRatingsResponse.data) {
-            console.log(allRatingsResponse.data, response.data);
-            const studentRatings = allRatingsResponse.data.filter(
-              (r) =>
-                r.first_name === response.data.first_name &&
-                r.last_name === response.data.last_name &&
-                r.school_id === response.data.school_id &&
-                r.degree_id === response.data.degree_id &&
-                r.class_year === response.data.class_year
+        if (ratingsByUserResponse.error) throw ratingsByUserResponse.error;
+        if (allRatingsResponse.error) throw allRatingsResponse.error;
+        if (schoolsResponse.error) throw schoolsResponse.error;
+        if (degreesResponse.error) throw degreesResponse.error;
+
+        const schoolsData = schoolsResponse.data || [];
+        const degreesData = degreesResponse.data || [];
+        const userRatingsData = ratingsByUserResponse.data || [];
+
+        if (userRatingsData.length > 0) {
+          // Use the first rating as the main rating (they all have the same student info)
+          const firstRating = userRatingsData[0];
+          
+          // Transform the rating data
+          const transformedRating = transformRatingData(
+            firstRating,
+            schoolsData,
+            degreesData
+          );
+          setRating(transformedRating);
+
+          // Transform all ratings
+          const allRatingsData = allRatingsResponse.data || [];
+          const transformedAllRatings = allRatingsData.map(r => 
+            transformRatingData(r, schoolsData, degreesData)
+          );
+
+          // Filter ratings for this student
+          const studentRatings = transformedAllRatings.filter(
+            (r) =>
+              r.first_name === transformedRating.first_name &&
+              r.last_name === transformedRating.last_name &&
+              r.school_id === transformedRating.school_id &&
+              r.degree_id === transformedRating.degree_id &&
+              r.class_year === transformedRating.class_year
+          );
+
+          setAllStudentRatings(studentRatings);
+          calculateAggregatedRatings(studentRatings);
+
+          // Compute student's status relative to all students
+          try {
+            const groups = {};
+            transformedAllRatings.forEach((r) => {
+              const key = `${r.first_name}_${r.last_name}_${r.school_id}_${r.degree_id}_${r.class_year}`;
+              if (!groups[key]) {
+                groups[key] = [];
+              }
+              groups[key].push(r);
+            });
+
+            const aggregated = Object.entries(groups).map(
+              ([key, ratings]) => {
+                const raterCount = ratings.length;
+                const totalSkills = ratings.reduce((sum, rr) => {
+                  const skills = [
+                    rr.critical_thinking_skill || 0,
+                    rr.professional_skill || 0,
+                    rr.team_skill || 0,
+                    rr.motivation_skill || 0,
+                    rr.leadership_skill || 0,
+                    rr.company_person || 0,
+                  ];
+                  return sum + skills.reduce((s, sk) => s + sk, 0);
+                }, 0);
+                const avgOverall =
+                  raterCount > 0 ? totalSkills / (raterCount * 6) : 0;
+                return { key, avgOverall };
+              }
             );
 
-            setAllStudentRatings(studentRatings);
-            calculateAggregatedRatings(studentRatings);
+            aggregated.sort((a, b) => b.avgOverall - a.avgOverall);
 
-            // Compute student's status relative to all students (top/middle/bottom)
-            try {
-              const allRatings = allRatingsResponse.data || [];
-              // Group by student key as used in Ratings page
-              const groups = {};
-              allRatings.forEach((r) => {
-                const key = `${r.first_name}_${r.last_name}_${r.school_id}_${r.degree_id}_${r.class_year}`;
-                if (!groups[key]) {
-                  groups[key] = [];
-                }
-                groups[key].push(r);
-              });
-
-              const aggregated = Object.entries(groups).map(
-                ([key, ratings]) => {
-                  const raterCount = ratings.length;
-                  const totalSkills = ratings.reduce((sum, rr) => {
-                    const skills = [
-                      rr.critical_thinking_skill || 0,
-                      rr.professional_skill || 0,
-                      rr.team_skill || 0,
-                      rr.motivation_skill || 0,
-                      rr.leadership_skill || 0,
-                      rr.company_person || 0,
-                    ];
-                    return sum + skills.reduce((s, sk) => s + sk, 0);
-                  }, 0);
-                  const avgOverall =
-                    raterCount > 0 ? totalSkills / (raterCount * 6) : 0;
-                  return { key, avgOverall };
-                }
-              );
-
-              // Sort desc by average
-              aggregated.sort((a, b) => b.avgOverall - a.avgOverall);
-
-              const targetKey = `${response.data.first_name}_${response.data.last_name}_${response.data.school_id}_${response.data.degree_id}_${response.data.class_year}`;
-              const idx = aggregated.findIndex((s) => s.key === targetKey);
-              if (idx !== -1 && aggregated.length > 0) {
-                const percentile = ((idx + 1) / aggregated.length) * 100;
-                if (percentile <= 20) {
-                  setStudentStatus({
-                    label: "Top Student",
-                    color: "bg-green-100 text-green-700",
-                  });
-                } else if (percentile <= 80) {
-                  setStudentStatus({
-                    label: "Average Student",
-                    color: "bg-yellow-100 text-yellow-800",
-                  });
-                } else {
-                  setStudentStatus({
-                    label: "Low Ranking Student",
-                    color: "bg-red-100 text-red-700",
-                  });
-                }
+            const targetKey = `${transformedRating.first_name}_${transformedRating.last_name}_${transformedRating.school_id}_${transformedRating.degree_id}_${transformedRating.class_year}`;
+            const idx = aggregated.findIndex((s) => s.key === targetKey);
+            if (idx !== -1 && aggregated.length > 0) {
+              const percentile = ((idx + 1) / aggregated.length) * 100;
+              if (percentile <= 20) {
+                setStudentStatus({
+                  label: "Top Student",
+                  color: "bg-green-100 text-green-700",
+                });
+              } else if (percentile <= 80) {
+                setStudentStatus({
+                  label: "Average Student",
+                  color: "bg-yellow-100 text-yellow-800",
+                });
+              } else {
+                setStudentStatus({
+                  label: "Low Ranking Student",
+                  color: "bg-red-100 text-red-700",
+                });
               }
-            } catch (e) {
-              console.error("Error computing student status:", e);
             }
+          } catch (e) {
+            console.error("Error computing student status:", e);
           }
         } else {
           navigate("/ratings");
         }
       } catch (error) {
         console.error("Error fetching rating detail:", error);
+        toast.error(error.message || "Failed to fetch rating details");
         navigate("/ratings");
       } finally {
         setLoading(false);
@@ -134,7 +196,7 @@ export const RatingDetail = () => {
     };
 
     fetchRatingDetail();
-  }, [id, navigate]);
+  }, [id, navigate, toast]);
 
   const calculateAggregatedRatings = (ratings) => {
     if (!ratings || ratings.length === 0) return;

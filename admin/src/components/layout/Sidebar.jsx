@@ -10,8 +10,8 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "../../utils/cn";
-import { Button } from "../common/Button";
-import { useAuth } from "../../contexts/AuthContext";
+import { Button } from "../ui/Button";
+import { useAuthContext } from "../../context/AuthContext";
 
 const navigation = [
   { name: "Dashboard", href: "/", icon: LayoutDashboard },
@@ -23,7 +23,7 @@ const navigation = [
 
 export const Sidebar = ({ isOpen, onToggle }) => {
   const location = useLocation();
-  const { logout } = useAuth();
+  const { logout } = useAuthContext();
 
   return (
     <>
@@ -44,7 +44,7 @@ export const Sidebar = ({ isOpen, onToggle }) => {
           <div className="flex h-16 items-center justify-between px-6 border-b border-gray-300">
             <div className="flex items-center space-x-2">
               <img
-                src={`${process.env.PUBLIC_URL}/logo.png`}
+                src="/EyeRL.png"
                 className="w-12 h-12"
                 alt="Popyli"
               />
@@ -87,7 +87,7 @@ export const Sidebar = ({ isOpen, onToggle }) => {
             <Button
               variant="ghost"
               onClick={logout}
-              className="w-full justify-start text-gray-600 hover:text-danger hover:bg-red-50 text-base"
+              className="w-full justify-start text-gray-600 hover:text-red-600 hover:bg-red-50 text-base"
             >
               <LogOut className="h-5 w-5 mr-3" />
               Sign Out
@@ -98,3 +98,4 @@ export const Sidebar = ({ isOpen, onToggle }) => {
     </>
   );
 };
+

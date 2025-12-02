@@ -92,6 +92,15 @@ export const validationRules = {
     }
     return null;
   },
+
+  otp: (length = 6, message = `Must be exactly ${length} digits`) => (value) => {
+    if (!value) return null;
+    const numericValue = value.replace(/\D/g, '');
+    if (numericValue.length !== length) {
+      return message;
+    }
+    return null;
+  },
 };
 
 // Common validation schemas
@@ -99,6 +108,15 @@ export const validationSchemas = {
   login: {
     email: [validationRules.required(), validationRules.email()],
     password: [validationRules.required()],
+  },
+
+  loginStep1: {
+    email: [validationRules.required(), validationRules.email()],
+    password: [validationRules.required()],
+  },
+
+  loginStep2: {
+    otp: [validationRules.required('Verification code is required'), validationRules.otp(6, 'Verification code must be 6 digits')],
   },
 
   user: {
@@ -121,6 +139,14 @@ export const validationSchemas = {
     currentPassword: [validationRules.required()],
     newPassword: [validationRules.required(), validationRules.password()],
     confirmPassword: [validationRules.required()],
+  },
+
+  resetPassword: {
+    password: [validationRules.required('Password is required'), validationRules.password()],
+    confirmPassword: [
+      validationRules.required('Please confirm your password'),
+      (value, formValues) => validationRules.confirmPassword(formValues?.password || '', 'Passwords do not match')(value),
+    ],
   },
   school: {
     school_name: [validationRules.required('School name is required'), validationRules.minLength(2)],
