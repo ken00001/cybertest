@@ -8,7 +8,7 @@ import Layout from "../components/layout/Layout";
 import { useAuthContext } from "../context/AuthContext";
 import {
     getStudentById,
-    getRatingsByUserId,
+    getPreviousRatedStudents,
     getSchools,
     getDegrees,
     getRatingById,
@@ -40,11 +40,10 @@ const RankUpdateOne = () => {
     const [schools, setSchools] = useState([]);
     const [degrees, setDegrees] = useState([]);
 
-    const [studentRatings, setStudentRatings] = useState([]);
+    const [previousRatedStudents, setPreviousRatedStudents] = useState([]);
     const [filteredSuggestions, setFilteredSuggestions] = useState([]);
     const [filteredLastnameSuggestions, setFilteredLastnameSuggestions] = useState([]);
     const [isLoadingSuggestions, setIsLoadingSuggestions] = useState(false);
-    const isLoadingLastnameSuggestions = false;
 
     const [showDuplicateMessage, setShowDuplicateMessage] = useState(false);
     const [duplicatePerson, setDuplicatePerson] = useState(null);
@@ -134,36 +133,22 @@ const RankUpdateOne = () => {
                         degree_id: data.degree_id ?? prev.degree_id,
                         class_year: data.class_year ? String(data.class_year) : prev.class_year,
                     }));
+
+                    const { data: data1, error: error1 } = await getPreviousRatedStudents(data.school_id, data.degree_id, data.class_year);
+
+                    if (error1) {
+                        console.error("Error fetching previous rated students", error1);
+                        return;
+                    }
+                    setPreviousRatedStudents(data1 ?? []);
                 }
             } catch (error) {
                 console.error("Unexpected error fetching authenticated student", error);
             }
         };
 
-        const fetchStudentRatings = async () => {
-            if (!user?.id) {
-                return;
-            }
-
-            try {
-                setIsLoadingSuggestions(true);
-                const { data, error } = await getRatingsByUserId(user.id);
-
-                if (error) {
-                    console.error("Error fetching student ratings", error);
-                    return;
-                }
-
-                setStudentRatings(data ?? []);
-            } catch (error) {
-                console.error("Unexpected error fetching student ratings", error);
-            } finally {
-                setIsLoadingSuggestions(false);
-            }
-        };
 
         fetchStudentDetails();
-        fetchStudentRatings();
     }, [user]);
 
     const filterSuggestions = (inputValue) => {
@@ -172,7 +157,7 @@ const RankUpdateOne = () => {
             return;
         }
 
-        const filtered = studentRatings.filter((student) => {
+        const filtered = previousRatedStudents.filter((student) => {
             const input = inputValue.toLowerCase();
             return student.first_name.toLowerCase().startsWith(input);
         });
@@ -186,7 +171,7 @@ const RankUpdateOne = () => {
             return;
         }
 
-        const filtered = studentRatings.filter((student) => {
+        const filtered = previousRatedStudents.filter((student) => {
             const input = inputValue.toLowerCase();
             return student.last_name.toLowerCase().startsWith(input);
         });
@@ -203,7 +188,7 @@ const RankUpdateOne = () => {
 
         const fullName = `${firstName.trim()} ${lastName.trim()}`.toLowerCase();
 
-        const existingPerson = studentRatings.find((student) => {
+        const existingPerson = previousRatedStudents.find((student) => {
             const studentFullName = `${student.first_name} ${student.last_name}`.toLowerCase();
             return studentFullName === fullName;
         });
@@ -389,7 +374,7 @@ const RankUpdateOne = () => {
                         setFilteredLastnameSuggestions([]);
                     }}
                     suggestions={filteredLastnameSuggestions}
-                    isLoading={isLoadingLastnameSuggestions}
+                    isLoading={isLoadingSuggestions}
                     error={errors.last_name}
                 />
 

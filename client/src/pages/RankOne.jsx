@@ -8,7 +8,7 @@ import Layout from "../components/layout/Layout";
 import { useAuthContext } from "../context/AuthContext";
 import {
     getStudentById,
-    getRatingsByUserId,
+    getPreviousRatedStudents,
     getSchools,
     getDegrees,
 } from "../services/api.service";
@@ -38,11 +38,10 @@ const RankOne = () => {
     const [schools, setSchools] = useState([]);
     const [degrees, setDegrees] = useState([]);
 
-    const [studentRatings, setStudentRatings] = useState([]);
+    const [previousRatedStudents, setPreviousRatedStudents] = useState([]);
     const [filteredSuggestions, setFilteredSuggestions] = useState([]);
     const [filteredLastnameSuggestions, setFilteredLastnameSuggestions] = useState([]);
     const [isLoadingSuggestions, setIsLoadingSuggestions] = useState(false);
-    const isLoadingLastnameSuggestions = false;
 
     const [showDuplicateMessage, setShowDuplicateMessage] = useState(false);
     const [duplicatePerson, setDuplicatePerson] = useState(null);
@@ -107,36 +106,21 @@ const RankOne = () => {
                         degree_id: data.degree_id ?? prev.degree_id,
                         class_year: data.class_year ? String(data.class_year) : prev.class_year,
                     }));
+
+                    const { data: data1, error: error1 } = await getPreviousRatedStudents(data.school_id, data.degree_id, data.class_year);
+
+                    if (error1) {
+                        console.error("Error fetching previous rated students", error1);
+                        return;
+                    }
+                    setPreviousRatedStudents(data1 ?? []);
                 }
             } catch (error) {
                 console.error("Unexpected error fetching authenticated student", error);
             }
         };
 
-        const fetchStudentRatings = async () => {
-            if (!user?.id) {
-                return;
-            }
-
-            try {
-                setIsLoadingSuggestions(true);
-                const { data, error } = await getRatingsByUserId(user.id);
-
-                if (error) {
-                    console.error("Error fetching student ratings", error);
-                    return;
-                }
-
-                setStudentRatings(data ?? []);
-            } catch (error) {
-                console.error("Unexpected error fetching student ratings", error);
-            } finally {
-                setIsLoadingSuggestions(false);
-            }
-        };
-
         fetchStudentDetails();
-        fetchStudentRatings();
     }, [user]);
 
     const filterSuggestions = (inputValue) => {
@@ -145,7 +129,7 @@ const RankOne = () => {
             return;
         }
 
-        const filtered = studentRatings.filter((student) => {
+        const filtered = previousRatedStudents.filter((student) => {
             const input = inputValue.toLowerCase();
             return student.first_name.toLowerCase().startsWith(input);
         });
@@ -159,7 +143,7 @@ const RankOne = () => {
             return;
         }
 
-        const filtered = studentRatings.filter((student) => {
+        const filtered = previousRatedStudents.filter((student) => {
             const input = inputValue.toLowerCase();
             return student.last_name.toLowerCase().startsWith(input);
         });
@@ -168,6 +152,7 @@ const RankOne = () => {
     };
 
     const checkForDuplicateAndShowMessage = (firstName, lastName) => {
+        console.log(firstName, lastName);
         if (!firstName.trim() || !lastName.trim()) {
             setShowDuplicateMessage(false);
             setDuplicatePerson(null);
@@ -176,10 +161,15 @@ const RankOne = () => {
 
         const fullName = `${firstName.trim()} ${lastName.trim()}`.toLowerCase();
 
-        const existingPerson = studentRatings.find((student) => {
+        console.log(fullName);
+        console.log(previousRatedStudents);
+        const existingPerson = previousRatedStudents.find((student) => {
             const studentFullName = `${student.first_name} ${student.last_name}`.toLowerCase();
+            console.log(studentFullName);
             return studentFullName === fullName;
         });
+
+        console.log(existingPerson);
 
         if (existingPerson) {
             setShowDuplicateMessage(true);
@@ -248,6 +238,9 @@ const RankOne = () => {
         localStorage.setItem("last_name", formData.last_name);
         localStorage.setItem("is_another", formData.is_another);
         localStorage.setItem("is_personally", formData.is_personally);
+        localStorage.setItem("school_id", formData.school_id);
+        localStorage.setItem("degree_id", formData.degree_id);
+        localStorage.setItem("class_year", formData.class_year);
 
         navigate("/rank-two");
     };
@@ -368,7 +361,7 @@ const RankOne = () => {
                         setFilteredLastnameSuggestions([]);
                     }}
                     suggestions={filteredLastnameSuggestions}
-                    isLoading={isLoadingLastnameSuggestions}
+                    isLoading={isLoadingSuggestions}
                     error={errors.last_name}
                 />
 
@@ -484,7 +477,7 @@ const RankOne = () => {
                                 is_personally: "",
                             }));
                         }
-                    }}  
+                    }}
                     options={[
                         { value: "no", label: "No" },
                         { value: "yes", label: "Yes" },
@@ -500,7 +493,7 @@ const RankOne = () => {
             </div>
         );
     };
-    
+
     const renderButton = () => {
         // Check if all required fields are filled and sameschool is "yes"
         const isFormValid =
