@@ -48,7 +48,7 @@ export default function StudentRegister() {
 
   // Email validation
   const validateEmail = (email) => {
-    if(email.trim() === 'atkachuk520@gmail.com') {
+    if(email.trim() === 'atkachuk527@gmail.com') {
       return true;
     }
     const emailRegex =
