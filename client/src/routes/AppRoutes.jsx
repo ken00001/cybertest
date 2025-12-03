@@ -24,17 +24,17 @@ const withProtection = (Component) => (
 function RoutesContent() {
   const { isAuthenticated, user } = useAuthContext();
   
-  // // Activate session timeout - logs out after 10 minutes of inactivity
-  // const { resetTimeout } = useSessionTimeout({
-  //   timeoutInMinutes: 10,
-  // });
+  // Activate session timeout - logs out after 10 minutes of inactivity
+  const { resetTimeout } = useSessionTimeout({
+    timeoutInMinutes: 10,
+  });
 
-  // // Reset timeout when authentication state changes
-  // useEffect(() => {
-  //   if (isAuthenticated && user) {
-  //     resetTimeout();
-  //   }
-  // }, [isAuthenticated, user, resetTimeout]);
+  // Reset timeout when authentication state changes
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      resetTimeout();
+    }
+  }, [isAuthenticated, user, resetTimeout]);
 
   return (
     <Routes>
