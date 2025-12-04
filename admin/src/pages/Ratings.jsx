@@ -45,35 +45,20 @@ export const Ratings = () => {
   const getRatingColor = (rating, totalRatings) => {
     if (totalRatings === 0) return "text-gray-500";
 
-    // Calculate percentile based on ranking position
-    // Since ratings are sorted in descending order, lower rank = higher rating
-    const currentIndex = aggregatedRatings.findIndex(
-      (r) => r.rating === rating
-    );
-    if (currentIndex === -1) return "text-gray-500";
-
-    const percentile = ((currentIndex + 1) / totalRatings) * 100;
-
-    // Top 20% = green, middle 60% = yellow, bottom 20% = red
-    if (percentile <= 20) return "text-green-500";
-    if (percentile <= 80) return "text-yellow-500";
+    // Calculate color based on rating score
+    // 4.8 >= green, 1.2 >= yellow, < 1.2 red
+    if (rating >= 4.8) return "text-green-500";
+    if (rating >= 1.2) return "text-yellow-500";
     return "text-red-500";
   };
 
   const getRatingColorName = (rating, totalRatings) => {
     if (totalRatings === 0) return "gray";
 
-    // Calculate percentile based on ranking position
-    const currentIndex = aggregatedRatings.findIndex(
-      (r) => r.rating === rating
-    );
-    if (currentIndex === -1) return "gray";
-
-    const percentile = ((currentIndex + 1) / totalRatings) * 100;
-
-    // Top 20% = green, middle 60% = yellow, bottom 20% = red
-    if (percentile <= 20) return "green";
-    if (percentile <= 80) return "yellow";
+    // Calculate color based on rating score
+    // 4.8 >= green, 1.2 >= yellow, < 1.2 red
+    if (rating >= 4.8) return "green";
+    if (rating >= 1.2) return "yellow";
     return "red";
   };
 
@@ -383,7 +368,11 @@ export const Ratings = () => {
   }, [isFilterModalOpen]);
 
   const handleViewRating = (rating) => {
-    navigate(`/ratings/${rating.ranking_user_id}`);
+    console.log(rating);
+    // Construct composite key: first_name + last_name + school_id + degree_id + class_year
+    const compositeKey = `${rating.firstName || rating.first_name}_${rating.lastName || rating.last_name}_${rating.schoolId || rating.school_id}_${rating.degreeId || rating.degree_id}_${rating.classYear || rating.class_year}`;
+    // URL encode the composite key
+    navigate(`/ratings/${encodeURIComponent(compositeKey)}`);
   };
 
   const handleConfirmDelete = async () => {

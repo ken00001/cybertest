@@ -18,7 +18,7 @@ import {
 import { Button } from "../components/ui/Button";
 import { InlineLoader } from "../components/ui/Loader";
 import { Stars } from "../components/ui/Stars";
-import { getRatingsByUserId, getAllRatings, getAllSchools, getAllDegrees } from "../services/api.service";
+import { getAllRatings, getAllSchools, getAllDegrees } from "../services/api.service";
 import { useToastContext } from "../context/ToastContext";
 
 export const RatingDetail = () => {
@@ -77,51 +77,51 @@ export const RatingDetail = () => {
 
       setLoading(true);
       try {
-        // Fetch ratings by user_id, all ratings, schools, and degrees
-        const [ratingsByUserResponse, allRatingsResponse, schoolsResponse, degreesResponse] =
+        // Decode the composite key from URL
+        const decodedKey = decodeURIComponent(id);
+        const keyParts = decodedKey.split('_');
+        
+        if (keyParts.length !== 5) {
+          throw new Error("Invalid rating identifier format");
+        }
+
+        const [first_name, last_name, school_id, degree_id, class_year] = keyParts;
+
+        // Fetch all ratings, schools, and degrees
+        const [allRatingsResponse, schoolsResponse, degreesResponse] =
           await Promise.all([
-            getRatingsByUserId(id),
             getAllRatings(),
             getAllSchools(),
             getAllDegrees(),
           ]);
 
-        if (ratingsByUserResponse.error) throw ratingsByUserResponse.error;
         if (allRatingsResponse.error) throw allRatingsResponse.error;
         if (schoolsResponse.error) throw schoolsResponse.error;
         if (degreesResponse.error) throw degreesResponse.error;
 
         const schoolsData = schoolsResponse.data || [];
         const degreesData = degreesResponse.data || [];
-        const userRatingsData = ratingsByUserResponse.data || [];
+        const allRatingsData = allRatingsResponse.data || [];
 
-        if (userRatingsData.length > 0) {
+        // Transform all ratings
+        const transformedAllRatings = allRatingsData.map(r => 
+          transformRatingData(r, schoolsData, degreesData)
+        );
+
+        // Filter ratings for this student using composite key components
+        const studentRatings = transformedAllRatings.filter(
+          (r) =>
+            r.first_name === first_name &&
+            r.last_name === last_name &&
+            String(r.school_id) === String(school_id) &&
+            String(r.degree_id) === String(degree_id) &&
+            String(r.class_year) === String(class_year)
+        );
+
+        if (studentRatings.length > 0) {
           // Use the first rating as the main rating (they all have the same student info)
-          const firstRating = userRatingsData[0];
-          
-          // Transform the rating data
-          const transformedRating = transformRatingData(
-            firstRating,
-            schoolsData,
-            degreesData
-          );
+          const transformedRating = studentRatings[0];
           setRating(transformedRating);
-
-          // Transform all ratings
-          const allRatingsData = allRatingsResponse.data || [];
-          const transformedAllRatings = allRatingsData.map(r => 
-            transformRatingData(r, schoolsData, degreesData)
-          );
-
-          // Filter ratings for this student
-          const studentRatings = transformedAllRatings.filter(
-            (r) =>
-              r.first_name === transformedRating.first_name &&
-              r.last_name === transformedRating.last_name &&
-              r.school_id === transformedRating.school_id &&
-              r.degree_id === transformedRating.degree_id &&
-              r.class_year === transformedRating.class_year
-          );
 
           setAllStudentRatings(studentRatings);
           calculateAggregatedRatings(studentRatings);
@@ -159,7 +159,7 @@ export const RatingDetail = () => {
 
             aggregated.sort((a, b) => b.avgOverall - a.avgOverall);
 
-            const targetKey = `${transformedRating.first_name}_${transformedRating.last_name}_${transformedRating.school_id}_${transformedRating.degree_id}_${transformedRating.class_year}`;
+            const targetKey = `${first_name}_${last_name}_${school_id}_${degree_id}_${class_year}`;
             const idx = aggregated.findIndex((s) => s.key === targetKey);
             if (idx !== -1 && aggregated.length > 0) {
               const percentile = ((idx + 1) / aggregated.length) * 100;
