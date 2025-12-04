@@ -79,24 +79,18 @@ export const Ratings = () => {
   const toast = useToastContext();
   const filterButtonRef = useRef(null);
 
-  const getRatingColor = (rating, totalRatings) => {
-    if (totalRatings === 0) return "text-gray-500";
-
-    // Calculate color based on rating score
-    // 4.8 >= green, 1.2 >= yellow, < 1.2 red
-    if (rating >= 4.8) return "text-green-500";
-    if (rating >= 1.2) return "text-yellow-500";
-    return "text-red-500";
+  const getRatingColor = (row) => {
+    if (!row || row.colorCategory === undefined) return "text-gray-500";
+    
+    if (row.colorCategory === "green") return "text-green-500";
+    if (row.colorCategory === "yellow") return "text-yellow-500";
+    if (row.colorCategory === "red") return "text-red-500";
+    return "text-gray-500";
   };
 
-  const getRatingColorName = (rating, totalRatings) => {
-    if (totalRatings === 0) return "gray";
-
-    // Calculate color based on rating score
-    // 4.8 >= green, 1.2 >= yellow, < 1.2 red
-    if (rating >= 4.8) return "green";
-    if (rating >= 1.2) return "yellow";
-    return "red";
+  const getRatingColorName = (row) => {
+    if (!row || row.colorCategory === undefined) return "gray";
+    return row.colorCategory || "gray";
   };
 
   // Helper function to format rating with max 2 decimal places
@@ -107,11 +101,11 @@ export const Ratings = () => {
       : rounded.toFixed(2).replace(/\.?0+$/, "");
   };
 
-  const renderStars = (rating, totalRatings) => {
-    const colorName = getRatingColorName(rating, totalRatings);
+  const renderStars = (row) => {
+    const colorName = getRatingColorName(row);
     return (
       <Stars
-        value={rating}
+        value={row.rating}
         max={6}
         size="sm"
         showValue={false}
@@ -127,10 +121,7 @@ export const Ratings = () => {
       header: "Name More Info",
       render: (value, row) => (
         <span
-          className={`font-medium ${getRatingColor(
-            row.rating,
-            aggregatedRatings.length
-          )}`}
+          className={`font-medium ${getRatingColor(row)}`}
         >
           {row.rank}. {row.firstName} {row.lastName}
         </span>
@@ -142,13 +133,10 @@ export const Ratings = () => {
       render: (value, row) => (
         <div className="flex items-center space-x-2">
           <div className="flex">
-            {renderStars(row.rating, aggregatedRatings.length)}
+            {renderStars(row)}
           </div>
           <span
-            className={`font-medium ${getRatingColor(
-              row.rating,
-              aggregatedRatings.length
-            )}`}
+            className={`font-medium ${getRatingColor(row)}`}
           >
             {formatRating(row.rating)}
           </span>
@@ -160,10 +148,7 @@ export const Ratings = () => {
       header: "# of people who rated them",
       render: (value, row) => (
         <span
-          className={`font-medium ${getRatingColor(
-            row.rating,
-            aggregatedRatings.length
-          )}`}
+          className={`font-medium ${getRatingColor(row)}`}
         >
           {row.raterCount}
         </span>
@@ -440,6 +425,94 @@ export const Ratings = () => {
         ...student,
         rank: index + 1,
       }));
+
+    // Assign color categories based on percentiles with tie handling
+    const totalStudents = sorted.length;
+    
+    if (totalStudents === 0) {
+      setAggregatedRatings(sorted);
+      return;
+    }
+
+    // Edge case: 1 student
+    if (totalStudents === 1) {
+      sorted[0].colorCategory = "yellow";
+      setAggregatedRatings(sorted);
+      return;
+    }
+
+    // Edge case: 2 students
+    if (totalStudents === 2) {
+      if (sorted[0].rating === sorted[1].rating) {
+        // Same score: both yellow
+        sorted[0].colorCategory = "yellow";
+        sorted[1].colorCategory = "yellow";
+      } else {
+        // Different scores: higher = green, lower = red
+        sorted[0].colorCategory = "green";
+        sorted[1].colorCategory = "red";
+      }
+      setAggregatedRatings(sorted);
+      return;
+    }
+
+    // For 3+ students: use percentile-based coloring with tie handling
+    // Group students by rating value to handle ties
+    const ratingGroups = [];
+    let currentGroup = { rating: sorted[0].rating, students: [sorted[0]] };
+    
+    for (let i = 1; i < sorted.length; i++) {
+      if (sorted[i].rating === currentGroup.rating) {
+        // Same rating: add to current group
+        currentGroup.students.push(sorted[i]);
+      } else {
+        // Different rating: save current group and start new one
+        ratingGroups.push(currentGroup);
+        currentGroup = { rating: sorted[i].rating, students: [sorted[i]] };
+      }
+    }
+    ratingGroups.push(currentGroup); // Don't forget the last group
+
+    // Calculate percentile thresholds
+    // Top 20%: positions 0 to (top20Percent - 1)
+    // Bottom 20%: positions (totalStudents - bottom20Percent) to (totalStudents - 1)
+    const top20Percent = Math.ceil(totalStudents * 0.2);
+    const bottom20Percent = Math.ceil(totalStudents * 0.2);
+    const top20End = top20Percent - 1; // Last position in top 20%
+    const bottom20Start = totalStudents - bottom20Percent; // First position in bottom 20%
+    
+    // Assign colors to groups
+    let currentPosition = 0;
+    
+    for (const group of ratingGroups) {
+      const groupSize = group.students.length;
+      const groupStart = currentPosition;
+      const groupEnd = currentPosition + groupSize - 1;
+      
+      // Determine color for this group
+      // Priority: if group touches top 20%, all green
+      // Else if group touches bottom 20%, all red
+      // Otherwise, all yellow
+      let colorCategory;
+      
+      if (groupStart <= top20End) {
+        // Group starts in or before top 20%: all green
+        colorCategory = "green";
+      } else if (groupEnd >= bottom20Start) {
+        // Group ends in or after bottom 20%: all red
+        colorCategory = "red";
+      } else {
+        // Group is entirely in middle: all yellow
+        colorCategory = "yellow";
+      }
+      
+      // Assign color to all students in the group
+      group.students.forEach(student => {
+        student.colorCategory = colorCategory;
+      });
+      
+      currentPosition += groupSize;
+    }
 
     setAggregatedRatings(sorted);
   };
