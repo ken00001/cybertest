@@ -247,12 +247,14 @@ export const RatingDetail = () => {
     navigate("/ratings");
   };
 
-  // Helper function to format rating with max 2 decimal places
+  // Helper function to format rating - whole numbers as integers, decimals with up to 2 places (removes trailing zeros)
   const formatRating = (rating) => {
     const rounded = Math.round(rating * 100) / 100;
-    return rounded % 1 === 0
-      ? rounded.toString()
-      : rounded.toFixed(2).replace(/\.?0+$/, "");
+    if (rounded % 1 === 0) {
+      return rounded.toString(); // Whole number: "1", "5", etc.
+    }
+    // Remove trailing zeros: "4.30" -> "4.3", "4.83" -> "4.83"
+    return rounded.toFixed(2).replace(/\.?0+$/, "");
   };
 
   // Pagination logic
