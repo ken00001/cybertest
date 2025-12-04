@@ -22,16 +22,53 @@ export const Ratings = () => {
   const [allRatings, setAllRatings] = useState([]);
   const [aggregatedRatings, setAggregatedRatings] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [appliedFilters, setAppliedFilters] = useState({
-    school: "",
-    degree: "",
-    year: "",
-    ratingType: "all",
-  });
-  const [personSearch, setPersonSearch] = useState({
-    firstName: "",
-    lastName: "",
-  });
+  // Load filters from localStorage on mount
+  const loadFiltersFromStorage = () => {
+    try {
+      const savedFilters = localStorage.getItem("ratings_filters");
+      const savedPersonSearch = localStorage.getItem("ratings_person_search");
+      
+      if (savedFilters) {
+        return JSON.parse(savedFilters);
+      }
+      return {
+        school: "",
+        degree: "",
+        year: "",
+        ratingType: "all",
+      };
+    } catch (error) {
+      console.error("Error loading filters from storage:", error);
+      return {
+        school: "",
+        degree: "",
+        year: "",
+        ratingType: "all",
+      };
+    }
+  };
+
+  const loadPersonSearchFromStorage = () => {
+    try {
+      const savedPersonSearch = localStorage.getItem("ratings_person_search");
+      if (savedPersonSearch) {
+        return JSON.parse(savedPersonSearch);
+      }
+      return {
+        firstName: "",
+        lastName: "",
+      };
+    } catch (error) {
+      console.error("Error loading person search from storage:", error);
+      return {
+        firstName: "",
+        lastName: "",
+      };
+    }
+  };
+
+  const [appliedFilters, setAppliedFilters] = useState(loadFiltersFromStorage);
+  const [personSearch, setPersonSearch] = useState(loadPersonSearchFromStorage);
   const [schools, setSchools] = useState([]);
   const [degrees, setDegrees] = useState([]);
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
@@ -241,8 +278,68 @@ export const Ratings = () => {
           name: d.name,
         })));
 
-        // Calculate aggregated ratings
-        calculateAggregatedRatings(transformedRatings);
+        // Restore filters from localStorage and apply them
+        const savedFilters = loadFiltersFromStorage();
+        const savedPersonSearch = loadPersonSearchFromStorage();
+        
+        // Update state with saved filters
+        setAppliedFilters(savedFilters);
+        setPersonSearch(savedPersonSearch);
+        
+        // Check if we have saved filters to restore
+        const hasClassFilters = savedFilters.school || savedFilters.degree || savedFilters.year;
+        const hasPersonSearch = savedPersonSearch.firstName || savedPersonSearch.lastName;
+        
+        let dataToDisplay = transformedRatings;
+        
+        if (hasClassFilters) {
+          // Apply class filters
+          let filteredData = Array.isArray(transformedRatings) ? [...transformedRatings] : [];
+
+          if (savedFilters.school) {
+            filteredData = filteredData.filter((rating) => {
+              return rating.school_id === savedFilters.school || rating.school_id?.toString() === savedFilters.school;
+            });
+          }
+
+          if (savedFilters.degree) {
+            filteredData = filteredData.filter((rating) => {
+              return rating.degree_id === savedFilters.degree || rating.degree_id?.toString() === savedFilters.degree;
+            });
+          }
+
+          if (savedFilters.year) {
+            filteredData = filteredData.filter((rating) => {
+              const yearMatch =
+                rating.class_year === parseInt(savedFilters.year) ||
+                rating.class_year === savedFilters.year;
+              return yearMatch;
+            });
+          }
+          
+          setRatings(filteredData);
+          dataToDisplay = filteredData;
+        } else if (hasPersonSearch) {
+          // Apply person search
+          const filtered = transformedRatings.filter((rating) => {
+            const firstNameMatch = savedPersonSearch.firstName
+              ? rating.first_name
+                  ?.toLowerCase()
+                  .includes(savedPersonSearch.firstName.toLowerCase())
+              : true;
+            const lastNameMatch = savedPersonSearch.lastName
+              ? rating.last_name
+                  ?.toLowerCase()
+                  .includes(savedPersonSearch.lastName.toLowerCase())
+              : true;
+            return firstNameMatch && lastNameMatch;
+          });
+          setRatings(filtered);
+          dataToDisplay = filtered;
+        }
+        
+        // Calculate aggregated ratings with the appropriate rating type
+        calculateAggregatedRatings(dataToDisplay, savedFilters.ratingType);
       } catch (error) {
         console.error("Error fetching data:", error);
         toast.error(error.message || "Failed to fetch data");
@@ -369,6 +466,14 @@ export const Ratings = () => {
 
   const handleViewRating = (rating) => {
     console.log(rating);
+    // Save current filter state to localStorage before navigating
+    try {
+      localStorage.setItem("ratings_filters", JSON.stringify(appliedFilters));
+      localStorage.setItem("ratings_person_search", JSON.stringify(personSearch));
+    } catch (error) {
+      console.error("Error saving filters to storage:", error);
+    }
+    
     // Construct composite key: first_name + last_name + school_id + degree_id + class_year
     const compositeKey = `${rating.firstName || rating.first_name}_${rating.lastName || rating.last_name}_${rating.schoolId || rating.school_id}_${rating.degreeId || rating.degree_id}_${rating.classYear || rating.class_year}`;
     // URL encode the composite key
@@ -406,11 +511,18 @@ export const Ratings = () => {
 
   const applyFilters = async (filters) => {
     setAppliedFilters(filters);
+    
+    // Save filters to localStorage
+    try {
+      localStorage.setItem("ratings_filters", JSON.stringify(filters));
+    } catch (error) {
+      console.error("Error saving filters to storage:", error);
+    }
 
     // If no filters are applied, show all data
     if (!filters.school && !filters.degree && !filters.year) {
       setRatings(allRatings);
-      calculateAggregatedRatings(allRatings);
+      calculateAggregatedRatings(allRatings, filters.ratingType);
       return;
     }
 
@@ -439,10 +551,17 @@ export const Ratings = () => {
     }
 
     setRatings(filteredData);
-    calculateAggregatedRatings(filteredData);
+    calculateAggregatedRatings(filteredData, filters.ratingType);
   };
 
   const handlePersonSearch = () => {
+    // Save person search to localStorage
+    try {
+      localStorage.setItem("ratings_person_search", JSON.stringify(personSearch));
+    } catch (error) {
+      console.error("Error saving person search to storage:", error);
+    }
+    
     if (!personSearch.firstName && !personSearch.lastName) {
       setAggregatedRatings([]);
       return;
@@ -462,25 +581,46 @@ export const Ratings = () => {
       return firstNameMatch && lastNameMatch;
     });
 
-    calculateAggregatedRatings(filtered);
+    calculateAggregatedRatings(filtered, appliedFilters.ratingType);
   };
 
   const handleRatingTypeChange = (ratingType) => {
-    setAppliedFilters((prev) => ({ ...prev, ratingType }));
+    const updatedFilters = { ...appliedFilters, ratingType };
+    setAppliedFilters(updatedFilters);
+    
+    // Save to localStorage
+    try {
+      localStorage.setItem("ratings_filters", JSON.stringify(updatedFilters));
+    } catch (error) {
+      console.error("Error saving filters to storage:", error);
+    }
+    
     calculateAggregatedRatings(ratings, ratingType);
   };
 
   const clearFilters = () => {
-    setAppliedFilters({
+    const defaultFilters = {
       school: "",
       degree: "",
       year: "",
       ratingType: "all",
-    });
-    setPersonSearch({
+    };
+    const defaultPersonSearch = {
       firstName: "",
       lastName: "",
-    });
+    };
+    
+    setAppliedFilters(defaultFilters);
+    setPersonSearch(defaultPersonSearch);
+    
+    // Clear from localStorage
+    try {
+      localStorage.removeItem("ratings_filters");
+      localStorage.removeItem("ratings_person_search");
+    } catch (error) {
+      console.error("Error clearing filters from storage:", error);
+    }
+    
     setRatings(Array.isArray(allRatings) ? allRatings : []);
     calculateAggregatedRatings(allRatings);
   };
@@ -668,8 +808,16 @@ export const Ratings = () => {
               <Button
                 variant="outline"
                 onClick={() => {
-                  setPersonSearch({ firstName: "", lastName: "" });
+                  const defaultPersonSearch = { firstName: "", lastName: "" };
+                  setPersonSearch(defaultPersonSearch);
                   setAggregatedRatings([]);
+                  
+                  // Clear from localStorage
+                  try {
+                    localStorage.removeItem("ratings_person_search");
+                  } catch (error) {
+                    console.error("Error clearing person search from storage:", error);
+                  }
                 }}
               >
                 Clear
