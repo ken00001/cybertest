@@ -532,6 +532,8 @@ const RankOne = () => {
             formData.school_id &&
             formData.degree_id &&
             formData.class_year &&
+            !showDuplicateMessage && 
+            !duplicatePerson && 
             formData.is_personally === "yes";
 
         return (
@@ -539,7 +541,7 @@ const RankOne = () => {
                 title="Start Rating"
                 onClick={handleSubmit}
                 fullWidth
-                disabled={!isFormValid || showDuplicateMessage || duplicatePerson}
+                disabled={!isFormValid}
                 style={{
                     opacity: isFormValid ? 1 : 0.5,
                     cursor: isFormValid ? "pointer" : "not-allowed",
