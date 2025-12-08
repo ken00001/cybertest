@@ -36,6 +36,14 @@ const RankUpdateTwo = () => {
     };
 
     useEffect(() => {
+        // Scroll to top when component mounts
+        // Use requestAnimationFrame to ensure it happens after render
+        requestAnimationFrame(() => {
+            window.scrollTo(0, 0);
+        });
+    }, []);
+
+    useEffect(() => {
         if (user?.id) {
             setFormData((prev) => ({
                 ...prev,
