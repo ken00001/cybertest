@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { useEffect } from 'react';
 import StudentRegister from '../pages/StudentRegister';
 import FAQ from '../pages/FAQ';
+import Terms from '../pages/Terms';
 import NotFound from '../pages/NotFound';
 import ProtectedRoute from './ProtectedRoute';
 import RankOne from '../pages/RankOne';
@@ -40,6 +41,7 @@ function RoutesContent() {
     <Routes>
       <Route path="/" element={<StudentRegister />} />
       <Route path="/faq" element={withProtection(FAQ)} />
+      <Route path="/terms" element={withProtection(Terms)} />
       <Route path="/rank-one" element={withProtection(RankOne)} />
       <Route path="/rank-two" element={withProtection(RankTwo)} />
       <Route path="/ranked-people" element={withProtection(RankedPeople)} />
