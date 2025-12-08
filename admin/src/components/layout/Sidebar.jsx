@@ -8,6 +8,7 @@ import {
   GraduationCap,
   LogOut,
   X,
+  BarChart,
 } from "lucide-react";
 import { cn } from "../../utils/cn";
 import { Button } from "../ui/Button";
@@ -19,6 +20,7 @@ const navigation = [
   { name: "Schools", href: "/schools", icon: School },
   { name: "Degrees", href: "/degrees", icon: GraduationCap },
   { name: "Ratings", href: "/ratings", icon: Star },
+  { name: "Analytics", href: "/analytics", icon: BarChart },
 ];
 
 export const Sidebar = ({ isOpen, onToggle }) => {

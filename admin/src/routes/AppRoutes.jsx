@@ -11,7 +11,9 @@ import { Users } from "../pages/Users";
 import { Schools } from "../pages/Schools";
 import { Degrees } from "../pages/Degrees";
 import { Ratings } from "../pages/Ratings";
+import { Analytics } from "../pages/Analytics";
 import { RatingDetail } from "../pages/RatingDetail";
+import { AnalyticsDetail } from "../pages/AnalyticsDetail";
 import { Dashboard } from "../pages/Dashboard";
 import { Profile } from "../pages/Profile";
 
@@ -61,6 +63,8 @@ export default function AppRoutes() {
                       <Route path="/users" element={<Users />} />
                       <Route path="/ratings" element={<Ratings />} />
                       <Route path="/ratings/:id" element={<RatingDetail />} />
+                      <Route path="/analytics" element={<Analytics />} />
+                      <Route path="/analytics/:id" element={<AnalyticsDetail />} />
                       <Route path="/schools" element={<Schools />} />
                       <Route path="/degrees" element={<Degrees />} />
                       <Route path="/profile" element={<Profile />} />
