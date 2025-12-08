@@ -294,11 +294,17 @@ const RankOne = () => {
                     value={formData.first_name}
                     fieldType="firstname"
                     onChange={(value) => {
-                        updateFormData("first_name", value);
                         filterSuggestions(value);
                         checkForDuplicateAndShowMessage(value, formData.last_name);
                         // Reset student_id when user types (not selecting from dropdown)
                         setStudent_id(null);
+                        // Clear is_personally and is_another when user types manually
+                        setFormData((prev) => ({
+                            ...prev,
+                            first_name: value,
+                            is_personally: "",
+                            is_another: "",
+                        }));
                         if (value.trim() !== "") {
                             setErrors((prevErrors) => ({
                                 ...prevErrors,
@@ -307,18 +313,26 @@ const RankOne = () => {
                         }
                     }}
                     onSelect={(student) => {
+                        // Check if this student was already rated by current user
+                        const isRatedByCurrentUser = student.user_id === user?.id;
+                        
                         setFormData((prev) => ({
                             ...prev,
                             first_name: student.first_name,
                             last_name: student.last_name,
-                            is_personally: student.is_personally ?? prev.is_personally,
-                            is_another: student.is_another ?? prev.is_another,
+                            // Only auto-fill these fields if the student was already rated by current user
+                            // Otherwise, set them to empty string so fields are blank
+                            is_personally: isRatedByCurrentUser ? (student.is_personally || "") : "",
+                            is_another: isRatedByCurrentUser ? (student.is_another || "") : "",
                         }));
 
                         setErrors((prevErrors) => ({
                             ...prevErrors,
                             first_name: "",
                             last_name: "",
+                            // Clear errors for these fields when selecting a new person
+                            is_personally: isRatedByCurrentUser ? prevErrors.is_personally : "",
+                            is_another: isRatedByCurrentUser ? prevErrors.is_another : "",
                         }));
 
                         setFilteredSuggestions([]);
@@ -327,7 +341,6 @@ const RankOne = () => {
                         checkForDuplicateAndShowMessage(student.first_name, student.last_name);
                         
                         // Set student_id based on whether this student was already voted by current user
-                        const isRatedByCurrentUser = student.user_id === user?.id;
                         if (isRatedByCurrentUser && student.id) {
                             setStudent_id(student.id);
                         } else {
@@ -344,11 +357,17 @@ const RankOne = () => {
                     value={formData.last_name}
                     fieldType="lastname"
                     onChange={(value) => {
-                        updateFormData("last_name", value);
                         filterLastnameSuggestions(value);
                         checkForDuplicateAndShowMessage(formData.first_name, value);
                         // Reset student_id when user types (not selecting from dropdown)
                         setStudent_id(null);
+                        // Clear is_personally and is_another when user types manually
+                        setFormData((prev) => ({
+                            ...prev,
+                            last_name: value,
+                            is_personally: "",
+                            is_another: "",
+                        }));
                         if (value.trim() !== "") {
                             setErrors((prevErrors) => ({
                                 ...prevErrors,
@@ -363,18 +382,26 @@ const RankOne = () => {
                         }
                     }}
                     onSelect={(student) => {
+                        // Check if this student was already rated by current user
+                        const isRatedByCurrentUser = student.user_id === user?.id;
+                        
                         setFormData((prev) => ({
                             ...prev,
                             first_name: student.first_name,
                             last_name: student.last_name,
-                            is_personally: student.is_personally ?? prev.is_personally,
-                            is_another: student.is_another ?? prev.is_another,
+                            // Only auto-fill these fields if the student was already rated by current user
+                            // Otherwise, set them to empty string so fields are blank
+                            is_personally: isRatedByCurrentUser ? (student.is_personally || "") : "",
+                            is_another: isRatedByCurrentUser ? (student.is_another || "") : "",
                         }));
 
                         setErrors((prevErrors) => ({
                             ...prevErrors,
                             first_name: "",
                             last_name: "",
+                            // Clear errors for these fields when selecting a new person
+                            is_personally: isRatedByCurrentUser ? prevErrors.is_personally : "",
+                            is_another: isRatedByCurrentUser ? prevErrors.is_another : "",
                         }));
 
                         setFilteredLastnameSuggestions([]);
@@ -383,7 +410,6 @@ const RankOne = () => {
                         checkForDuplicateAndShowMessage(student.first_name, student.last_name);
                         
                         // Set student_id based on whether this student was already voted by current user
-                        const isRatedByCurrentUser = student.user_id === user?.id;
                         if (isRatedByCurrentUser && student.id) {
                             setStudent_id(student.id);
                         } else {
