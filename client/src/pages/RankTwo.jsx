@@ -4,7 +4,7 @@ import Button from "../components/ui/Button";
 import Card from "../components/ui/Card";
 import RatingSlider from "../components/ui/RatingSlider";
 import Layout from "../components/layout/Layout";
-import { insertRating } from "../services/api.service";
+import { insertRating, updateRatingById, getRatingById } from "../services/api.service";
 import { useAuthContext } from "../context/AuthContext";
 
 const RankTwo = () => {
@@ -30,6 +30,11 @@ const RankTwo = () => {
         email: "",
     }));
 
+    const [student_id, setStudent_id] = useState(() => {
+        const storedId = localStorage.getItem("student_id");
+        return storedId && storedId !== "" ? storedId : null;
+    });
+
     const updateFormData = (field, value) => {
         setFormData((prev) => ({
             ...prev,
@@ -46,6 +51,41 @@ const RankTwo = () => {
             }));
         }
     }, [user]);
+
+    useEffect(() => {
+        const fetchExistingRating = async () => {
+            if (!student_id || !user?.id) {
+                return;
+            }
+
+            try {
+                const { data, error } = await getRatingById(student_id);
+                
+                if (error) {
+                    console.error("Error fetching rating by id", error);
+                    return;
+                }
+
+                if (data && data.user_id === user.id) {
+                    // Pre-populate form with existing rating data
+                    setFormData((prev) => ({
+                        ...prev,
+                        rate1: data.rate1 ?? prev.rate1,
+                        rate2: data.rate2 ?? prev.rate2,
+                        rate3: data.rate3 ?? prev.rate3,
+                        rate4: data.rate4 ?? prev.rate4,
+                        rate5: data.rate5 ?? prev.rate5,
+                        rate6: data.rate6 ?? prev.rate6,
+                        feedback: data.feedback ?? prev.feedback,
+                    }));
+                }
+            } catch (error) {
+                console.error("Unexpected error fetching rating by id", error);
+            }
+        };
+
+        fetchExistingRating();
+    }, [student_id, user]);
 
     const handledata = async () => {
         try {
@@ -69,12 +109,28 @@ const RankTwo = () => {
                 feedback: formData.feedback,
             };
             
-            const { data, error } = await insertRating(ratingData);
+            let result;
             
-            if (error) {
-                console.error("Error inserting rating:", error);
-                return;
+            if (student_id) {
+                // Update existing rating
+                result = await updateRatingById(student_id, ratingData);
+                
+                if (result.error) {
+                    console.error("Error updating rating:", result.error);
+                    return;
+                }
+            } else {
+                // Insert new rating
+                result = await insertRating(ratingData);
+                
+                if (result.error) {
+                    console.error("Error inserting rating:", result.error);
+                    return;
+                }
             }
+            
+            // Clear student_id from localStorage
+            localStorage.removeItem("student_id");
             
             navigate("/ranked-people");
         } catch (error) {

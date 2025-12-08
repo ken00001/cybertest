@@ -11,6 +11,7 @@ import {
     getPreviousRatedStudents,
     getSchools,
     getDegrees,
+    getRatingById,
 } from "../services/api.service";
 
 const RankOne = () => {
@@ -45,6 +46,7 @@ const RankOne = () => {
 
     const [showDuplicateMessage, setShowDuplicateMessage] = useState(false);
     const [duplicatePerson, setDuplicatePerson] = useState(null);
+    const [student_id, setStudent_id] = useState(null);
 
     const [errors, setErrors] = useState({
         first_name: "",
@@ -152,7 +154,6 @@ const RankOne = () => {
     };
 
     const checkForDuplicateAndShowMessage = (firstName, lastName) => {
-        console.log(firstName, lastName);
         if (!firstName.trim() || !lastName.trim()) {
             setShowDuplicateMessage(false);
             setDuplicatePerson(null);
@@ -161,15 +162,13 @@ const RankOne = () => {
 
         const fullName = `${firstName.trim()} ${lastName.trim()}`.toLowerCase();
 
-        console.log(fullName);
-        console.log(previousRatedStudents);
+        // Only check for duplicates rated by the current user
         const existingPerson = previousRatedStudents.find((student) => {
             const studentFullName = `${student.first_name} ${student.last_name}`.toLowerCase();
-            console.log(studentFullName);
-            return studentFullName === fullName;
+            const isSameName = studentFullName === fullName;
+            const isRatedByCurrentUser = student.user_id === user?.id;
+            return isSameName && isRatedByCurrentUser;
         });
-
-        console.log(existingPerson);
 
         if (existingPerson) {
             setShowDuplicateMessage(true);
@@ -181,10 +180,14 @@ const RankOne = () => {
     };
 
     const useExistingPerson = () => {
-        if (!duplicatePerson) {
+        if (!duplicatePerson || !duplicatePerson.id) {
             return;
         }
 
+        // Set student_id to the existing rating ID
+        setStudent_id(duplicatePerson.id);
+        
+        // Set form data with existing person's info
         setFormData((prev) => ({
             ...prev,
             first_name: duplicatePerson.first_name,
@@ -196,7 +199,7 @@ const RankOne = () => {
         setErrors((prevErrors) => ({
             ...prevErrors,
             first_name: "",
-            lastname: "",
+            last_name: "",
             is_personally: duplicatePerson.is_personally ? "" : prevErrors.is_personally,
             is_another: duplicatePerson.is_another ? "" : prevErrors.is_another,
         }));
@@ -241,6 +244,7 @@ const RankOne = () => {
         localStorage.setItem("school_id", formData.school_id);
         localStorage.setItem("degree_id", formData.degree_id);
         localStorage.setItem("class_year", formData.class_year);
+        localStorage.setItem("student_id", student_id ? String(student_id) : "");
 
         navigate("/rank-two");
     };
@@ -293,6 +297,8 @@ const RankOne = () => {
                         updateFormData("first_name", value);
                         filterSuggestions(value);
                         checkForDuplicateAndShowMessage(value, formData.last_name);
+                        // Reset student_id when user types (not selecting from dropdown)
+                        setStudent_id(null);
                         if (value.trim() !== "") {
                             setErrors((prevErrors) => ({
                                 ...prevErrors,
@@ -316,6 +322,17 @@ const RankOne = () => {
                         }));
 
                         setFilteredSuggestions([]);
+                        
+                        // Check for duplicate immediately after selection
+                        checkForDuplicateAndShowMessage(student.first_name, student.last_name);
+                        
+                        // Set student_id based on whether this student was already voted by current user
+                        const isRatedByCurrentUser = student.user_id === user?.id;
+                        if (isRatedByCurrentUser && student.id) {
+                            setStudent_id(student.id);
+                        } else {
+                            setStudent_id(null);
+                        }
                     }}
                     suggestions={filteredSuggestions}
                     isLoading={isLoadingSuggestions}
@@ -330,6 +347,8 @@ const RankOne = () => {
                         updateFormData("last_name", value);
                         filterLastnameSuggestions(value);
                         checkForDuplicateAndShowMessage(formData.first_name, value);
+                        // Reset student_id when user types (not selecting from dropdown)
+                        setStudent_id(null);
                         if (value.trim() !== "") {
                             setErrors((prevErrors) => ({
                                 ...prevErrors,
@@ -359,6 +378,17 @@ const RankOne = () => {
                         }));
 
                         setFilteredLastnameSuggestions([]);
+                        
+                        // Check for duplicate immediately after selection
+                        checkForDuplicateAndShowMessage(student.first_name, student.last_name);
+                        
+                        // Set student_id based on whether this student was already voted by current user
+                        const isRatedByCurrentUser = student.user_id === user?.id;
+                        if (isRatedByCurrentUser && student.id) {
+                            setStudent_id(student.id);
+                        } else {
+                            setStudent_id(null);
+                        }
                     }}
                     suggestions={filteredLastnameSuggestions}
                     isLoading={isLoadingSuggestions}
@@ -509,7 +539,7 @@ const RankOne = () => {
                 title="Start Rating"
                 onClick={handleSubmit}
                 fullWidth
-                disabled={!isFormValid}
+                disabled={!isFormValid || showDuplicateMessage || duplicatePerson}
                 style={{
                     opacity: isFormValid ? 1 : 0.5,
                     cursor: isFormValid ? "pointer" : "not-allowed",
