@@ -44,7 +44,7 @@ export const Sidebar = ({ isOpen, onToggle }) => {
           <div className="flex h-16 items-center justify-between px-6 border-b border-gray-300">
             <div className="flex items-center space-x-2">
               <img
-                src="/EyeRL.png"
+                src="/admin/EyeRL.png"
                 className="w-12 h-12"
                 alt="Popyli"
               />

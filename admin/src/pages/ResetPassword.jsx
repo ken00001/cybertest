@@ -158,7 +158,7 @@ export const ResetPassword = () => {
           {/* Logo */}
           <div className="text-center mb-8">
             <img
-              src="/EyeRL.png"
+              src="/admin/EyeRL.png"
               alt="PopyLi"
               className="w-24 h-24 mx-auto mb-4"
             />
@@ -197,7 +197,7 @@ export const ResetPassword = () => {
         {/* Logo */}
         <div className="text-center mb-8">
           <img
-            src="/EyeRL.png"
+            src="/admin/EyeRL.png"
             alt="PopyLi"
             className="w-24 h-24 mx-auto mb-4"
           />

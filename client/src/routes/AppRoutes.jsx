@@ -12,8 +12,6 @@ import RankedPeople from '../pages/RankedPeople';
 import RankUpdateOne from '../pages/RankUpdateOne';
 import RankUpdateTwo from '../pages/RankUpdateTwo';
 import MyRating from '../pages/MyRating';
-import { useSessionTimeout } from '../hooks/useSessionTimeout';
-import { useAuthContext } from '../context/AuthContext';
 
 // Helper function to wrap components with ProtectedRoute
 const withProtection = (Component) => (
@@ -23,20 +21,6 @@ const withProtection = (Component) => (
 );
 
 function RoutesContent() {
-  const { isAuthenticated, user } = useAuthContext();
-  
-  // Activate session timeout - logs out after 10 minutes of inactivity
-  const { resetTimeout } = useSessionTimeout({
-    timeoutInMinutes: 10,
-  });
-
-  // Reset timeout when authentication state changes
-  useEffect(() => {
-    if (isAuthenticated && user) {
-      resetTimeout();
-    }
-  }, [isAuthenticated, user, resetTimeout]);
-
   return (
     <Routes>
       <Route path="/" element={<StudentRegister />} />

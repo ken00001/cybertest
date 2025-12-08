@@ -209,3 +209,40 @@ export const deleteRating = async (ratingId) =>
     .from("ratings")
     .delete()
     .eq("id", ratingId);
+
+// Get ratings by student criteria (first_name, last_name, school_id, degree_id, class_year)
+// Note: school_id, degree_id, class_year are filtered client-side from the joined students table
+export const getRatingsByStudent = async (first_name, last_name, school_id, degree_id, class_year) => {
+  const result = await supabase
+    .from("ratings")
+    .select(`
+      *,
+      students (
+        id,
+        email,
+        school_id,
+        degree_id,
+        class_year
+      )
+    `)
+    .eq("first_name", first_name)
+    .eq("last_name", last_name)
+    .order("created_at", { ascending: false });
+
+  if (result.error) return result;
+
+  // Filter by student criteria (school_id, degree_id, class_year from joined students table)
+  if (result.data) {
+    result.data = result.data.filter((rating) => {
+      const student = rating.students;
+      if (!student) return false;
+      return (
+        String(student.school_id) === String(school_id) &&
+        String(student.degree_id) === String(degree_id) &&
+        String(student.class_year) === String(class_year)
+      );
+    });
+  }
+
+  return result;
+};

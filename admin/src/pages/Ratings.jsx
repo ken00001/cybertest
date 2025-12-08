@@ -549,8 +549,18 @@ export const Ratings = () => {
       console.error("Error saving filters to storage:", error);
     }
     
-    // Construct composite key: first_name + last_name + school_id + degree_id + class_year
-    const compositeKey = `${rating.firstName || rating.first_name}_${rating.lastName || rating.last_name}_${rating.schoolId || rating.school_id}_${rating.degreeId || rating.degree_id}_${rating.classYear || rating.class_year}`;
+    // Map colorCategory to ranking level
+    const getRankingLevel = (colorCategory) => {
+      if (colorCategory === "green") return "top";
+      if (colorCategory === "yellow") return "average";
+      if (colorCategory === "red") return "low";
+      return "average"; // default
+    };
+    
+    const rankingLevel = getRankingLevel(rating.colorCategory);
+    
+    // Construct composite key: first_name + last_name + school_id + degree_id + class_year + ranking_level
+    const compositeKey = `${rating.firstName || rating.first_name}_${rating.lastName || rating.last_name}_${rating.schoolId || rating.school_id}_${rating.degreeId || rating.degree_id}_${rating.classYear || rating.class_year}_${rankingLevel}`;
     // URL encode the composite key
     navigate(`/ratings/${encodeURIComponent(compositeKey)}`);
   };
