@@ -17,6 +17,7 @@ export const useSessionTimeout = (options = {}) => {
   const { timeoutInMinutes = 10, onTimeout } = options; // Default 10 minutes
   const navigate = useNavigate();
   const timeoutRef = useRef(null);
+  const intervalRef = useRef(null);
   const lastActivityRef = useRef(Date.now());
   const onTimeoutRef = useRef(onTimeout);
 
@@ -38,33 +39,51 @@ export const useSessionTimeout = (options = {}) => {
     navigate('/');
   }, [navigate]);
 
+  const checkTimeout = useCallback(() => {
+    const timeSinceLastActivity = Date.now() - lastActivityRef.current;
+    const timeoutInMs = timeoutInMinutes * 60 * 1000;
+    
+    console.log(`Timeout check: ${timeSinceLastActivity}ms since last activity, timeout is ${timeoutInMs}ms`);
+    
+    if (timeSinceLastActivity >= timeoutInMs) {
+      console.log('Session timeout triggered');
+      handleTimeout();
+      return true; // Timeout occurred
+    }
+    return false; // Still within timeout
+  }, [timeoutInMinutes, handleTimeout]);
+
   const resetTimeout = useCallback(() => {
     lastActivityRef.current = Date.now();
     
+    // Clear existing timeout and interval
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
+    }
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
     }
 
     const timeoutInMs = timeoutInMinutes * 60 * 1000;
     console.log(`Session timeout set for ${timeoutInMinutes} minutes (${timeoutInMs}ms)`);
 
+    // Primary timeout (works when page is active)
     timeoutRef.current = setTimeout(() => {
-      // Check if user has been inactive for the specified time
-      const timeSinceLastActivity = Date.now() - lastActivityRef.current;
-      console.log(`Timeout check: ${timeSinceLastActivity}ms since last activity, timeout is ${timeoutInMs}ms`);
-      
-      if (timeSinceLastActivity >= timeoutInMs) {
-        console.log('Session timeout triggered');
-        handleTimeout();
-      }
+      checkTimeout();
     }, timeoutInMs);
-  }, [timeoutInMinutes, handleTimeout]);
 
-  const updateActivity = () => {
+    // Interval-based check as fallback (especially important for mobile browsers)
+    // Check every 30 seconds to catch cases where setTimeout was paused
+    intervalRef.current = setInterval(() => {
+      checkTimeout();
+    }, 30000); // Check every 30 seconds
+  }, [timeoutInMinutes, checkTimeout]);
+
+  const updateActivity = useCallback(() => {
     console.log('User activity detected, resetting timeout');
     lastActivityRef.current = Date.now();
     resetTimeout();
-  };
+  }, [resetTimeout]);
 
   useEffect(() => {
     // Set up event listeners for user activity
@@ -74,12 +93,37 @@ export const useSessionTimeout = (options = {}) => {
       'keypress',
       'scroll',
       'touchstart',
+      'touchmove',
       'click'
     ];
 
     events.forEach(event => {
       document.addEventListener(event, updateActivity, true);
     });
+
+    // Handle page visibility changes (critical for mobile browsers)
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        // Page became visible - check if timeout has elapsed
+        console.log('Page became visible, checking timeout status');
+        checkTimeout();
+        // Reset timeout to ensure it's active
+        resetTimeout();
+      } else {
+        console.log('Page became hidden');
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    // Handle page focus/blur as additional fallback
+    const handleFocus = () => {
+      console.log('Window focused, checking timeout status');
+      checkTimeout();
+      resetTimeout();
+    };
+
+    window.addEventListener('focus', handleFocus);
 
     // Initialize timeout
     resetTimeout();
@@ -89,12 +133,17 @@ export const useSessionTimeout = (options = {}) => {
       events.forEach(event => {
         document.removeEventListener(event, updateActivity, true);
       });
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('focus', handleFocus);
       
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
       }
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+      }
     };
-  }, [resetTimeout]); // Include resetTimeout in dependencies
+  }, [updateActivity, resetTimeout, checkTimeout]);
 
   return {
     resetTimeout,
