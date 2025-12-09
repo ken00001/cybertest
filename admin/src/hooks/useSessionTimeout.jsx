@@ -53,7 +53,16 @@ export const useSessionTimeout = (options = {}) => {
     return false; // Still within timeout
   }, [timeoutInMinutes, handleTimeout]);
 
-  const resetTimeout = useCallback(() => {
+  const resetTimeout = useCallback((skipCheck = false) => {
+    // If skipCheck is false, check timeout first before resetting
+    if (!skipCheck) {
+      const timedOut = checkTimeout();
+      if (timedOut) {
+        // Timeout already triggered, don't reset
+        return;
+      }
+    }
+
     lastActivityRef.current = Date.now();
     
     // Clear existing timeout and interval
@@ -67,22 +76,28 @@ export const useSessionTimeout = (options = {}) => {
     const timeoutInMs = timeoutInMinutes * 60 * 1000;
     console.log(`Session timeout set for ${timeoutInMinutes} minutes (${timeoutInMs}ms)`);
 
-    // Primary timeout (works when page is active)
-    timeoutRef.current = setTimeout(() => {
-      checkTimeout();
-    }, timeoutInMs);
+    // Only set up timers if page is visible (Safari pauses timers when hidden)
+    if (document.visibilityState === 'visible') {
+      // Primary timeout (works when page is active)
+      timeoutRef.current = setTimeout(() => {
+        checkTimeout();
+      }, timeoutInMs);
 
-    // Interval-based check as fallback (especially important for mobile browsers)
-    // Check every 30 seconds to catch cases where setTimeout was paused
-    intervalRef.current = setInterval(() => {
-      checkTimeout();
-    }, 30000); // Check every 30 seconds
+      // Interval-based check - more frequent for better reliability
+      // Check every 10 seconds to catch cases where setTimeout was paused
+      intervalRef.current = setInterval(() => {
+        // Only check if page is still visible
+        if (document.visibilityState === 'visible') {
+          checkTimeout();
+        }
+      }, 10000); // Check every 10 seconds
+    }
   }, [timeoutInMinutes, checkTimeout]);
 
   const updateActivity = useCallback(() => {
     console.log('User activity detected, resetting timeout');
     lastActivityRef.current = Date.now();
-    resetTimeout();
+    resetTimeout(true); // Skip check since user is actively using the app
   }, [resetTimeout]);
 
   useEffect(() => {
@@ -101,16 +116,22 @@ export const useSessionTimeout = (options = {}) => {
       document.addEventListener(event, updateActivity, true);
     });
 
-    // Handle page visibility changes (critical for mobile browsers)
+    // Handle page visibility changes (critical for mobile browsers, especially Safari)
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
-        // Page became visible - check if timeout has elapsed
+        // Page became visible - CRITICAL: check timeout FIRST before resetting
+        // This is the main mechanism that works when Safari pauses JavaScript
         console.log('Page became visible, checking timeout status');
-        checkTimeout();
-        // Reset timeout to ensure it's active
-        resetTimeout();
+        const timedOut = checkTimeout();
+        
+        if (!timedOut) {
+          // Only reset if timeout hasn't elapsed
+          // Pass true to skip the check since we just did it
+          resetTimeout(true);
+        }
+        // If timedOut is true, handleTimeout was already called, don't reset
       } else {
-        console.log('Page became hidden');
+        console.log('Page became hidden - Safari will pause JavaScript timers');
       }
     };
 
@@ -119,14 +140,16 @@ export const useSessionTimeout = (options = {}) => {
     // Handle page focus/blur as additional fallback
     const handleFocus = () => {
       console.log('Window focused, checking timeout status');
-      checkTimeout();
-      resetTimeout();
+      const timedOut = checkTimeout();
+      if (!timedOut) {
+        resetTimeout(true);
+      }
     };
 
     window.addEventListener('focus', handleFocus);
 
-    // Initialize timeout
-    resetTimeout();
+    // Initialize timeout (skip check on initial setup)
+    resetTimeout(true);
 
     // Cleanup
     return () => {
