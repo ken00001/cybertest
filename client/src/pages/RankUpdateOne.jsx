@@ -89,11 +89,23 @@ const RankUpdateOne = () => {
 
     useEffect(() => {
         const fetchRatingById = async () => {
+            if (!user?.id) {
+                return;
+            }
+
             try {
                 const { data, error } = await getRatingById(ranking_id);
 
                 if (error) {
                     console.error("Error fetching rating by id", error);
+                    navigate("/ranked-people");
+                    return;
+                }
+
+                // Security check: Verify the user owns this rating
+                if (!data || data.user_id !== user.id) {
+                    console.error("Unauthorized access attempt to rating");
+                    navigate("/ranked-people");
                     return;
                 }
 
@@ -106,11 +118,12 @@ const RankUpdateOne = () => {
                 }));
             } catch (error) {
                 console.error("Unexpected error fetching rating by id", error);
+                navigate("/ranked-people");
             }
         };
 
         fetchRatingById();
-    }, [ranking_id]);
+    }, [ranking_id, user, navigate]);
 
     useEffect(() => {
         const fetchStudentDetails = async () => {

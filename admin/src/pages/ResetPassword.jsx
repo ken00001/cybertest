@@ -14,6 +14,7 @@ import { useForm } from "../hooks/useForm";
 import { useToastContext } from "../context/ToastContext";
 import { validationSchemas } from "../utils/validation";
 import { supabase } from "../services/supabase";
+import { getStudentByEmail, updateStudentRoleByEmail } from "../services/api.service";
 
 export const ResetPassword = () => {
   const navigate = useNavigate();
@@ -106,6 +107,21 @@ export const ResetPassword = () => {
       }
 
       if (data?.user) {
+        // Check if there is a row in students table and update role to "admin"
+        if (data.user.email) {
+          const { data: studentData, error: studentError } = await getStudentByEmail(data.user.email);
+          
+          if (!studentError && studentData) {
+            // Update the student's role to "admin"
+            const { error: updateRoleError } = await updateStudentRoleByEmail(data.user.email, "admin");
+            
+            if (updateRoleError) {
+              console.error("Error updating student role:", updateRoleError);
+              // Don't throw error, just log it - password reset was successful
+            }
+          }
+        }
+        
         toast?.success?.("Password reset successfully! Redirecting to login...");
         // Sign out and redirect to login after a short delay
         await supabase.auth.signOut();

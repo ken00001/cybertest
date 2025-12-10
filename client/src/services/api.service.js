@@ -3,7 +3,7 @@ import { supabase } from "./supabase";
 export const getStudentById = async (studentId) =>
   supabase
     .from("students")
-    .select("email, school_id, degree_id, class_year")
+    .select("email, school_id, degree_id, class_year, role")
     .eq("id", studentId)
     .maybeSingle();
 

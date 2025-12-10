@@ -55,11 +55,24 @@ const RankUpdateTwo = () => {
 
     useEffect(() => {
         const fetchRatingById = async () => {
+            if (!user?.id) {
+                return;
+            }
+
             const { data, error } = await getRatingById(ranking_id);
             if (error) {
                 console.error("Error fetching rating by id", error);
+                navigate("/ranked-people");
                 return;
             }
+
+            // Security check: Verify the user owns this rating
+            if (!data || data.user_id !== user.id) {
+                console.error("Unauthorized access attempt to rating");
+                navigate("/ranked-people");
+                return;
+            }
+
             setFormData((prev) => ({
                 ...prev,
                 rate1: data.rate1 ?? prev.rate1,
@@ -72,12 +85,25 @@ const RankUpdateTwo = () => {
             }));
         };
         fetchRatingById();
-    }, [ranking_id]);
+    }, [ranking_id, user, navigate]);
 
     const handledata = async () => {
+        if (!user?.id) {
+            navigate("/ranked-people");
+            return;
+        }
+
         try {
+            // Security check: Verify ownership before updating
+            const { data: ratingData, error: fetchError } = await getRatingById(ranking_id);
+            if (fetchError || !ratingData || ratingData.user_id !== user.id) {
+                console.error("Unauthorized update attempt");
+                navigate("/ranked-people");
+                return;
+            }
+
             // Map form data to database fields
-            const ratingData = {
+            const ratingUpdate = {
                 user_id: formData.user_id,
                 email: formData.email,
                 first_name: formData.first_name,
@@ -93,7 +119,7 @@ const RankUpdateTwo = () => {
                 feedback: formData.feedback,
             };
 
-            const { data, error } = await updateRatingById(ranking_id, ratingData);
+            const { data, error } = await updateRatingById(ranking_id, ratingUpdate);
             if (error) {
                 console.error("Error updating rating by id:", error);
                 return;
@@ -101,6 +127,7 @@ const RankUpdateTwo = () => {
             navigate("/ranked-people");
         } catch (error) {
             console.error("Unexpected error updating rating by id:", error);
+            navigate("/ranked-people");
         }
     };
 

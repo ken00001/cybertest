@@ -153,6 +153,17 @@ export const updateStudentStatus = async (studentId, status) =>
     .select()
     .single();
 
+export const updateStudentRoleByEmail = async (email, role) =>
+  supabase
+    .from("students")
+    .update({ 
+      role: role,
+      update_at: new Date().toISOString()
+    })
+    .eq("email", email)
+    .select()
+    .single();
+
 // Get all ratings with student data joined
 export const getAllRatings = async () =>
   supabase

@@ -96,6 +96,11 @@ const RankTwo = () => {
     }, [student_id, user]);
 
     const handledata = async () => {
+        if (!user?.id) {
+            navigate("/ranked-people");
+            return;
+        }
+
         try {
             // Map form data to database fields
             const ratingData = {
@@ -120,6 +125,14 @@ const RankTwo = () => {
             let result;
             
             if (student_id) {
+                // Security check: Verify ownership before updating
+                const { data: existingRating, error: fetchError } = await getRatingById(student_id);
+                if (fetchError || !existingRating || existingRating.user_id !== user.id) {
+                    console.error("Unauthorized update attempt");
+                    navigate("/ranked-people");
+                    return;
+                }
+
                 // Update existing rating
                 result = await updateRatingById(student_id, ratingData);
                 
@@ -143,6 +156,7 @@ const RankTwo = () => {
             navigate("/ranked-people");
         } catch (error) {
             console.error("Error in handledata:", error);
+            navigate("/ranked-people");
         }
     };
 
