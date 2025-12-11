@@ -65,7 +65,7 @@ export default function Terms() {
             <div>
               <h2 className="text-lg font-semibold text-gray-800 mb-3">1. Anonymity First</h2>
               <p className="text-gray-700 leading-relaxed">
-                All ratings on PopyLi are 100% anonymous. Your name will never be attached to the ratings you give, and no one — not even the companies we partner with — will know that you used PopyLi.
+                All ratings on PopyLi are 100% anonymous. Your name will never be attached to the ratings you give, and no one - not even the companies we partner with - will know that you used PopyLi.
               </p>
             </div>
 
@@ -79,7 +79,7 @@ export default function Terms() {
             <div>
               <h2 className="text-lg font-semibold text-gray-800 mb-3">3. Fair Use</h2>
               <p className="text-gray-700 leading-relaxed">
-                PopyLi is designed to capture honest, balanced ratings. Attempts to manipulate the system — like giving everyone the same score or rating only friends — may result in your ratings being excluded.
+                PopyLi is designed to capture honest, balanced ratings. Attempts to manipulate the system - like giving everyone the same score or rating only friends - may result in your ratings being excluded.
               </p>
             </div>
 

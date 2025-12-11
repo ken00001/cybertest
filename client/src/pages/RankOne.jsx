@@ -439,26 +439,23 @@ const RankOne = () => {
                                 </svg>
                             </div>
                             <div className="ml-3 flex-1">
-                                <h3 className="text-sm font-medium text-yellow-800">
-                                    This person already exists in the system
-                                </h3>
-                                <div className="mt-2 text-sm text-yellow-700">
+                                <div className="text-sm text-yellow-800">
                                     <p>
-                                        We found{" "}
+                                        You have already rated{" "}
                                         <strong>
                                             {duplicatePerson.first_name} {duplicatePerson.last_name}
-                                        </strong>{" "}
-                                        in our records. You must pick the existing user to avoid duplicates.
+                                        </strong>
                                     </p>
-                                </div>
-                                <div className="mt-3">
-                                    <button
-                                        type="button"
-                                        onClick={useExistingPerson}
-                                        className="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-md text-sm font-medium hover:bg-yellow-200 transition-colors"
-                                    >
-                                        Use This Person
-                                    </button>
+                                    <p className="mt-2">
+                                        If you wish to update their rating{" "}
+                                        <button
+                                            type="button"
+                                            onClick={useExistingPerson}
+                                            className="text-yellow-900 underline font-medium hover:text-yellow-950 transition-colors"
+                                        >
+                                            press here
+                                        </button>
+                                    </p>
                                 </div>
                             </div>
                         </div>

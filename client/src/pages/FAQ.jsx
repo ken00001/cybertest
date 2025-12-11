@@ -9,6 +9,11 @@ export default function FAQ() {
     if (typeof window !== 'undefined' && typeof window.fbq === 'function') {
       window.fbq('track', 'Lead');
     }
+    // Scroll to top when component mounts
+    // Use requestAnimationFrame to ensure it happens after render
+    requestAnimationFrame(() => {
+      window.scrollTo(0, 0);
+    });
   }, []);
 
   return (
@@ -69,14 +74,8 @@ export default function FAQ() {
               </h3>
               <p className="text-gray-700 leading-relaxed">
                 Our system is built specifically <strong>to prevent personal bias or
-                negativity from influencing your aggregated result.</strong> Here's how we
+                  negativity from influencing your aggregated result.</strong> Here's how we
                 protect you:
-                <br />
-                <br />
-                <strong>Your data is never public.</strong>
-                <br />
-                No one - not classmates, not employers, not universities - ever
-                sees individual comments or scores.
                 <br />
                 <br />
                 <strong>No single person's rating can meaningfully impact your result.</strong>
@@ -108,7 +107,7 @@ export default function FAQ() {
                 <br />
                 <br />
                 <strong>Only strong, repeated patterns become part of your final
-                aggregated insights.</strong>
+                  aggregated insights.</strong>
                 <br />
                 <br />
                 Peer-rating systems work because they wash out extremes.
@@ -150,7 +149,7 @@ export default function FAQ() {
                 <br />
                 <br />
                 <strong>Only aggregated insights are shown, and only if statistically
-                valid.</strong>
+                  valid.</strong>
                 <br />
                 <br />
                 You're never exposed to "thin data" or one-off opinions.
@@ -164,7 +163,7 @@ export default function FAQ() {
                 <br />
                 So, while you cannot stop others from rating their real
                 experience with you, <strong>PopyLi protects you far more than any open
-                public platform.</strong>
+                  public platform.</strong>
               </p>
             </div>
 
@@ -189,7 +188,7 @@ export default function FAQ() {
                 <br />
                 You can have a few people who love you or dislike you- that isn't
                 what the system measures- <strong>Only broad, repeated, consistent
-                patterns across many peers are used.</strong>
+                  patterns across many peers are used.</strong>
                 <br />
                 <br />
                 <strong>The system is built by organizational psychologists, not a social media company.</strong>
